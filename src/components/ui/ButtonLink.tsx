@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 type Variant = "primary" | "ghost" | "light";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-tally text-white hover:bg-[#ff6447]",
+  primary: "bg-tally text-ink font-semibold hover:bg-[#ff7d3b]",
   ghost: "border border-line-strong text-bone hover:border-bone hover:bg-white/[0.04]",
   light: "bg-ink text-bone hover:bg-ink-3",
 };

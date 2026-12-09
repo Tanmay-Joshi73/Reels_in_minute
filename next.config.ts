@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // No Next.js dev badge over the journey's corners.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

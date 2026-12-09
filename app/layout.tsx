@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/src/components/site/Header";
 import { Footer } from "@/src/components/site/Footer";
 import { WhatsAppButton } from "@/src/components/site/WhatsAppButton";
 import { site } from "@/src/content/siteContent";
@@ -13,14 +12,6 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -29,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0c",
+  themeColor: "#07070a",
   width: "device-width",
   initialScale: 1,
 };
@@ -100,7 +91,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="en" className={`${interTight.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="min-h-screen overflow-x-clip bg-ink text-bone">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a
@@ -109,7 +100,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
         <main id="main">{children}</main>
         <Footer />
         <WhatsAppButton />

@@ -78,6 +78,27 @@ export function Footer() {
           </div>
           <p className="text-xs">© {site.name}. All rights reserved.</p>
         </div>
+        <p className="mt-4 text-[0.7rem] leading-relaxed opacity-60">
+          Sample-edit footage:{" "}
+          <a
+            className="underline underline-offset-2"
+            href="https://commons.wikimedia.org/wiki/File:Festival_d%27%C3%A9t%C3%A9_de_Qu%C3%A9bec.webm"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            “Festival d’été de Québec”
+          </a>{" "}
+          by Wilfredo Rodríguez,{" "}
+          <a
+            className="underline underline-offset-2"
+            href="https://creativecommons.org/licenses/by/3.0/"
+            rel="noopener noreferrer license"
+            target="_blank"
+          >
+            CC BY 3.0
+          </a>
+          , cropped, re-timed, graded and captioned. Used as a demonstration only, not client work.
+        </p>
       </Container>
     </footer>
   );

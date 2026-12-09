@@ -1,20 +1,17 @@
 @import "tailwindcss";
 
-/* ───────────────────────── Design tokens ───────────────────────── */
+/* ───────────────────────── Design tokens (DESIGN.md §1) ───────────────────────── */
 @theme {
-  --color-ink: #0b0b0c;
-  --color-ink-2: #131315;
-  --color-ink-3: #1b1b1e;
+  --color-ink: #07070a;
+  --color-ink-2: #121217; /* charcoal */
+  --color-ink-3: #1a1a21;
   --color-line: rgb(255 255 255 / 0.09);
-  --color-line-strong: rgb(255 255 255 / 0.18);
-  --color-bone: #efece5;
-  --color-bone-2: #e4e0d6;
-  --color-mute: #8d8a83;
-  --color-mute-dark: #5f5c56;
-  --color-tally: #ff4b2b; /* camera tally-light red: the single accent */
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-bone: #f2f2f5; /* soft white */
+  --color-mute: #9a9aa5; /* muted silver */
+  --color-tally: #ff6a1f; /* the single accent: focus moments only */
 
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
@@ -33,13 +30,12 @@
     font-family: var(--font-sans);
     background: var(--color-ink);
     color: var(--color-bone);
-    font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
     background: var(--color-tally);
-    color: #fff;
+    color: var(--color-ink);
   }
 
   :focus-visible {
@@ -49,13 +45,22 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
-/* ───────────────────────── Typography helpers ───────────────────────── */
+/* ───────────────────────── Type helpers ───────────────────────── */
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -70,32 +75,14 @@
   line-height: 0.98;
 }
 
-/* Italic serif accent inside a display heading */
+/* Emphasis inside a heading: accent colour, same family. */
 @utility accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  color: var(--color-tally);
 }
 
 /* ───────────────────────── Motion ───────────────────────── */
-@keyframes rec-blink {
-  0%, 55% { opacity: 1; }
-  56%, 100% { opacity: 0.25; }
-}
-
-@keyframes playhead {
-  from { left: 0%; }
-  to { left: 100%; }
-}
-
-@keyframes progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 @keyframes reveal-up {
-  from { opacity: 0; transform: translateY(28px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -104,39 +91,80 @@
   to { opacity: 1; }
 }
 
+@keyframes scroll-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+@keyframes rec-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.25; }
+}
+
+@keyframes ready-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 106 31 / 0.45); }
+  100% { box-shadow: 0 0 0 22px rgb(255 106 31 / 0); }
+}
+
 @utility rec-dot {
   animation: rec-blink 1.4s steps(1) infinite;
 }
 
+@keyframes chip-pop {
+  0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgb(255 106 31 / 0.55); }
+  35% { transform: scale(1.07); }
+  100% { transform: scale(1); box-shadow: 0 0 0 14px rgb(255 106 31 / 0); }
+}
+
+@keyframes intro-line {
+  from { transform: translateY(108%); }
+  to { transform: none; }
+}
+
+.intro-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.intro-line {
+  display: inline-block;
+}
+
+/* Scene 01 opening: waits (paused) until the loader hides and the lights come on (html.intro-go). */
 @media (prefers-reduced-motion: no-preference) {
-  .anim-progress {
-    transform-origin: left;
-    animation: progress 9s linear infinite;
+  .intro-eyebrow {
+    animation: fade-in 700ms var(--ease-out-quart) 900ms both paused;
   }
-
-  .anim-playhead {
-    animation: playhead 9s linear infinite;
+  .intro-line {
+    animation: intro-line 1000ms var(--ease-out-quart) 1150ms both paused;
   }
+  .intro-late {
+    animation: reveal-up 900ms var(--ease-out-quart) 1750ms both paused;
+  }
+  html.intro-go :is(.intro-eyebrow, .intro-line, .intro-late) {
+    animation-play-state: running;
+  }
+}
 
+@media (prefers-reduced-motion: no-preference) {
   .anim-intro {
-    animation: reveal-up 900ms var(--ease-out-quart) both;
+    animation: reveal-up 1000ms var(--ease-out-quart) 250ms both;
   }
-
   .anim-intro-late {
-    animation: reveal-up 900ms var(--ease-out-quart) 180ms both;
+    animation: reveal-up 1000ms var(--ease-out-quart) 450ms both;
   }
-
   .anim-fade {
     animation: fade-in 1200ms var(--ease-out-quart) 250ms both;
   }
-
-  /* Scroll-driven reveal: no JavaScript, ignored by browsers without support. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  .scroll-cue-line {
+    animation: scroll-cue 2.4s var(--ease-out-quart) infinite;
+  }
+  .ready-pulse {
+    animation: ready-pulse 1.2s var(--ease-out-quart) 1;
   }
 }
 
@@ -146,39 +174,103 @@
   }
 }
 
-/* Viewfinder corner marks used on media frames */
-.viewfinder {
-  position: relative;
+/* Cinematic vignette above the canvas (no post-processing pass). */
+.vignette {
+  background: radial-gradient(130% 100% at 50% 45%, transparent 66%, rgb(7 7 10 / 0.38) 100%);
 }
 
-.viewfinder::before,
-.viewfinder::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 18px;
+/* Hide the floating WhatsApp button during the cinematic journey. */
+body[data-journey="on"] .wa-float {
+  opacity: 0;
   pointer-events: none;
-  z-index: 2;
-  border-color: rgb(255 255 255 / 0.7);
-  border-style: solid;
+  transform: translateY(12px);
+}
+.wa-float {
+  transition: opacity 400ms ease, transform 400ms ease;
 }
 
-.viewfinder::before {
-  top: 14px;
-  left: 14px;
-  border-width: 1.5px 0 0 1.5px;
+/* Scene copy positions that depend on viewport shape. */
+.copy-side {
+  left: clamp(1.25rem, 5vw, 5rem);
+  max-width: min(34rem, calc(50vw - 30vh));
+}
+/* Near-square screens: copy stays beside the subject (the camera framing
+   offset moves the subject right), at a smaller size. */
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 3/2) {
+  .copy-side {
+    max-width: min(30rem, 50vw - 21vh);
+  }
+  .copy-side :is(h1, h2) {
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+  }
+  .effect-chips {
+    display: none;
+  }
+  /* The subject is shifted right here: keep only the ring, beside the phone. */
+  .ready-pos {
+    left: calc(66% + min(19vh, 24vw)) !important;
+  }
+  .ready-label {
+    display: none !important;
+  }
+}
+/* Portrait: copy sits at the bottom; the framing offset lifts the subject. */
+@media (max-aspect-ratio: 9/10) {
+  .scroll-cue,
+  .effect-chips {
+    display: none;
+  }
+  .ready-pos {
+    top: 5.75rem !important;
+    left: auto !important;
+    right: 1.25rem;
+  }
+  .copy-side {
+    left: 1.25rem;
+    right: 1.25rem;
+    max-width: none;
+    top: auto !important;
+    bottom: 5.5rem;
+    transform-origin: bottom left;
+  }
 }
 
-.viewfinder::after {
-  right: 14px;
-  bottom: 14px;
-  border-width: 0 1.5px 1.5px 0;
+/* ───────────── Scene 05 reveals (CSS scroll-driven; static where unsupported) ───────────── */
+.line-mask {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.06em;
+}
+.line-mask > span {
+  display: inline-block;
 }
 
-/* Subtle frame grain for typographic work frames (pure CSS, no image) */
-.frame-tone {
-  background:
-    radial-gradient(120% 90% at 85% 10%, rgb(255 75 43 / 0.16), transparent 55%),
-    radial-gradient(90% 80% at 10% 100%, rgb(255 255 255 / 0.05), transparent 60%),
-    var(--color-ink-3);
+@keyframes line-up {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes field-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .line-mask > span {
+      animation: line-up linear both;
+      animation-timeline: view();
+    }
+    .line-mask > .line-1 {
+      animation-range: entry 20% entry 75%;
+    }
+    .line-mask > .line-2 {
+      animation-range: entry 35% entry 90%;
+    }
+    .reveal-field {
+      animation: field-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
 }

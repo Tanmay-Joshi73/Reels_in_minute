@@ -48,10 +48,10 @@ export const whatsappLink = (message: string) =>
   `https://wa.me/${site.contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
 export const nav = [
-  { label: "Work", href: "/#work" },
-  { label: "Services", href: "/#services" },
-  { label: "Process", href: "/#process" },
-  { label: "Studio", href: "/#studio" },
+  { label: "Moment", href: "/#moment" },
+  { label: "Craft", href: "/#craft" },
+  { label: "Transform", href: "/#transform" },
+  { label: "Live", href: "/#live" },
 ];
 
 export const numbers = {

@@ -1,0 +1,405 @@
+{
+  "base": "http://localhost:3200",
+  "when": "2026-12-09T12:07:52.124Z",
+  "viewports": {
+    "1024": {
+      "stats": [
+        {
+          "p": 0,
+          "calls": 56,
+          "tris": 2144,
+          "video": 4
+        },
+        {
+          "p": 0.08,
+          "calls": 14,
+          "tris": 1640,
+          "video": 4
+        },
+        {
+          "p": 0.17,
+          "calls": 7,
+          "tris": 1380,
+          "video": 4
+        },
+        {
+          "p": 0.22,
+          "calls": 6,
+          "tris": 1302,
+          "video": 4
+        },
+        {
+          "p": 0.29,
+          "calls": 7,
+          "tris": 1304,
+          "video": 4
+        },
+        {
+          "p": 0.36,
+          "calls": 7,
+          "tris": 1304,
+          "video": 4
+        },
+        {
+          "p": 0.41,
+          "calls": 8,
+          "tris": 1306,
+          "video": 4
+        },
+        {
+          "p": 0.445,
+          "calls": 8,
+          "tris": 1306,
+          "video": 4
+        },
+        {
+          "p": 0.5,
+          "calls": 8,
+          "tris": 1306,
+          "video": 4
+        },
+        {
+          "p": 0.55,
+          "calls": 8,
+          "tris": 1306,
+          "video": 4
+        },
+        {
+          "p": 0.63,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.7,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.76,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        },
+        {
+          "p": 0.86,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        },
+        {
+          "p": 0.93,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        }
+      ],
+      "consoleErrors": [],
+      "remote": []
+    },
+    "1440": {
+      "stats": [
+        {
+          "p": 0,
+          "calls": 36,
+          "tris": 5215,
+          "video": 4
+        },
+        {
+          "p": 0.08,
+          "calls": 26,
+          "tris": 3641,
+          "video": 4
+        },
+        {
+          "p": 0.17,
+          "calls": 14,
+          "tris": 1389,
+          "video": 4
+        },
+        {
+          "p": 0.22,
+          "calls": 13,
+          "tris": 1311,
+          "video": 4
+        },
+        {
+          "p": 0.29,
+          "calls": 14,
+          "tris": 1313,
+          "video": 4
+        },
+        {
+          "p": 0.36,
+          "calls": 14,
+          "tris": 1313,
+          "video": 4
+        },
+        {
+          "p": 0.41,
+          "calls": 15,
+          "tris": 1315,
+          "video": 4
+        },
+        {
+          "p": 0.445,
+          "calls": 15,
+          "tris": 1315,
+          "video": 4
+        },
+        {
+          "p": 0.5,
+          "calls": 18,
+          "tris": 2611,
+          "video": 4
+        },
+        {
+          "p": 0.55,
+          "calls": 18,
+          "tris": 2611,
+          "video": 4
+        },
+        {
+          "p": 0.63,
+          "calls": 14,
+          "tris": 2603,
+          "video": 4
+        },
+        {
+          "p": 0.7,
+          "calls": 12,
+          "tris": 1309,
+          "video": 4
+        },
+        {
+          "p": 0.76,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        },
+        {
+          "p": 0.86,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        },
+        {
+          "p": 0.93,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        }
+      ],
+      "consoleErrors": [],
+      "remote": []
+    },
+    "desktop": {
+      "stats": [
+        {
+          "p": 0,
+          "calls": 36,
+          "tris": 5215,
+          "video": 4
+        },
+        {
+          "p": 0.08,
+          "calls": 26,
+          "tris": 3641,
+          "video": 4
+        },
+        {
+          "p": 0.17,
+          "calls": 14,
+          "tris": 1389,
+          "video": 4
+        },
+        {
+          "p": 0.22,
+          "calls": 13,
+          "tris": 1311,
+          "video": 4
+        },
+        {
+          "p": 0.29,
+          "calls": 14,
+          "tris": 1313,
+          "video": 4
+        },
+        {
+          "p": 0.36,
+          "calls": 14,
+          "tris": 1313,
+          "video": 4
+        },
+        {
+          "p": 0.41,
+          "calls": 15,
+          "tris": 1315,
+          "video": 4
+        },
+        {
+          "p": 0.445,
+          "calls": 15,
+          "tris": 1315,
+          "video": 4
+        },
+        {
+          "p": 0.5,
+          "calls": 18,
+          "tris": 2611,
+          "video": 4
+        },
+        {
+          "p": 0.55,
+          "calls": 18,
+          "tris": 2611,
+          "video": 4
+        },
+        {
+          "p": 0.63,
+          "calls": 14,
+          "tris": 2603,
+          "video": 4
+        },
+        {
+          "p": 0.7,
+          "calls": 12,
+          "tris": 1309,
+          "video": 4
+        },
+        {
+          "p": 0.76,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        },
+        {
+          "p": 0.86,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        },
+        {
+          "p": 0.93,
+          "calls": 18,
+          "tris": 9349,
+          "video": 4
+        }
+      ],
+      "consoleErrors": [],
+      "remote": []
+    },
+    "mobile": {
+      "stats": [
+        {
+          "p": 0,
+          "calls": 51,
+          "tris": 1948,
+          "video": 4
+        },
+        {
+          "p": 0.08,
+          "calls": 9,
+          "tris": 1444,
+          "video": 4
+        },
+        {
+          "p": 0.17,
+          "calls": 7,
+          "tris": 1380,
+          "video": 4
+        },
+        {
+          "p": 0.22,
+          "calls": 4,
+          "tris": 1298,
+          "video": 4
+        },
+        {
+          "p": 0.29,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.36,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.41,
+          "calls": 6,
+          "tris": 1302,
+          "video": 4
+        },
+        {
+          "p": 0.445,
+          "calls": 6,
+          "tris": 1302,
+          "video": 4
+        },
+        {
+          "p": 0.5,
+          "calls": 6,
+          "tris": 1302,
+          "video": 4
+        },
+        {
+          "p": 0.55,
+          "calls": 6,
+          "tris": 1302,
+          "video": 4
+        },
+        {
+          "p": 0.63,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.7,
+          "calls": 5,
+          "tris": 1300,
+          "video": 4
+        },
+        {
+          "p": 0.76,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        },
+        {
+          "p": 0.86,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        },
+        {
+          "p": 0.93,
+          "calls": 11,
+          "tris": 9340,
+          "video": 4
+        }
+      ],
+      "consoleErrors": [],
+      "remote": []
+    }
+  },
+  "errors": [],
+  "requests": [],
+  "form": {
+    "errors": 3,
+    "focused": "name",
+    "blockedAlert": 1,
+    "status": 1,
+    "waNumber": true,
+    "payload": "New enquiry from reelsinminutes.com\n\nName: QA Tester\nPhone: +91 90000 00000\nEvent / organisation: QA Fest\nDate: To be confirmed\nVenue / city: Pune\nType of reel: Event reels\nReels needed: Not sure yet"
+  },
+  "reducedMotion": {
+    "canvas": 0,
+    "sections": 5,
+    "errors": []
+  }
+}

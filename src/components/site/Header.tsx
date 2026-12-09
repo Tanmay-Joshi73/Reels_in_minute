@@ -78,7 +78,7 @@ export function Header() {
             <Link
               href="/#contact"
               onClick={() => setOpen(false)}
-              className="flex h-14 items-center justify-center rounded-full bg-tally text-base font-medium text-white"
+              className="flex h-14 items-center justify-center rounded-full bg-tally text-base font-semibold text-ink"
             >
               Book the crew
             </Link>

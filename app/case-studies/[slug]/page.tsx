@@ -43,7 +43,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     <article>
       <Container className="pt-10 pb-20 sm:pt-14 sm:pb-28">
         <Link
-          href="/#work"
+          href="/#selected-work"
           className="group inline-flex items-center gap-2 text-sm text-mute transition-colors hover:text-bone"
         >
           <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" />

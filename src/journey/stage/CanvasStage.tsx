@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import * as THREE from "three";
+import { journey, type Tier } from "../store";
+import { sceneAt } from "../timeline";
+import { createVideo, type VideoHandle } from "../video";
+import type { Fonts } from "../ui/panels";
+import { Rig } from "./Rig";
+import { Beam, Floor, Lights, Props } from "./Studio";
+import { HeroScreen } from "./HeroScreen";
+import { Workspace } from "./Workspace";
+import { Phone } from "./Phone";
+
+type Props = {
+  tier: Tier;
+  fonts: Fonts;
+  debug: boolean;
+  onReady: () => void;
+  onVideoReady: () => void;
+  onLost: () => void;
+};
+
+export default function CanvasStage({ tier, fonts, debug, onReady, onVideoReady, onLost }: Props) {
+  const [video, setVideo] = useState<VideoHandle | null>(null);
+  const [reflect, setReflect] = useState(tier === "desktop");
+  const [dpr, setDpr] = useState<number>(tier === "mobile" ? 1.25 : 1.75);
+
+  useEffect(() => {
+    const v = createVideo(tier);
+    // The video element is a browser-only resource created after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVideo(v);
+    v.ready.then(onVideoReady);
+    const onVis = () => {
+      if (document.hidden) v.setActive(false);
+      journey.invalidate();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      v.dispose();
+    };
+  }, [tier, onVideoReady]);
+
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={[1, dpr]}
+      gl={{ antialias: true, powerPreference: "high-performance", alpha: false, stencil: false }}
+      camera={{ fov: 34, near: 0.1, far: 60, position: [0, 2.45, 14] }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.05;
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          onLost();
+        });
+      }}
+      aria-hidden
+    >
+      <color attach="background" args={["#07070a"]} />
+      <fog attach="fog" args={["#07070a", 11, 30]} />
+
+      <PerformanceMonitor
+        onDecline={() => {
+          setDpr(1);
+          setReflect(false);
+        }}
+      />
+
+      <Environment resolution={128} frames={1} environmentIntensity={0.35}>
+        <Lightformer form="rect" intensity={3} color="#ffe6cc" position={[-4, 4, 4]} scale={[4, 6, 1]} target={[0, 2, 0]} />
+        <Lightformer form="rect" intensity={1.6} color="#aab8ff" position={[4, 3, -3]} scale={[3, 6, 1]} target={[0, 2, 0]} />
+        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 7, 2]} scale={[10, 1, 1]} target={[0, 0, 0]} />
+      </Environment>
+
+      <Rig />
+      <Lights tier={tier} />
+      <Floor tier={tier} reflect={reflect} />
+      <Props tier={tier} />
+      <Beam count={tier === "desktop" ? 420 : tier === "tablet" ? 200 : 90} />
+      <HeroScreen video={video} fonts={fonts} />
+      <Workspace tier={tier} fonts={fonts} maxAniso={8} />
+      <Phone fonts={fonts} />
+      <VideoGate video={video} />
+      <FirstFrame onReady={onReady} />
+      {debug ? <DebugProbe video={video} /> : null}
+    </Canvas>
+  );
+}
+
+/** Play the clip only while it is on screen (scenes 01–04). */
+function VideoGate({ video }: { video: VideoHandle | null }) {
+  useFrame(() => {
+    if (!video) return;
+    video.setActive(journey.current < 0.97 && !document.hidden);
+  });
+  return null;
+}
+
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    journey.canvasReady = true;
+    requestAnimationFrame(onReady);
+  });
+  return null;
+}
+
+function DebugProbe({ video }: { video: VideoHandle | null }) {
+  const gl = useThree((s) => s.gl);
+  const stats = useRef({ frames: 0, last: 0, fps: 0, calls: 0, tris: 0 });
+  useFrame(() => {
+    const s = stats.current;
+    s.frames++;
+    // autoReset is off while debugging: read last frame's totals, then reset.
+    gl.info.autoReset = false;
+    s.calls = gl.info.render.calls;
+    s.tris = gl.info.render.triangles;
+    gl.info.reset();
+    const now = performance.now();
+    if (now - s.last > 400) {
+      s.fps = (s.frames * 1000) / (now - s.last);
+      s.frames = 0;
+      s.last = now;
+      const el = document.getElementById("journey-debug");
+      if (el) {
+        const v = video?.el;
+        el.textContent = [
+          `p ${journey.current.toFixed(4)} → ${journey.target.toFixed(4)}`,
+          `scene ${sceneAt(journey.current).index} ${sceneAt(journey.current).label}`,
+          `fps ${s.fps.toFixed(0)} (rendered frames)`,
+          `draw calls ${s.calls}  tris ${s.tris}`,
+          `dpr ${gl.getPixelRatio().toFixed(2)}  tier ${journey.tier}`,
+          v ? `video rs=${v.readyState} ${v.paused ? "paused" : "playing"} t=${v.currentTime.toFixed(2)} ${v.currentSrc.split("/").pop()}` : "video —",
+        ].join("\n");
+        (window as unknown as { __journeyStats: unknown }).__journeyStats = {
+          p: journey.current,
+          fps: s.fps,
+          calls: s.calls,
+          tris: s.tris,
+          video: v ? { readyState: v.readyState, paused: v.paused, time: v.currentTime, src: v.currentSrc } : null,
+        };
+      }
+    }
+  });
+  return null;
+}

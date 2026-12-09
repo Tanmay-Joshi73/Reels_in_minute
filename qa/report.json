@@ -1,0 +1,194 @@
+{
+  "base": "http://localhost:3200",
+  "when": "2026-12-09T12:14:40.386Z",
+  "viewports": {
+    "mobile": {
+      "stats": [
+        {
+          "p": 0,
+          "fps": 1.0113268608292314,
+          "calls": 51,
+          "tris": 1948,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.08,
+          "fps": 0.36816140196023445,
+          "calls": 9,
+          "tris": 1444,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.17,
+          "fps": 0.5683432793407218,
+          "calls": 7,
+          "tris": 1380,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.22,
+          "fps": 0.547645125958379,
+          "calls": 4,
+          "tris": 1298,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.29,
+          "fps": 0.6323510813179657,
+          "calls": 5,
+          "tris": 1300,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.36,
+          "fps": 0.6156119182444784,
+          "calls": 5,
+          "tris": 1300,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.41,
+          "fps": 0.625625625629125,
+          "calls": 6,
+          "tris": 1302,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.445,
+          "fps": 0.627273867769496,
+          "calls": 6,
+          "tris": 1302,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.5,
+          "fps": 0.6188501763700176,
+          "calls": 6,
+          "tris": 1302,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.55,
+          "fps": 0.6000600060006,
+          "calls": 6,
+          "tris": 1302,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.63,
+          "fps": 0.6061340768588959,
+          "calls": 5,
+          "tris": 1300,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.7,
+          "fps": 0.5999880002389224,
+          "calls": 5,
+          "tris": 1300,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.76,
+          "fps": 0.6061340768588959,
+          "calls": 11,
+          "tris": 9340,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.86,
+          "fps": 0.6061708189356814,
+          "calls": 11,
+          "tris": 9340,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        },
+        {
+          "p": 0.93,
+          "fps": 0.5998440405516018,
+          "calls": 11,
+          "tris": 9340,
+          "video": {
+            "readyState": 4,
+            "paused": true,
+            "time": 4.25,
+            "src": "http://localhost:3200/media/journey-mobile.webm"
+          }
+        }
+      ],
+      "consoleErrors": [],
+      "remote": []
+    }
+  },
+  "errors": [],
+  "requests": []
+}

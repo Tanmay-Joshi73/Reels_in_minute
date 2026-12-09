@@ -1,0 +1,31 @@
+{
+  "loaderMs": 3020,
+  "start": 0,
+  "videoAtStart": {
+    "readyState": 4,
+    "paused": false,
+    "time": 3.453181,
+    "src": "http://localhost:3200/media/journey.webm"
+  },
+  "afterWheel": 0.310386971118431,
+  "afterPageDown": 0.37554357098691515,
+  "afterNavTransform": 0.4927423493551805,
+  "hash": "#transform",
+  "counter": "03 / 05",
+  "dragOverride": 0.2302784189790007,
+  "atContact": {
+    "p": 0.9847531935453413,
+    "fps": 6.986492780769595,
+    "calls": 2,
+    "tris": 4,
+    "video": {
+      "readyState": 4,
+      "paused": true,
+      "time": 4.25,
+      "src": "http://localhost:3200/media/journey.webm"
+    }
+  },
+  "contactInView": true,
+  "firstFormFocus": "f-name",
+  "errors": []
+}

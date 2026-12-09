@@ -16,7 +16,7 @@ type SectionHeaderProps = {
 
 /** Consistent section opener: mono label row, display heading, optional intro. */
 export function SectionHeader({ index, label, title, intro, tone = "dark", className = "" }: SectionHeaderProps) {
-  const muted = tone === "dark" ? "text-mute" : "text-mute-dark";
+  const muted = tone === "dark" ? "text-mute" : "text-ink/60";
   return (
     <header className={`reveal grid gap-8 lg:grid-cols-12 lg:gap-12 ${className}`}>
       <p className={`eyebrow flex items-center gap-3 lg:col-span-3 lg:pt-3 ${muted}`}>
