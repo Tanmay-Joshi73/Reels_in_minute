@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { journey, type Tier } from "../store";
-import { BEATS, HANDOFF } from "../timeline";
+import { BEATS, HANDOFF, stageP } from "../timeline";
 import { lerp, smooth } from "../math";
 import { drawEffects, drawGrade, drawTimeline, SIDE_SIZE, TIMELINE_SIZE, type Fonts } from "../ui/panels";
 
@@ -60,7 +60,7 @@ export function Workspace({ tier, fonts, maxAniso }: { tier: Tier; fonts: Fonts;
   );
 
   useFrame(() => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const r = root.current;
     if (!r) return;
     const on = p > HANDOFF.roomIn[0] && p < 0.52;

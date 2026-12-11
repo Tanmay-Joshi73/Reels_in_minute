@@ -6,7 +6,7 @@ import * as THREE from "three";
  * the raw/edited split with a glowing divider (scene 03), the light sweep
  * payoff, rounded corners and fades.
  */
-export function createScreenMaterial(texture: THREE.Texture, accent = new THREE.Color("#ff6a1f")) {
+export function createScreenMaterial(texture: THREE.Texture, accent = new THREE.Color("#e0262c")) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: true,

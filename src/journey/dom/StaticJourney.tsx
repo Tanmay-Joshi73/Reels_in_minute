@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { process } from "@/src/content/siteContent";
+import { numbers, process, stagePanels } from "@/src/content/siteContent";
 
 /**
  * Reduced-motion / no-WebGL version of the journey: the same five beats as a
@@ -17,17 +17,31 @@ export function StaticJourney({ notice }: { notice?: string }) {
         </p>
       ) : null}
 
-      <Beat id="moment" index="01" eyebrow="The raw moment" title="Every great reel starts with a moment." as="h1">
+      <Beat id="call" index="01" eyebrow="The call" title="Your reel is live before you leave." as="h1">
         <p>
-          We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes, while your event is still
-          running.
+          We shoot and edit on site. Get your finished reels in 10 to 15 minutes, while the event is still running.
         </p>
+      </Beat>
+
+      <Beat id="arrive" index="02" eyebrow="The arrival" title="A full crew. Not a guy with a phone.">
+        <p>
+          Shooters, an on-site editor and a drone operator, sized to your event. Backed by Reddy Arts Media, in
+          production since 2003.
+        </p>
+      </Beat>
+
+      <Beat id="moment" index="03" eyebrow="The moment" title="The moment happens once. We're already rolling.">
+        <p>The second it happens, the 15-minute clock starts.</p>
         <div className="max-w-[18rem]">
           <ClickVideo name="raw" label="Raw clip" />
         </div>
       </Beat>
 
-      <Beat id="craft" index="02" eyebrow="The creative process" title="Not just edited. Carefully crafted.">
+      <Beat id="craft" index="04–05" eyebrow="The handoff & craft" title="Cinema quality, cut in minutes.">
+        <p>
+          Our editor sits at your venue, so footage moves from camera to cut in seconds — cuts on the beat, Hinglish
+          captions, colour grade and your branding.
+        </p>
         <ol className="grid gap-5 sm:grid-cols-2">
           {process.map((s, i) => (
             <li key={s.title} className="border-t border-line pt-4">
@@ -39,19 +53,45 @@ export function StaticJourney({ notice }: { notice?: string }) {
         </ol>
       </Beat>
 
-      <Beat id="transform" index="03" eyebrow="The transformation" title="One video. A whole new experience.">
-        <p>The same eight seconds, before and after the edit. Sample edit of openly licensed footage (“Festival d’été de Québec” by Wilfredo Rodríguez, CC BY 3.0; full credit in the footer).</p>
+      <Beat id="transform" index="06" eyebrow="The transform" title="Same moment. Completely different story.">
+        <p>From raw footage to a finished, branded reel, while the people in it are still in the room.</p>
         <div className="grid max-w-[30rem] grid-cols-2 gap-4">
           <ClickVideo name="raw" label="Raw clip" />
           <ClickVideo name="edited" label="Sample edit" />
         </div>
       </Beat>
 
-      <Beat id="live" index="04" eyebrow="Ready to go live" title="Your story. Ready for the spotlight.">
-        <p>Delivered to your team or posted straight to your handles, while people are still in the room.</p>
+      <Beat id="drop" index="07" eyebrow="The drop · 14 min 12 s" title="Your reel is live before you leave.">
+        <p>
+          14 minutes after the moment, it&apos;s on your phone and on your feed, while your guests are still here to
+          share it.
+        </p>
         <div className="mx-auto w-[min(17rem,70vw)] rounded-[2.2rem] border-[10px] border-[#2a2a31] bg-black p-0 shadow-2xl">
           <ClickVideo name="edited" label="Sample edit" rounded="rounded-[1.6rem]" />
         </div>
+      </Beat>
+
+      <Beat id="proof" index="08–09" eyebrow={`The ripple · ${numbers.heading}`} title="Shared while it still matters.">
+        <p>
+          Content posted during the event gets shared by everyone in the room. {numbers.note}
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          {numbers.items.map((n) => (
+            <div key={n.label} className="rounded-xl border border-line bg-ink-2 p-4">
+              <p className="display text-2xl text-tally">{n.value}</p>
+              <p className="mt-1 text-xs text-mute">{n.label}</p>
+            </div>
+          ))}
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {stagePanels.map((sp) => (
+            <li key={sp.id} className="rounded-xl border border-line bg-ink-2 p-4">
+              <p className="font-mono text-[0.65rem] text-tally uppercase">{sp.sector}</p>
+              <p className="mt-1 text-sm font-semibold text-bone">{sp.headline}</p>
+              <p className="mt-1 font-mono text-xs text-mute">{sp.clients}</p>
+            </li>
+          ))}
+        </ul>
       </Beat>
     </div>
   );

@@ -11,6 +11,10 @@ import { pToScroll, SCENES, scrollToP } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { SceneCopy } from "./dom/SceneCopy";
 import { JourneyNav } from "./dom/JourneyNav";
+import { RimClock } from "./dom/RimClock";
+import { Scene01Call } from "./dom/Scene01Call";
+import { ScenesEarly } from "./dom/ScenesEarly";
+import { ScenesLate } from "./dom/ScenesLate";
 import { Loader, type LoaderHandle } from "./dom/Loader";
 import { StaticJourney } from "./dom/StaticJourney";
 
@@ -169,13 +173,17 @@ export function Journey() {
       };
     }
 
-    // Stage effects driven by progress: in scene 05 the canvas becomes a dim, softly blurred backdrop.
+    // Stage effects driven by progress:
+    // - Hidden during Scenes 01–02 (p < 0.165) so the 3D filming phone is removed from the first frames
+    // - Fades in for Scene 03 (Moment) -> Scene 07 (Drop)
+    // - In Scene 10 (Your turn), dims and blurs into the backdrop
     const unsubFx = subscribe((p) => {
       const el = stageWrap.current;
       if (!el) return;
+      const enter = smooth(p, 0.165, 0.195);
       const dim = smooth(p, 0.9, 0.995);
       const blur = 14 * dim;
-      el.style.opacity = String(1 - 0.8 * dim);
+      el.style.opacity = String(enter * (1 - 0.8 * dim));
       el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     });
 
@@ -227,9 +235,15 @@ export function Journey() {
     <>
       <Loader ref={loader} />
       <JourneyNav />
+      <RimClock />
 
       {/* The single, persistent canvas */}
-      <div ref={stageWrap} className="pointer-events-auto fixed inset-0 z-0 touch-pan-y" aria-hidden>
+      <div
+        ref={stageWrap}
+        style={{ opacity: 0 }}
+        className="pointer-events-auto fixed inset-0 z-0 touch-pan-y"
+        aria-hidden
+      >
         {mode === "3d" && fonts ? (
           <CanvasStage tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
         ) : (
@@ -238,18 +252,26 @@ export function Journey() {
         <div className="vignette pointer-events-none absolute inset-0" />
       </div>
 
+      <Scene01Call />
+      <ScenesEarly />
       <SceneCopy />
+      <ScenesLate />
 
       {/* Text equivalent of the canvas for assistive tech */}
       <ol className="sr-only">
-        <li>Scene 1: a raw vertical clip of dancers plays on a screen in a dark studio.</li>
-        <li>Scene 2: an editing workspace assembles the clip on a timeline, adds transitions, music, captions and a colour grade.</li>
-        <li>Scene 3: a divider sweeps across the screen, comparing the raw clip with the finished sample edit.</li>
-        <li>Scene 4: the finished reel plays on a phone, marked ready to publish.</li>
+        <li>Scene 1: a WhatsApp booking chat confirms 2 crew and a drone for an event.</li>
+        <li>Scene 2: the full RIM kit arrives at the venue and pushes into the camera viewfinder.</li>
+        <li>Scene 3: the key moment is captured on site and the 15-minute clock starts.</li>
+        <li>Scene 4: the SD card moves straight to an on-site editor backstage.</li>
+        <li>Scene 5: the editing workspace cuts on the beat, adds Hinglish captions, sound and colour grade.</li>
+        <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
+        <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds while guests watch.</li>
+        <li>Scene 8: the reel spreads across Pune, reaching 19M+ organic views across 12+ partner brands.</li>
+        <li>Scene 9: the same 15-minute workflow scales across expos, corporates, colleges, festivals, weddings and civic events.</li>
       </ol>
 
-      {/* Scroll length for the journey, with native anchors at each scene */}
-      <div ref={spacer} id="journey" className="pointer-events-none relative h-[1400vh]">
+      {/* Scroll length for the journey (~2200vh desktop, ~60% on mobile), with native anchors */}
+      <div ref={spacer} id="journey" className="pointer-events-none relative h-[1400vh] lg:h-[2200vh]">
         {SCENES.filter((s) => s.id !== "contact").map((s) => (
           <span
             key={s.id}

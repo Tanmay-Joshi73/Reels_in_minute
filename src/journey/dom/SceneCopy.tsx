@@ -2,15 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { journey, subscribe } from "../store";
-import { BEAT_LABELS, CHIP_AT, COPY_VIS, SPLIT, splitAt } from "../timeline";
-import { ramp, smooth, windowed } from "../math";
+import { BEAT_LABELS, CHIP_AT, COPY_VIS, SPLIT, splitAt, stageP } from "../timeline";
+import { clamp, ramp, windowed } from "../math";
 
 type Block = {
   id: string;
-  /** opacity as a function of p */
   vis: (p: number) => number;
   className: string;
-  style?: React.CSSProperties;
   children: React.ReactNode;
 };
 
@@ -18,26 +16,18 @@ const blocks: Block[] = [
   {
     id: "copy-moment",
     vis: COPY_VIS.moment,
-    className: "copy-side top-[30vh]",
+    className: "copy-side top-[28vh]",
     children: (
       <>
-        <p className="intro-eyebrow eyebrow flex items-center gap-3 text-mute">
+        <p className="eyebrow flex items-center gap-3 text-tally">
           <span aria-hidden className="rec-dot size-2 rounded-full bg-tally" />
-          01 · The raw moment
+          03 · The moment
         </p>
-        <h1 className="intro-lines display mt-6 text-[clamp(2.6rem,6vw,5.9rem)] text-balance">
-          {"Every great reel starts with a moment.".split(" ").map((w, i, all) => (
-            <span key={i}>
-              <span className="intro-word">
-                <span className="intro-line">{w}</span>
-              </span>
-              {i < all.length - 1 ? " " : null}
-            </span>
-          ))}
-        </h1>
-        <p className="intro-late mt-6 max-w-md text-lg leading-relaxed text-bone/75">
-          We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes, while your event is
-          still running.
+        <h2 className="display mt-5 text-[clamp(2.2rem,4.8vw,4.5rem)] text-balance">
+          The moment happens once. We&apos;re already rolling.
+        </h2>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-bone/75 sm:text-lg">
+          The second it happens, the 15-minute clock starts.
         </p>
       </>
     ),
@@ -45,14 +35,14 @@ const blocks: Block[] = [
   {
     id: "copy-craft",
     vis: COPY_VIS.craft,
-    className: "copy-side top-[28vh]",
+    className: "copy-side top-[26vh]",
     children: (
       <>
-        <p className="eyebrow text-mute">02 · The creative process</p>
-        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.2rem)] text-balance">Not just edited. Carefully crafted.</h2>
+        <p className="eyebrow text-tally">05 · The craft</p>
+        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.1rem)] text-balance">Cinema quality, cut in minutes.</h2>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-bone/70 sm:text-lg">
-          Editors sit at the venue and cut while the event runs: colour, sound, captions and branding, finished for
-          vertical screens.
+          Cuts on the beat, captions people actually read, colour that makes your event look like a film, and your
+          branding, all made for vertical screens.
         </p>
       </>
     ),
@@ -60,13 +50,15 @@ const blocks: Block[] = [
   {
     id: "copy-transform",
     vis: COPY_VIS.transform,
-    className: "copy-side top-[34vh]",
+    className: "copy-side top-[30vh]",
     children: (
       <>
-        <p className="eyebrow text-mute">03 · The transformation</p>
-        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.2rem)] text-balance">One video. A whole new experience.</h2>
+        <p className="eyebrow text-tally">06 · The transform</p>
+        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.1rem)] text-balance">
+          Same moment. Completely different story.
+        </h2>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-bone/70">
-          Same clip, same frames. Drag across the screen to compare.
+          From raw footage to a finished, branded reel, while the people in it are still in the room.
         </p>
       </>
     ),
@@ -74,13 +66,16 @@ const blocks: Block[] = [
   {
     id: "copy-live",
     vis: COPY_VIS.live,
-    className: "copy-side top-[34vh]",
+    className: "copy-side top-[30vh]",
     children: (
       <>
-        <p className="eyebrow text-mute">04 · Ready to go live</p>
-        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.2rem)] text-balance">Your story. Ready for the spotlight.</h2>
+        <p className="eyebrow text-tally">07 · The drop</p>
+        <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.1rem)] text-balance">
+          Your reel is live before you leave.
+        </h2>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-bone/70">
-          Delivered to your team or posted straight to your handles, while people are still in the room.
+          14 minutes after the moment, it&apos;s on your phone and on your feed, while your guests are still here to
+          share it.
         </p>
       </>
     ),
@@ -88,69 +83,56 @@ const blocks: Block[] = [
 ];
 
 /**
- * Fixed DOM copy for each scene. Opacity and offset are written directly from
- * the journey store; React never re-renders while scrolling.
+ * Fixed DOM copy for 3D scenes 03, 05, 06, 07.
+ * Opacity and offset are written directly from the journey store; React never re-renders while scrolling.
  */
 export function SceneCopy() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
-  const cue = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const splitLabels = useRef<HTMLDivElement>(null);
+  const exportBar = useRef<HTMLDivElement>(null);
+  const exportFill = useRef<HTMLDivElement>(null);
+  const exportText = useRef<HTMLSpanElement>(null);
   const ready = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const tick = useRef<SVGPathElement>(null);
   const pulsed = useRef(false);
   const chips = useRef<HTMLUListElement>(null);
 
-  // Headline mask reveal, line by line: group the words by their rendered line
-  // (wrapping depends on the viewport) and stagger each line.
-  useEffect(() => {
-    const words = Array.from(document.querySelectorAll<HTMLElement>("#copy-moment .intro-word"));
-    const tops: number[] = [];
-    words.forEach((w) => {
-      const top = Math.round(w.offsetTop);
-      let line = tops.findIndex((t) => Math.abs(t - top) < 8);
-      if (line < 0) line = tops.push(top) - 1;
-      (w.firstElementChild as HTMLElement).style.animationDelay = `${1150 + line * 170}ms`;
-    });
-  }, []);
-
   useEffect(
     () =>
       subscribe((p) => {
+        const sp = stageP(p);
+
         blocks.forEach((b, i) => {
           const el = refs.current[i];
           if (!el) return;
           const o = b.vis(p);
           el.style.opacity = String(o);
           el.style.visibility = o < 0.002 ? "hidden" : "visible";
-          // The hero line leaves upwards with a soft blur; others settle up from below.
-          const leaving = i === 0;
-          el.style.setProperty("--shift", `${(1 - o) * (leaving ? -36 : 18)}px`);
-          el.style.filter = leaving && o < 0.999 ? `blur(${((1 - o) * 8).toFixed(2)}px)` : "";
+          el.style.setProperty("--shift", `${(1 - o) * 18}px`);
         });
 
-
-        // Effects light up one at a time as the divider passes the matching change (scene 03).
+        // Effect chips (scene 06 / internal S3)
         if (chips.current) {
-          const o = windowed(p, SPLIT.appear[0], 0.655, 0.016, 0.02);
+          const o = windowed(sp, SPLIT.appear[0], 0.645, 0.016, 0.02);
           chips.current.style.opacity = String(o);
           chips.current.style.visibility = o < 0.002 ? "hidden" : "visible";
-          const scrollSplit = splitAt(p);
+          const scrollSplit = splitAt(sp);
           const manual = journey.splitWeight > 0 && journey.splitOverride !== null;
-          const split = manual ? scrollSplit + (journey.splitOverride! - scrollSplit) * journey.splitWeight : scrollSplit;
-          const sweeping = manual || p >= SPLIT.sweep[0];
+          const split = manual
+            ? scrollSplit + (journey.splitOverride! - scrollSplit) * journey.splitWeight
+            : scrollSplit;
+          const sweeping = manual || sp >= SPLIT.sweep[0];
           Array.from(chips.current.children).forEach((li, i) => {
-            const on = p >= SPLIT.sweep[1] || (sweeping && split <= CHIP_AT[i]);
+            const on = sp >= SPLIT.sweep[1] || (sweeping && split <= CHIP_AT[i]);
             (li as HTMLElement).dataset.on = on ? "1" : "0";
           });
         }
 
-        if (cue.current) cue.current.style.opacity = String(1 - smooth(p, 0.0, 0.035));
-
-        // Beat ticker (scene 02)
+        // Beat ticker (scene 05: evaluated in master p space)
         if (labels.current) {
-          const o = windowed(p, 0.19, 0.455, 0.01, 0.015);
+          const o = windowed(p, 0.385, 0.54, 0.01, 0.015);
           labels.current.style.opacity = String(o);
           labels.current.style.visibility = o < 0.002 ? "hidden" : "visible";
           Array.from(labels.current.children).forEach((li, i) => {
@@ -160,20 +142,31 @@ export function SceneCopy() {
           });
         }
 
-        // Raw / Sample edit labels (scene 03)
+        // Raw / Sample edit labels (scene 06)
         if (splitLabels.current) {
-          const o = windowed(p, SPLIT.appear[0], 0.61, 0.016, 0.015);
+          const o = windowed(sp, SPLIT.appear[0], 0.61, 0.016, 0.015);
           splitLabels.current.style.opacity = String(o);
           splitLabels.current.style.visibility = o < 0.002 ? "hidden" : "visible";
         }
 
-        // Ready to publish (scene 04)
+        // Exporting 1080x1920 bar (scene 06)
+        if (exportBar.current && exportFill.current && exportText.current) {
+          const o = windowed(p, 0.585, 0.642, 0.01, 0.01);
+          exportBar.current.style.opacity = String(o);
+          exportBar.current.style.visibility = o < 0.002 ? "hidden" : "visible";
+          const prog = clamp(ramp(p, 0.59, 0.632), 0, 1);
+          exportFill.current.style.transform = `scaleX(${prog})`;
+          exportText.current.textContent =
+            prog >= 0.99 ? "Exporting 1080×1920 · 100% ✓ Ready" : `Exporting 1080×1920 · ${Math.round(prog * 100)}%`;
+        }
+
+        // Ready to publish (scene 07 / internal S4)
         if (ready.current && ring.current && tick.current) {
-          const o = windowed(p, 0.795, 0.9, 0.012, 0.025);
+          const o = windowed(sp, 0.795, 0.88, 0.012, 0.02);
           ready.current.style.opacity = String(o);
           ready.current.style.visibility = o < 0.002 ? "hidden" : "visible";
-          const r = ramp(p, 0.8, 0.835);
-          const t = ramp(p, 0.83, 0.855);
+          const r = ramp(sp, 0.8, 0.835);
+          const t = ramp(sp, 0.83, 0.855);
           ring.current.style.strokeDashoffset = String(126 * (1 - r));
           tick.current.style.strokeDashoffset = String(30 * (1 - t));
           const done = t >= 1;
@@ -199,25 +192,21 @@ export function SceneCopy() {
             refs.current[i] = el;
           }}
           className={`absolute ${b.className}`}
-          style={{ opacity: i === 0 ? 1 : 0, transform: "translateY(var(--shift, 0px))", visibility: i === 0 ? "visible" : "hidden" }}
+          style={{
+            opacity: 0,
+            transform: "translateY(var(--shift, 0px))",
+            visibility: "hidden",
+          }}
         >
           {b.children}
         </div>
       ))}
 
-      {/* Scroll cue */}
-      <div ref={cue} className="scroll-cue absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
-        <span className="eyebrow text-mute">Scroll</span>
-        <span aria-hidden className="block h-10 w-px overflow-hidden bg-white/10">
-          <span className="scroll-cue-line block h-full w-full bg-bone/70" />
-        </span>
-      </div>
-
-      {/* Beat ticker */}
+      {/* Beat ticker (placed above bottom-left RIM clock) */}
       <div
         ref={labels}
         aria-hidden
-        className="absolute bottom-7 left-5 hidden flex-col gap-1.5 font-mono text-[0.7rem] tracking-[0.12em] uppercase sm:left-8 md:flex"
+        className="absolute bottom-24 left-5 hidden flex-col gap-1.5 font-mono text-[0.68rem] tracking-[0.12em] uppercase sm:left-6 md:flex"
         style={{ opacity: 0, visibility: "hidden" }}
       >
         {BEAT_LABELS.map((b) => (
@@ -235,17 +224,19 @@ export function SceneCopy() {
         <span className="eyebrow absolute top-[11vh] right-[calc(50%+min(28vh,26vw))] text-right text-mute">
           Raw clip
         </span>
-        <span className="eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] text-tally">Sample edit</span>
+        <span className="eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] text-tally">
+          Finished reel
+        </span>
       </div>
 
-      {/* Scene 03: what the edit added, revealed as the divider passes */}
+      {/* Scene 06: Effect chips */}
       <ul
         ref={chips}
         aria-hidden
-        className="effect-chips absolute top-[36vh] left-[calc(50%+min(27vh,30vw))] flex flex-col gap-2.5"
+        className="effect-chips absolute top-[34vh] left-[calc(50%+min(27vh,30vw))] flex flex-col gap-2.5"
         style={{ opacity: 0, visibility: "hidden" }}
       >
-        {["Cuts on the beat", "Punch-in 122%", "Captions", "Colour grade"].map((c) => (
+        {["Cuts on the beat", "Punch-in 122%", "Hinglish captions", "Colour grade"].map((c) => (
           <li
             key={c}
             data-on="0"
@@ -257,6 +248,21 @@ export function SceneCopy() {
         ))}
       </ul>
 
+      {/* Scene 06: Export 1080x1920 render bar */}
+      <div
+        ref={exportBar}
+        aria-hidden
+        style={{ opacity: 0, visibility: "hidden" }}
+        className="fixed bottom-10 left-1/2 w-[min(22rem,82vw)] -translate-x-1/2 rounded-xl border border-white/15 bg-ink/85 px-4 py-3 backdrop-blur-md"
+      >
+        <span ref={exportText} className="block font-mono text-[0.68rem] tracking-wider text-bone uppercase">
+          Exporting 1080×1920 · 0%
+        </span>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div ref={exportFill} className="h-full w-full origin-left bg-tally" style={{ transform: "scaleX(0)" }} />
+        </div>
+      </div>
+
       {/* Ready to publish */}
       <div
         ref={ready}
@@ -264,7 +270,7 @@ export function SceneCopy() {
         style={{ opacity: 0, visibility: "hidden" }}
       >
         <span className="ready-dot relative grid size-28 place-items-center rounded-full">
-          <svg viewBox="0 0 48 48" className="size-28 drop-shadow-[0_0_18px_rgba(255,106,31,0.45)]" aria-hidden>
+          <svg viewBox="0 0 48 48" className="size-28 drop-shadow-[0_0_18px_rgba(224,38,44,0.45)]" aria-hidden>
             <circle cx="24" cy="24" r="20" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="2" />
             <circle
               ref={ring}
@@ -272,7 +278,7 @@ export function SceneCopy() {
               cy="24"
               r="20"
               fill="none"
-              stroke="#ff6a1f"
+              stroke="#e0262c"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeDasharray="126"
@@ -283,7 +289,7 @@ export function SceneCopy() {
               ref={tick}
               d="M16 24.5l5.5 5.5L33 18.5"
               fill="none"
-              stroke="#ff6a1f"
+              stroke="#e0262c"
               strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -294,8 +300,7 @@ export function SceneCopy() {
         </span>
         <span className="ready-label hidden sm:block">
           <span className="block text-2xl font-semibold">Ready to publish</span>
-          <span className="eyebrow mt-2 block text-mute">1080 × 1920 · 0:08 · sample edit</span>
-          <span className="mt-1 block text-[0.65rem] text-mute opacity-70">Footage: W. Rodríguez, CC BY 3.0 (credit in footer)</span>
+          <span className="eyebrow mt-2 block text-mute">1080 × 1920 · 14:12 · live drop</span>
         </span>
       </div>
     </div>

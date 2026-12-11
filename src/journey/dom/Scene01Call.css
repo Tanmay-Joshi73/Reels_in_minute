@@ -1,0 +1,339 @@
+.rim-call-scene,
+.rim-call-portal {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rim-call-scene {
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 74px clamp(20px, 6vw, 100px) 60px;
+  background:
+    radial-gradient(ellipse at 76% 52%, #42171d 0%, #201117 30%, transparent 62%),
+    linear-gradient(140deg, #07080a, #130b10);
+}
+
+.rim-call-layout {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(22px, 5vw, 90px);
+  width: min(100%, 1320px);
+}
+
+.rim-call-title {
+  margin-top: 18px;
+  font-size: clamp(3rem, 6.35vw, 7.5rem);
+  line-height: 0.93;
+  letter-spacing: -0.067em;
+}
+
+.rim-call-title span {
+  display: block;
+  color: #ff5058;
+}
+
+.rim-call-description {
+  max-width: 32rem;
+  margin-top: 24px;
+  color: #ded2d1;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.rim-call-proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 34rem;
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid #fff3;
+}
+
+.rim-call-proof dt {
+  font-size: clamp(1rem, 2vw, 1.7rem);
+  white-space: nowrap;
+}
+
+.rim-call-proof dd {
+  color: #c5b8ba;
+  font-size: 0.72rem;
+}
+
+.rim-call-device {
+  container-type: inline-size;
+  width: min(100%, 370px, (100svh - 148px) * 0.55);
+  padding: 1px;
+  border-radius: 11% / 6%;
+  background: linear-gradient(140deg, #dcc3ca, #322329 33%, #794c57 67%, #ba969d);
+  box-shadow: 0 32px 76px #000a, 0 0 95px #ff3c4820;
+  animation: device-light 680ms ease-out both;
+}
+
+@keyframes device-light {
+  from { box-shadow: 0 22px 55px #000a, 0 0 30px #ff3c4800; }
+}
+
+.rim-call-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4cqw;
+  padding: 4.4cqw 6cqw 9cqw;
+  overflow: hidden;
+  border: max(3px, 1.5cqw) solid #0a080a;
+  border-radius: 11% / 6%;
+  background: linear-gradient(155deg, #22171f, #100e12 62%);
+  color: #fff6f4;
+}
+
+.rim-call-systemBar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 6cqw;
+  padding-inline: 3cqw;
+  font: 600 3.4cqw/1 var(--font-jetbrains-mono), monospace;
+}
+
+.rim-call-camera {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  width: 25cqw;
+  height: 6cqw;
+  border-radius: 999px;
+  background: #070608;
+}
+
+.rim-call-appHeader {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  font-size: 5.2cqw;
+  font-weight: 750;
+  line-height: 1.16;
+}
+
+.rim-call-appHeader div span {
+  color: #d4bec7;
+  font-size: 3.6cqw;
+  font-weight: 500;
+}
+
+.rim-call-appIcon {
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  height: 12cqw;
+  border-radius: 3.3cqw;
+  background: #b42034;
+}
+
+.rim-call-appIcon svg { width: 6cqw; }
+
+.rim-call-venueCard {
+  position: relative;
+  isolation: isolate;
+  height: 51cqw;
+  overflow: hidden;
+  border-radius: 4.4cqw;
+  background: #46232e;
+}
+
+.rim-call-venueCard img,
+.rim-call-portal img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.rim-call-venueCard::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(0deg, #140a12ee, transparent 74%);
+  content: "";
+}
+
+.rim-call-venueName {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 4cqw;
+  bottom: 4.2cqw;
+  font-size: 6.4cqw;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.rim-call-venueName p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin-bottom: 1.25cqw;
+  font-size: 3.8cqw;
+}
+
+.rim-call-venueName svg,
+.rim-call-requestDetails svg,
+.rim-call-status svg { width: 4.6cqw; height: 4.6cqw; flex: none; }
+
+.rim-call-venueArrow {
+  position: absolute;
+  z-index: 1;
+  top: 3cqw;
+  right: 3cqw;
+  box-sizing: content-box;
+  width: 5cqw;
+  height: 5cqw;
+  padding: 2cqw;
+  border-radius: 50%;
+  background: #151017bb;
+}
+
+.rim-call-requestDetails {
+  display: grid;
+  gap: 2.7cqw;
+  padding: 3.5cqw;
+  border: 1px solid #ffffff26;
+  border-radius: 3cqw;
+  color: #f0e0e6;
+  font-size: 3.85cqw;
+  line-height: 1.12;
+}
+
+.rim-call-requestDetails p,
+.rim-call-status span {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+
+.rim-call-requestDetails svg { color: #ff7b87; }
+
+.rim-call-status {
+  display: grid;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 3cqw;
+  background: #b42034;
+  font-size: 4.2cqw;
+  font-weight: 750;
+}
+
+.rim-call-status span {
+  grid-area: 1 / 1;
+  min-height: 11cqw;
+  justify-content: center;
+}
+
+.rim-call-draft {
+  opacity: calc(1 - var(--sent, 0));
+  transform: translateY(calc(var(--sent, 0) * -30%));
+}
+
+.rim-call-sent {
+  opacity: calc(var(--sent, 0) * (1 - var(--booked, 0)));
+  transform: translateY(calc((1 - var(--sent, 0) - var(--booked, 0)) * 30%));
+}
+
+.rim-call-booked {
+  opacity: var(--booked, 0);
+  transform: translateY(calc((1 - var(--booked, 0)) * 30%));
+  background: #f9e9ee;
+  color: #811123;
+}
+
+.rim-call-tracker {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 2.5cqw;
+  color: #e1cdd5;
+  font-size: 3.2cqw;
+  text-align: center;
+}
+
+.rim-call-tracker::before,
+.rim-call-tracker::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #fff3;
+  content: "";
+}
+
+.rim-call-tracker::after { width: calc((33 + var(--tracker, 0)) * 1%); background: #ff687c; }
+.rim-call-tracker li { display: grid; justify-items: center; gap: 0.8cqw; }
+.rim-call-tracker svg { width: 4.4cqw; height: 4.4cqw; }
+.rim-call-tracker li:first-child { color: #ff8795; }
+.rim-call-tracker li:nth-child(2) svg { color: rgb(255 135 149 / var(--booked, 0.35)); }
+
+.rim-call-homeIndicator {
+  position: absolute;
+  inset: auto 32% 2.4cqw;
+  height: 1cqw;
+  border-radius: 999px;
+  background: #fff8;
+}
+
+.rim-call-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  translate: -50%;
+  color: #e3d1d3;
+  font-size: 0.69rem;
+  white-space: nowrap;
+}
+
+.rim-call-cue svg { color: #ff7b87; }
+
+.rim-call-portal {
+  z-index: 20;
+  visibility: hidden;
+  background: #130b10;
+}
+
+.rim-call-portal img { transform: scale(var(--venue-zoom, 1)); }
+
+@media (max-width: 767px) {
+  .rim-call-scene {
+    padding: 68px 20px 53px;
+    background: radial-gradient(ellipse at 55% 67%, #42171d, #150e13 57%, #08090b 92%);
+  }
+
+  .rim-call-layout { grid-template-columns: 1fr; gap: clamp(12px, 2.6svh, 24px); }
+  .rim-call-title { margin-top: 10px; font-size: clamp(2.55rem, 9.8vw, 4rem); }
+  .rim-call-description { margin-top: 11px; max-width: 30rem; font-size: 0.9rem; }
+  .rim-call-proof { margin-top: 12px; padding-top: 8px; }
+  .rim-call-proof dd { font-size: 0.65rem; }
+  .rim-call-device { width: min(63vw, 295px, (100svh - 338px) * 0.66); }
+  .rim-call-cue { bottom: 22px; }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .rim-call-proof { display: none; }
+  .rim-call-title { font-size: clamp(1.85rem, 8.9vw, 3rem); }
+  .rim-call-device { width: min(60vw, 250px, (100svh - 305px) * 0.61); }
+}
+
+@media (max-height: 570px) and (min-aspect-ratio: 6/5) {
+  .rim-call-layout { grid-template-columns: 1.4fr 1fr; }
+  .rim-call-title { font-size: clamp(1.8rem, 5.5vw, 3rem); }
+  .rim-call-description { margin-top: 10px; }
+  .rim-call-proof { display: none; }
+  .rim-call-device { width: min(100%, (100svh - 134px) * 0.61); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rim-call-device { animation: none; }
+}

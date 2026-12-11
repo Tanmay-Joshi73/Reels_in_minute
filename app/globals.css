@@ -2,15 +2,17 @@
 
 /* ───────────────────────── Design tokens (DESIGN.md §1) ───────────────────────── */
 @theme {
-  --color-ink: #07070a;
-  --color-ink-2: #121217; /* charcoal */
-  --color-ink-3: #1a1a21;
+  --color-ink: #0e0e10;
+  --color-ink-2: #151519; /* charcoal */
+  --color-ink-3: #1d1d24;
   --color-line: rgb(255 255 255 / 0.09);
   --color-line-strong: rgb(255 255 255 / 0.2);
   --color-bone: #f2f2f5; /* soft white */
   --color-mute: #9a9aa5; /* muted silver */
-  --color-tally: #ff6a1f; /* the single accent: focus moments only */
+  --color-tally: #e0262c; /* RIM live red: active timer, focus moments, glow */
+  --color-rim: #a82827; /* RIM brand red */
 
+  --font-display: var(--font-montserrat), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
@@ -69,9 +71,10 @@ html.lenis body {
 }
 
 @utility display {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.025em;
   line-height: 0.98;
 }
 
@@ -104,8 +107,8 @@ html.lenis body {
 }
 
 @keyframes ready-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(255 106 31 / 0.45); }
-  100% { box-shadow: 0 0 0 22px rgb(255 106 31 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(224 38 44 / 0.45); }
+  100% { box-shadow: 0 0 0 22px rgb(224 38 44 / 0); }
 }
 
 @utility rec-dot {
@@ -113,9 +116,23 @@ html.lenis body {
 }
 
 @keyframes chip-pop {
-  0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgb(255 106 31 / 0.55); }
+  0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgb(224 38 44 / 0.55); }
   35% { transform: scale(1.07); }
-  100% { transform: scale(1); box-shadow: 0 0 0 14px rgb(255 106 31 / 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 14px rgb(224 38 44 / 0); }
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 32s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
 }
 
 @keyframes intro-line {
@@ -176,15 +193,9 @@ html.lenis body {
 
 /* Cinematic vignette above the canvas (no post-processing pass). */
 .vignette {
-  background: radial-gradient(130% 100% at 50% 45%, transparent 66%, rgb(7 7 10 / 0.38) 100%);
+  background: radial-gradient(130% 100% at 50% 45%, transparent 66%, rgb(14 14 16 / 0.42) 100%);
 }
 
-/* Hide the floating WhatsApp button during the cinematic journey. */
-body[data-journey="on"] .wa-float {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(12px);
-}
 .wa-float {
   transition: opacity 400ms ease, transform 400ms ease;
 }

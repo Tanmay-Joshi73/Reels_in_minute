@@ -48,14 +48,16 @@ export const whatsappLink = (message: string) =>
   `https://wa.me/${site.contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
 export const nav = [
+  { label: "Call", href: "/#call" },
+  { label: "Arrive", href: "/#arrive" },
   { label: "Moment", href: "/#moment" },
   { label: "Craft", href: "/#craft" },
-  { label: "Transform", href: "/#transform" },
-  { label: "Live", href: "/#live" },
+  { label: "Drop", href: "/#drop" },
+  { label: "Proof", href: "/#proof" },
 ];
 
 export const numbers = {
-  heading: "Two months in.",
+  heading: "Four months in.",
   items: [
     { value: "340+", label: "Reels produced" },
     { value: "19M+", label: "Reel views" },
@@ -63,7 +65,7 @@ export const numbers = {
     { value: "6,000+", label: "Organic Instagram followers" },
   ],
   note: "Every number is organic, with no paid promotion.",
-  source: "Source: @reels_in_minutes Instagram, August to October 2026.",
+  source: "Source: @reels_in_minutes Instagram, August to December 2026.",
 };
 
 export const clients = [
@@ -230,3 +232,79 @@ export const parentCompany = {
 
 /** Options for the enquiry form. */
 export const enquiryTypes = [...services.map((s) => s.title), "Something else"];
+
+/** Scene 09 ("Every stage") 6 horizontal panels. */
+export const stagePanels = [
+  {
+    id: "expos",
+    sector: "01 · Expos",
+    headline: "On the feed while the doors are still open.",
+    clients: "Godwa · IITM · ADAS · Engi Expo",
+    deliveredIn: "11 min",
+    video: "/videos/industrial-plant.mp4",
+    poster: "/images/reels/industrial-plant-poster.jpg",
+    href: "/#contact",
+  },
+  {
+    id: "corporate",
+    sector: "02 · Corporate & MIDC",
+    headline: "Launches and plant days, on LinkedIn the same day.",
+    clients: "Honda BigWing · Ramaastra",
+    deliveredIn: "13 min",
+    video: "/videos/corporate-launch.mp4",
+    poster: "/images/reels/corporate-launch-poster.jpg",
+    href: "/#contact",
+  },
+  {
+    id: "institutions",
+    sector: "03 · Institutions",
+    headline: "Fests and convocations, reel after reel, all week.",
+    clients: "D Y Patil: 16 reels in 4 days",
+    deliveredIn: "12 min",
+    video: "/videos/college-fest.mp4",
+    poster: "/images/reels/college-fest-poster.jpg",
+    href: "/case-studies/dy-patil-akurdi",
+  },
+  {
+    id: "festivals",
+    sector: "04 · Festivals",
+    headline: "Nine nights. Five events at once.",
+    clients: "Navratri at Sivru Fab Corner: 8,000+ a night",
+    deliveredIn: "14 min",
+    video: "/videos/garba-night.mp4",
+    poster: "/images/reels/garba-night-poster.jpg",
+    href: "/case-studies/sivru-fab-navratri-2026",
+  },
+  {
+    id: "weddings",
+    sector: "05 · Weddings",
+    headline: "Your ceremony reel, before the reception ends.",
+    clients: "Sangeet · Varmala · Reception",
+    deliveredIn: "15 min",
+    video: "/videos/wedding-ceremony.mp4",
+    poster: "/images/reels/wedding-ceremony-poster.jpg",
+    href: "/#contact",
+  },
+  {
+    id: "civic",
+    sector: "06 · Civic",
+    headline: "Public moments, with protocol.",
+    clients: "Pune Metro · Maharashtra Police",
+    deliveredIn: "10 min",
+    video: "/videos/pune-metro.mp4",
+    poster: "/images/reels/pune-metro-poster.jpg",
+    href: "/case-studies/pune-metro",
+  },
+] as const;
+
+/** Scene 08 ("The ripple") reel wall items using real RIM videos/posters. */
+export const rippleReels = [
+  { title: "Garba Night · Akurdi", views: "2.4M", video: "/videos/garba-night.mp4", poster: "/images/reels/garba-night-poster.jpg" },
+  { title: "D Y Patil Fiesta", views: "1.8M", video: "/videos/college-fest.mp4", poster: "/images/reels/college-fest-poster.jpg" },
+  { title: "Dagdusheth Drone", views: "3.1M", video: "/videos/drone-dagdusheth.mp4", poster: "/images/reels/drone-dagdusheth-poster.jpg" },
+  { title: "Pune Metro Launch", views: "940K", video: "/videos/pune-metro.mp4", poster: "/images/reels/pune-metro-poster.jpg" },
+  { title: "Honda BigWing", views: "1.2M", video: "/videos/corporate-launch.mp4", poster: "/images/reels/corporate-launch-poster.jpg" },
+  { title: "MIDC Plant Day", views: "680K", video: "/videos/industrial-plant.mp4", poster: "/images/reels/industrial-plant-poster.jpg" },
+  { title: "Royal Varmala", views: "1.5M", video: "/videos/wedding-ceremony.mp4", poster: "/images/reels/wedding-ceremony-poster.jpg" },
+  { title: "Hero Crowd Drop", views: "2.1M", video: "/videos/hero-reel.mp4", poster: "/images/reels/hero-reel-poster.jpg" },
+] as const;

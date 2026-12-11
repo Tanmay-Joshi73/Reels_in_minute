@@ -1,21 +1,144 @@
 /**
- * Master timeline. Every visual in the journey is a pure function of the
- * damped scroll progress `p ∈ [0, 1]`. Ranges here are the single source of
- * truth (mirrored in DESIGN.md §3).
+ * Master timeline for the 10-scene "Fifteen Minutes" story.
+ * Every visual is a pure function of the damped scroll progress `p ∈ [0, 1]`.
  */
-import { smooth, windowed } from "./math";
+import { clamp, smooth, windowed } from "./math";
 
-export type SceneId = "moment" | "craft" | "transform" | "live" | "contact";
+export type SceneId =
+  | "call"
+  | "arrive"
+  | "moment"
+  | "handoff"
+  | "craft"
+  | "transform"
+  | "drop"
+  | "ripple"
+  | "stage"
+  | "contact";
 
-export const SCENES: { id: SceneId; index: number; label: string; start: number; end: number; anchor: number }[] = [
-  { id: "moment", index: 1, label: "Moment", start: 0.0, end: 0.16, anchor: 0.0 },
-  { id: "craft", index: 2, label: "Craft", start: 0.14, end: 0.46, anchor: 0.205 },
-  { id: "transform", index: 3, label: "Transform", start: 0.44, end: 0.68, anchor: 0.5 },
-  { id: "live", index: 4, label: "Live", start: 0.66, end: 0.9, anchor: 0.82 },
-  { id: "contact", index: 5, label: "Contact", start: 0.88, end: 1.0, anchor: 1.0 },
+export type ChapterId = "call" | "arrive" | "moment" | "craft" | "drop" | "proof" | "contact";
+
+/** 7 chapters in the top navigation bar (Handoff merges into Craft; Ripple + Every Stage merge into Proof). */
+export const CHAPTERS: { id: ChapterId; index: number; label: string; start: number; end: number; anchor: number }[] = [
+  { id: "call", index: 1, label: "Call", start: 0.0, end: 0.09, anchor: 0.0 },
+  { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.115 },
+  { id: "moment", index: 3, label: "Moment", start: 0.18, end: 0.3, anchor: 0.215 },
+  { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.405 },
+  { id: "drop", index: 5, label: "Drop", start: 0.64, end: 0.76, anchor: 0.68 },
+  { id: "proof", index: 6, label: "Proof", start: 0.76, end: 0.97, anchor: 0.79 },
+  { id: "contact", index: 7, label: "Book", start: 0.97, end: 1.0, anchor: 1.0 },
 ];
 
-/** Scene 02 sub-beats. */
+/** All 10 story scenes in [0, 1]. */
+export const SCENES_10: { id: SceneId; index: number; label: string; start: number; end: number }[] = [
+  { id: "call", index: 1, label: "The call", start: 0.0, end: 0.09 },
+  { id: "arrive", index: 2, label: "The arrival", start: 0.09, end: 0.18 },
+  { id: "moment", index: 3, label: "The moment", start: 0.18, end: 0.3 },
+  { id: "handoff", index: 4, label: "The handoff", start: 0.3, end: 0.37 },
+  { id: "craft", index: 5, label: "The craft", start: 0.37, end: 0.54 },
+  { id: "transform", index: 6, label: "The transform", start: 0.54, end: 0.64 },
+  { id: "drop", index: 7, label: "The drop", start: 0.64, end: 0.76 },
+  { id: "ripple", index: 8, label: "The ripple", start: 0.76, end: 0.87 },
+  { id: "stage", index: 9, label: "Every stage", start: 0.87, end: 0.97 },
+  { id: "contact", index: 10, label: "Your turn", start: 0.97, end: 1.0 },
+];
+
+/** Backwards-compatible alias used by Journey.tsx anchors. */
+export const SCENES = CHAPTERS;
+
+export function chapterAt(p: number) {
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+    if (p >= CHAPTERS[i].start) return CHAPTERS[i];
+  }
+  return CHAPTERS[0];
+}
+
+export const sceneAt = chapterAt;
+
+/**
+ * Maps master scroll progress `p ∈ [0, 1]` (10 scenes) to the 3D stage's internal
+ * timeline `sp ∈ [0, 1]` so the 3D filming phone, workspace, split screen, and
+ * delivery phone align seamlessly with the new story chapters.
+ */
+const STAGE_MAP: [number, number][] = [
+  [0.0, 0.0], // 01 Call (3D studio idle behind the ReelsInMinute app preview)
+  [0.09, 0.0], // 02 Arrive (3D studio idle behind kit flat-lay)
+  [0.18, 0.0], // 03 Moment starts
+  [0.3, 0.085], // 03 → 04 Handoff begins (phone lifts off)
+  [0.37, 0.175], // 05 Craft begins (workspace assembled)
+  [0.54, 0.455], // 06 Transform begins (split screen)
+  [0.64, 0.645], // 07 Drop begins (phone turns in)
+  [0.76, 0.88], // 08 Ripple begins (3D stage recedes)
+  [0.87, 0.96], // 09 Every stage (dimmed backdrop)
+  [0.97, 0.98], // 10 Your turn
+  [1.0, 1.0],
+];
+
+export function stageP(p: number): number {
+  const x = clamp(p, 0, 1);
+  for (let i = 1; i < STAGE_MAP.length; i++) {
+    const [p0, s0] = STAGE_MAP[i - 1];
+    const [p1, s1] = STAGE_MAP[i];
+    if (x <= p1 || i === STAGE_MAP.length - 1) {
+      const t = (x - p0) / (p1 - p0 || 1);
+      return s0 + (s1 - s0) * t;
+    }
+  }
+  return x;
+}
+
+/**
+ * RIM Clock HUD state as a pure function of master scroll `p`.
+ * - Scenes 01–02: time of day (Tue 4:12 PM -> Sat 7:40 PM)
+ * - Scenes 03–07: red countdown timer from 00:00 -> 14:12
+ * - Scene 08: +1:00 HOUR LATER (Delivered 14:12)
+ * - Scene 09: ∞ REPEAT
+ * - Scene 10: 00:00 YOUR MOMENT (blinking)
+ */
+export type ClockMode = "tod" | "running" | "delivered" | "ripple" | "repeat" | "reset";
+
+export function rimClockAt(p: number): {
+  mode: ClockMode;
+  time: string;
+  sub: string;
+  live: boolean;
+} {
+  if (p < 0.09) {
+    return { mode: "tod", time: "4:12", sub: "TUE · PM", live: false };
+  }
+  if (p < 0.18) {
+    return { mode: "tod", time: "7:40", sub: "SAT · PM", live: false };
+  }
+  if (p < 0.245) {
+    return { mode: "tod", time: "8:15", sub: "ROLLING", live: true };
+  }
+  if (p < 0.695) {
+    // 00:00 at peak moment (0.245) -> 14:12 at Drop climax (0.695)
+    const f = clamp((p - 0.245) / (0.695 - 0.245), 0, 1);
+    const totalSec = Math.round(f * (14 * 60 + 12));
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+    const ss = String(totalSec % 60).padStart(2, "0");
+    let sub = "KEY MOMENT";
+    if (p >= 0.3 && p < 0.37) sub = "HANDOFF";
+    else if (p >= 0.37 && p < 0.54) sub = "EDITING LIVE";
+    else if (p >= 0.54 && p < 0.64) sub = "RENDERING";
+    else if (p >= 0.64) sub = "DROPPING";
+    return { mode: "running", time: `${mm}:${ss}`, sub, live: true };
+  }
+  if (p < 0.76) {
+    return { mode: "delivered", time: "14:12", sub: "DELIVERED", live: false };
+  }
+  if (p < 0.87) {
+    return { mode: "ripple", time: "+1:00", sub: "DELIVERED 14:12", live: false };
+  }
+  if (p < 0.97) {
+    return { mode: "repeat", time: "∞", sub: "EVERY STAGE", live: false };
+  }
+  return { mode: "reset", time: "00:00", sub: "YOUR MOMENT", live: true };
+}
+
+/* ── Internal 3D Stage Constants (evaluated in stageP space sp ∈ [0, 1]) ── */
+
 export const BEATS = {
   entry: [0.14, 0.19],
   assemble: [0.19, 0.27],
@@ -27,20 +150,14 @@ export const BEATS = {
 } as const;
 
 export const BEAT_LABELS: { label: string; range: readonly [number, number] }[] = [
-  { label: "02.1  Assemble", range: BEATS.assemble },
-  { label: "02.2  Transitions", range: BEATS.transitions },
-  { label: "02.3  Sound", range: [0.315, 0.35] },
-  { label: "02.4  Captions", range: BEATS.captions },
-  { label: "02.5  Colour", range: BEATS.grade },
-  { label: "02.6  Lock", range: BEATS.lock },
+  { label: "05.1  Assemble", range: [0.39, 0.415] },
+  { label: "05.2  Transitions", range: [0.415, 0.44] },
+  { label: "05.3  Sound", range: [0.44, 0.465] },
+  { label: "05.4  Captions", range: [0.465, 0.49] },
+  { label: "05.5  Colour", range: [0.49, 0.515] },
+  { label: "05.6  Lock", range: [0.515, 0.54] },
 ];
 
-/**
- * Scene 03 / 04 events. The divider appears at the centre (appear), swings to
- * the right edge so the whole frame shows the raw clip (toEdge), then sweeps
- * right → left across the whole screen (sweep). Payoff: a sharp diagonal
- * streak, then a soft ring pulse.
- */
 export const SPLIT = {
   appear: [0.462, 0.478],
   toEdge: [0.485, 0.5],
@@ -51,78 +168,46 @@ export const SPLIT = {
   toPhone: [0.64, 0.72],
 } as const;
 
-/** Divider position driven by scroll (1 = all raw, 0 = all edited). */
-export function splitAt(p: number) {
-  if (p < SPLIT.toEdge[0]) return p < SPLIT.appear[0] - 0.02 ? 1 : 0.5;
-  if (p < SPLIT.sweep[0]) return 0.5 + 0.5 * smooth(p, SPLIT.toEdge[0], SPLIT.toEdge[1]);
-  return 1 - smooth(p, SPLIT.sweep[0], SPLIT.sweep[1]);
+export function splitAt(sp: number) {
+  if (sp < SPLIT.toEdge[0]) return sp < SPLIT.appear[0] - 0.02 ? 1 : 0.5;
+  if (sp < SPLIT.sweep[0]) return 0.5 + 0.5 * smooth(sp, SPLIT.toEdge[0], SPLIT.toEdge[1]);
+  return 1 - smooth(sp, SPLIT.sweep[0], SPLIT.sweep[1]);
 }
 
-/**
- * Effect chips light one at a time as the divider passes the matching change
- * (divider x, right → left): cuts and punch-in early, captions as it crosses
- * the caption line at the centre, the colour grade last as the full frame turns.
- */
 export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 
-/**
- * Scroll → progress time warp. Scene 03 (the payoff) gets a bigger share of
- * the scroll than the other scenes, so it holds longest. Knots are
- * [scroll fraction, p]; everything else in this file stays in p.
- */
-const WARP: [number, number][] = [
-  [0, 0],
-  [0.345, 0.46],
-  [0.745, 0.66],
-  [1, 1],
-];
-function piecewise(x: number, from: 0 | 1) {
-  const to = (1 - from) as 0 | 1;
-  for (let i = 1; i < WARP.length; i++) {
-    const a = WARP[i - 1];
-    const b = WARP[i];
-    if (x <= b[from] || i === WARP.length - 1) {
-      const t = Math.min(1, Math.max(0, (x - a[from]) / (b[from] - a[from])));
-      return a[to] + (b[to] - a[to]) * t;
-    }
-  }
-  return x;
-}
-/** Scroll fraction (0..1 of the spacer) → journey progress p. */
-export const scrollToP = (s: number) => piecewise(s, 0);
-/** Journey progress p → scroll fraction. */
-export const pToScroll = (p: number) => piecewise(p, 1);
+/** Linear scroll -> progress (2200vh desktop gives generous pacing per scene). */
+export const scrollToP = (s: number) => clamp(s, 0, 1);
+export const pToScroll = (p: number) => clamp(p, 0, 1);
 
-/** Scene 01 opening (seconds after the loader hides): lights come on one by one. */
 export const INTRO = {
-  length: 2.9,
-  rim: [0.0, 0.5],
-  key: [0.35, 0.95],
-  ring: [0.85, 1.25],
-  beam: [1.0, 1.6],
-  screen: [1.45, 2.05],
+  length: 2.2,
+  rim: [0.0, 0.45],
+  key: [0.3, 0.85],
+  ring: [0.75, 1.15],
+  beam: [0.9, 1.45],
+  screen: [1.3, 1.85],
 } as const;
-// `form`: the monitor hands over to the complete phone (body, status bar, app UI) in one short
-// crossfade at the very start of the move, so every phone frame shows a real phone.
-export const PHONE = { form: [0.638, 0.652], appear: [0.638, 0.652], turnOut: [0.645, 0.7], settle: [0.7, 0.8], ready: [0.8, 0.865], exit: [0.9, 0.97] } as const;
 
-/**
- * Scene 01 → 02 hand-off, one continuous shot (no cut, no flash): the studio
- * fades away, the camera eases back, and the clip glides into the editor's
- * preview monitor while the editing room assembles around it.
- */
+export const PHONE = {
+  form: [0.638, 0.652],
+  appear: [0.638, 0.652],
+  turnOut: [0.645, 0.7],
+  settle: [0.7, 0.8],
+  ready: [0.8, 0.865],
+  exit: [0.9, 0.97],
+} as const;
+
 export const HANDOFF = {
   studioOut: [0.085, 0.14],
   travel: [0.085, 0.175],
   roomIn: [0.105, 0.17],
-  /** The filming phone fades away as the clip lifts off it… */
   phoneOut: [0.088, 0.128],
-  /** …and the editor's preview monitor frame forms around the clip. */
   monitorIn: [0.1, 0.14],
 } as const;
+
 export const OUTRO = { dim: [0.88, 0.97] } as const;
 
-/** Sample-edit timeline (seconds), identical to scripts/build-assets.sh. */
 export const CLIP = {
   length: 8,
   cuts: [2.4, 3.6, 5.6, 6.6],
@@ -131,33 +216,28 @@ export const CLIP = {
     [5.6, 6.6],
   ],
   captions: [
-    { start: 0.25, end: 2.3, words: ["FESTIVAL", "NIGHT"] },
+    { start: 0.25, end: 2.3, words: ["PUNE,", "YE SCENE", "DEKHO"] },
     { start: 2.55, end: 5.45, words: ["HANDS", "IN", "THE", "AIR"] },
-    { start: 5.75, end: 7.85, words: ["WHAT", "A", "NIGHT"] },
+    { start: 5.75, end: 7.85, words: ["LIVE", "IN", "14 MIN"] },
   ],
 } as const;
 
-export function sceneAt(p: number) {
-  // The scene whose core (non-overlap) range contains p.
-  for (let i = SCENES.length - 1; i >= 0; i--) {
-    const s = SCENES[i];
-    const coreStart = i === 0 ? 0 : (s.start + SCENES[i - 1].end) / 2;
-    if (p >= coreStart) return s;
-  }
-  return SCENES[0];
-}
-
-/**
- * Visibility of each scene's DOM copy block (shared by SceneCopy and the camera
- * framing offset, so the subject always moves aside for the text).
- */
+/** Visibility of each scene's side/overlay DOM copy block (in master `p` space). */
 export const COPY_VIS = {
-  moment: (p: number) => 1 - smooth(p, 0.035, 0.075),
-  craft: (p: number) => windowed(p, 0.195, 0.27, 0.015, 0.02),
-  transform: (p: number) => windowed(p, 0.475, 0.63, 0.02, 0.025),
-  live: (p: number) => windowed(p, 0.72, 0.9, 0.025, 0.03),
+  call: (p: number) => 1 - smooth(p, 0.065, 0.09),
+  arrive: (p: number) => windowed(p, 0.092, 0.175, 0.015, 0.015),
+  moment: (p: number) => windowed(p, 0.185, 0.295, 0.015, 0.015),
+  handoff: (p: number) => windowed(p, 0.305, 0.365, 0.012, 0.012),
+  craft: (p: number) => windowed(p, 0.385, 0.455, 0.015, 0.02),
+  transform: (p: number) => windowed(p, 0.545, 0.635, 0.015, 0.018),
+  live: (p: number) => windowed(p, 0.65, 0.755, 0.015, 0.018),
 };
 
-/** 0..1: how much a side/bottom copy block is on screen at p. */
+/** 0..1: how much a side copy block is on screen (drives camera view offset for 3D scenes 03-07). */
 export const copyWeight = (p: number) =>
-  Math.max(COPY_VIS.moment(p), COPY_VIS.craft(p), COPY_VIS.transform(p), COPY_VIS.live(p));
+  Math.max(
+    COPY_VIS.moment(p),
+    COPY_VIS.craft(p),
+    COPY_VIS.transform(p),
+    COPY_VIS.live(p),
+  );

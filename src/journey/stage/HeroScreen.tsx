@@ -5,7 +5,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { introTime, journey } from "../store";
-import { HANDOFF, INTRO, PHONE, SPLIT, splitAt } from "../timeline";
+import { HANDOFF, INTRO, PHONE, SPLIT, splitAt, stageP } from "../timeline";
 import { bump, clamp, easeInOutCubic, easeOutCubic, ramp, smooth, windowed } from "../math";
 import { createScreenMaterial } from "../screenMaterial";
 import { CAPTION_SIZE, drawCaptions, type Fonts } from "../ui/panels";
@@ -156,10 +156,12 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
   );
 
   useFrame((state) => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const t = state.clock.elapsedTime;
     const g = group.current;
     if (!g) return;
+    g.visible = journey.current >= 0.165;
+    if (!g.visible) return;
     const mobile = journey.tier === "mobile";
     const preview = mobile ? previewMobile : ANCHORS.preview;
 
@@ -341,7 +343,7 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
   // ── Scene 03: drag to scrub the divider ──
   const dragPlane = useRef(false);
   const onDown = (e: ThreeEvent<PointerEvent>) => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     if (p < 0.48 || p > 0.6 || !e.uv) return;
     e.stopPropagation();
     dragPlane.current = true;
@@ -354,7 +356,7 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
     journey.invalidate();
   };
   const onMove = (e: ThreeEvent<PointerEvent>) => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const hover = p > 0.48 && p < 0.6;
     if (!journey.dragging) {
       document.body.style.cursor = hover ? "ew-resize" : "";

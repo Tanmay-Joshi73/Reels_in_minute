@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { introTime, journey } from "../store";
-import { HANDOFF, INTRO, PHONE } from "../timeline";
+import { HANDOFF, INTRO, PHONE, stageP } from "../timeline";
 import { lerp, smooth } from "../math";
 import type { Fonts } from "../ui/panels";
 import { heroPose, PHONE_SCREEN_H, PHONE_SCREEN_Z } from "./poses";
@@ -410,9 +410,14 @@ export function Phone({ fonts }: { fonts: Fonts }) {
   const euler = useMemo(() => new THREE.Euler(), []);
 
   useFrame(() => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const g = group.current;
     if (!g) return;
+    if (journey.current < 0.165) {
+      g.visible = false;
+      if (pool.current) pool.current.visible = false;
+      return;
+    }
     // Scene 01: the clip is being filmed on this phone; it fades as the clip lifts off into the edit room.
     const film = 1 - smooth(p, HANDOFF.phoneOut[0], HANDOFF.phoneOut[1]);
     // Scene 04: the finished reel on the same phone.

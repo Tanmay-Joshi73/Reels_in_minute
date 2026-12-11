@@ -13,7 +13,7 @@ export const C = {
   line: "rgba(255,255,255,0.08)",
   text: "#bdbdc8",
   white: "#f2f2f5",
-  accent: "#ff6a1f",
+  accent: "#e0262c",
   clip: "#34405c",
   clipEdge: "#5a6a92",
   broll: "#3a2f48",

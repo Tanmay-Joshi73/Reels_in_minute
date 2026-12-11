@@ -6,7 +6,7 @@ import { MeshReflectorMaterial } from "@react-three/drei";
 import * as THREE from "three";
 import { journey, type Tier } from "../store";
 import { smooth } from "../math";
-import { HANDOFF, INTRO } from "../timeline";
+import { HANDOFF, INTRO, stageP } from "../timeline";
 import { introTime } from "../store";
 
 const KEY_POS = new THREE.Vector3(-4.6, 6.6, 5.2);
@@ -70,7 +70,7 @@ export function Lights({ tier }: { tier: Tier }) {
   }, []);
 
   useFrame(() => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     // Opening: rim, then key come on one by one (lights "warm up" with a short ease).
     const it = introTime();
     const rimOn = smooth(it, INTRO.rim[0], INTRO.rim[1]);
@@ -151,7 +151,7 @@ export function Props({ tier }: { tier: Tier }) {
   );
 
   useFrame(() => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const o = 1 - smooth(p, HANDOFF.studioOut[0], HANDOFF.studioOut[1]); // studio dissolves into the edit room
     if (group.current) group.current.visible = o > 0.001;
     fadeMaterials([mats.metal, mats.dark], o);
@@ -315,7 +315,7 @@ export function Beam({ count }: { count: number }) {
   }, []);
 
   useFrame((state) => {
-    const p = journey.current;
+    const p = stageP(journey.current);
     const o = (1 - smooth(p, HANDOFF.studioOut[0], HANDOFF.studioOut[1])) * smooth(introTime(), INTRO.beam[0], INTRO.beam[1]);
     mat.uniforms.uOpacity.value = 0.11 * o * (0.75 + 0.45 * smooth(p, 0.0, 0.13));
     dustMat.uniforms.uOpacity.value = o;

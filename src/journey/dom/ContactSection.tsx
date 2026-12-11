@@ -15,21 +15,32 @@ export function ContactSection() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative z-20 bg-gradient-to-b from-transparent via-ink/90 to-ink pt-[14vh] pb-24">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
-        <p className="eyebrow text-mute">05 · Let’s create something</p>
+        <p className="eyebrow text-tally">10 · Your turn · 00:00</p>
         <h2 id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)]">
           <span className="line-mask">
-            <span className="line-1">Your next reel</span>
+            <span className="line-1">Your moment</span>
           </span>{" "}
           <span className="line-mask">
             <span className="line-2">
-              starts <span className="accent">here.</span>
+              is <span className="accent">next.</span>
             </span>
           </span>
         </h2>
         <p className="reveal-field mt-6 max-w-2xl text-lg leading-relaxed text-bone/70">
-          Rates on request. Send us the event, the dates and how many reels you need, and we will send you a plan and a
-          quote.
+          Tell us the date. We&apos;ll have it on the feed that night.
         </p>
+
+        {/* Since 2003 heritage band */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-ink-2/80 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="rounded-md bg-rim px-2.5 py-1 font-mono text-xs font-bold text-bone">SINCE 2003</span>
+            <p className="text-sm text-bone/85">
+              Backed by <strong className="text-bone">{site.parent.name}</strong> — 23 years of film &amp; live event
+              production.
+            </p>
+          </div>
+          <p className="font-mono text-xs text-mute">Founders: {site.founders.join(" · ")}</p>
+        </div>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-12">
           <div className="rounded-xl border border-line bg-ink-2 p-6 sm:p-10 lg:col-span-8">

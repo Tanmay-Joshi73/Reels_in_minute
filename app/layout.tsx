@@ -1,9 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/src/components/site/Footer";
 import { WhatsAppButton } from "@/src/components/site/WhatsAppButton";
 import { site } from "@/src/content/siteContent";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  style: ["italic", "normal"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -20,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#07070a",
+  themeColor: "#0e0e10",
   width: "device-width",
   initialScale: 1,
 };
@@ -91,7 +99,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="en" className={`${montserrat.variable} ${interTight.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="min-h-screen overflow-x-clip bg-ink text-bone">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a

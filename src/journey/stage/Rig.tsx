@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { journey, emit } from "../store";
 import { sampleCamera } from "../camera";
-import { copyWeight } from "../timeline";
+import { copyWeight, stageP } from "../timeline";
 import { drift } from "../math";
 
 /**
@@ -63,9 +63,10 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       invalidate();
     }
 
-    // 2. Camera.
+    // 2. Camera (uses internal stageP so 3D scenes 03-07 align with the 10-scene timeline).
+    const sp = stageP(p);
     const aspect = size.width / size.height;
-    const fov = sampleCamera(p, aspect, journey.tier, pos.current, look.current);
+    const fov = sampleCamera(sp, aspect, journey.tier, pos.current, look.current);
     const pt = pointer.current;
     pt.cx = THREE.MathUtils.damp(pt.cx, pt.x, 3, dt);
     pt.cy = THREE.MathUtils.damp(pt.cy, pt.y, 3, dt);

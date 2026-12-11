@@ -185,7 +185,7 @@ export function EnquiryForm() {
           type="submit"
           value="whatsapp"
           disabled={pending}
-          className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-tally px-7 font-semibold text-ink transition-[transform,background-color] duration-300 hover:-translate-y-px hover:bg-[#ff7d3b] active:translate-y-0 disabled:opacity-60"
+          className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-tally px-7 font-semibold text-bone transition-[transform,background-color] duration-300 hover:-translate-y-px hover:bg-rim active:translate-y-0 disabled:opacity-60"
         >
           {pending ? "Opening WhatsApp…" : "Send on WhatsApp"}
           <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

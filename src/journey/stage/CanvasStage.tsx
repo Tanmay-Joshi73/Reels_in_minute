@@ -61,8 +61,8 @@ export default function CanvasStage({ tier, fonts, debug, onReady, onVideoReady,
       }}
       aria-hidden
     >
-      <color attach="background" args={["#07070a"]} />
-      <fog attach="fog" args={["#07070a", 11, 30]} />
+      <color attach="background" args={["#0e0e10"]} />
+      <fog attach="fog" args={["#0e0e10", 11, 30]} />
 
       <PerformanceMonitor
         onDecline={() => {
