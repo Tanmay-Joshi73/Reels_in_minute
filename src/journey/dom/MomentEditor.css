@@ -166,3 +166,30 @@
   .rim-editor-laptop { width: min(100%, 78svh); }
   .rim-editor-copy h2 { font-size: clamp(1.45rem, 7svh, 2.9rem); }
 }
+
+.rim-editor-impact {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--screen-impact, 0);
+  background: radial-gradient(ellipse at center, #e4fff645, transparent 60%);
+}
+
+.rim-editor-impact i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 65%;
+  height: 1px;
+  background: linear-gradient(90deg, #effff4, #97ffe3aa 35%, transparent);
+  transform: rotate(var(--fracture-angle)) skewY(-6deg);
+  transform-origin: left;
+}
+
+.rim-editor-impact i:nth-child(1) { --fracture-angle: 13deg; }
+.rim-editor-impact i:nth-child(2) { --fracture-angle: 52deg; width: 53%; }
+.rim-editor-impact i:nth-child(3) { --fracture-angle: 107deg; }
+.rim-editor-impact i:nth-child(4) { --fracture-angle: 155deg; width: 46%; }
+.rim-editor-impact i:nth-child(5) { --fracture-angle: 193deg; }
+.rim-editor-impact i:nth-child(6) { --fracture-angle: 241deg; width: 37%; }
+.rim-editor-impact i:nth-child(7) { --fracture-angle: 307deg; }

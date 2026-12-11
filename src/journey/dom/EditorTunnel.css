@@ -1,0 +1,54 @@
+.rim-editor-tunnel {
+  position: fixed;
+  z-index: 24;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 51% 51%, #000 8%, #060d12 31%, #020407 65%, #000 100%);
+}
+
+.rim-tunnel-hole {
+  position: absolute;
+  top: 51%;
+  left: 51%;
+  width: min(61vw, 85svh);
+  aspect-ratio: 1.42;
+  translate: -50% -50%;
+  rotate: -18deg;
+  scale: calc(0.62 + 0.38 * var(--hole-arrival, 0));
+  opacity: var(--hole-arrival, 0);
+  background:
+    radial-gradient(ellipse at center, #000 0 28%, #031216 32%, #21606866 36%, #4cb4b34d 40%, #163c4550 47%, transparent 63%),
+    radial-gradient(ellipse at 56% 48%, #2e676455, transparent 60%);
+}
+
+.rim-tunnel-hole::after {
+  position: absolute;
+  inset: 34% 27%;
+  border-radius: 50%;
+  border-bottom: 2px solid #92f2d5a3;
+  box-shadow: 0 10px 22px #52ccc878, inset 0 -8px 17px #64e1db56;
+  content: "";
+}
+
+.rim-tunnel-field,
+.rim-tunnel-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rim-tunnel-frame {
+  position: absolute;
+  aspect-ratio: 9 / 16;
+  border-radius: 3px;
+  background: #121014 url("/media/raw.jpg") center / cover;
+  box-shadow: 0 0 18px #4fb4b64d, 0 14px 40px #000b;
+}
+
+.rim-tunnel-burst {
+  opacity: calc(var(--hole-burst, 0) * 0.65);
+  background: radial-gradient(ellipse at 51% 51%, #affff1, #56bdde37 12%, transparent 47%);
+}

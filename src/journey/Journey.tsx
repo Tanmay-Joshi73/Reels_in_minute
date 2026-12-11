@@ -179,7 +179,7 @@ export function Journey() {
     // - Fades in as the laptop hands off to the Craft workspace
     // - In Scene 10 (Your turn), dims and blurs into the backdrop
     const unsubFx = subscribe((p) => {
-      const enter = smooth(p, 0.343, 0.375);
+      const enter = smooth(p, 0.401, 0.425);
       if (storyStageRef.current) {
         const expansion = storyFrameExpansion(p);
         const scale = STORY_FRAME_SCALE + (1 - STORY_FRAME_SCALE) * expansion;
@@ -280,8 +280,8 @@ export function Journey() {
       <ol className="sr-only">
         <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
         <li>Scene 2: the crew arrives at the venue as the crowd gathers.</li>
-        <li>Scene 3: the key moment is captured and the 15-minute clock starts as the footage opens in the laptop editor.</li>
-        <li>Scene 4: the on-site editor assembles the cut, adds captions and grades the color.</li>
+        <li>Scene 3: the crowd image lands inside the laptop editor. The 15-minute clock starts at the key moment.</li>
+        <li>Scene 4: the on-site editor assembles the cut. The final frame drifts into a dark tunnel and becomes binary.</li>
         <li>Scene 5: the editing workspace cuts on the beat, adds Hinglish captions, sound and colour grade.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
         <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds while guests watch.</li>

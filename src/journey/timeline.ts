@@ -9,8 +9,10 @@ export const STORY_FRAME_RADIUS = 16;
 
 export const storyFrameExpansion = (p: number) => smooth(p, 0.151, 0.181);
 
-export const EDITOR_PHOTO_LANDING = 0.227;
-export const EDITOR_VIDEO_ENTER = 0.235;
+export const BINARY_TUNNEL_START = 0.349;
+export const BINARY_TUNNEL_END = 0.427;
+export const EDITOR_PHOTO_LANDING = 0.236;
+export const EDITOR_VIDEO_ENTER = 0.244;
 
 export type SceneId =
   | "call"
@@ -31,7 +33,7 @@ export const CHAPTERS: { id: ChapterId; index: number; label: string; start: num
   { id: "call", index: 1, label: "Call", start: 0.0, end: 0.09, anchor: 0.0 },
   { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.141 },
   { id: "moment", index: 3, label: "Moment", start: 0.18, end: 0.3, anchor: 0.215 },
-  { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.405 },
+  { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.433 },
   { id: "drop", index: 5, label: "Drop", start: 0.64, end: 0.76, anchor: 0.68 },
   { id: "proof", index: 6, label: "Proof", start: 0.76, end: 0.97, anchor: 0.79 },
   { id: "contact", index: 7, label: "Book", start: 0.97, end: 1.0, anchor: 1.0 },

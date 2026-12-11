@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { AudioLines, Clapperboard, Film, Scissors, Type } from "lucide-react";
 import { ramp, smooth, windowed } from "../math";
 import { subscribe } from "../store";
-import { EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
+import { BINARY_TUNNEL_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
 import { LaptopChassis } from "./LaptopChassis";
 import "./MomentEditor.css";
 
@@ -14,9 +14,11 @@ const TRACKS = [
   { name: "Audio", Icon: AudioLines, clips: ["Music", "Crowd"] },
 ];
 
-export function MomentEditor({ monitorRef }: { monitorRef: RefObject<HTMLDivElement | null> }) {
+export function MomentEditor({ monitorRef, videoRef }: {
+  monitorRef: RefObject<HTMLDivElement | null>;
+  videoRef: RefObject<HTMLVideoElement | null>;
+}) {
   const sceneRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
 
@@ -43,7 +45,7 @@ export function MomentEditor({ monitorRef }: { monitorRef: RefObject<HTMLDivElem
 
     const unsubscribe = subscribe((p) => {
       const enter = smooth(p, 0.181, 0.213);
-      const visibility = enter * (1 - smooth(p, 0.347, 0.381));
+      const visibility = enter * (1 - smooth(p, BINARY_TUNNEL_START, 0.371));
       const visible = visibility > 0;
       if (!visible && !wasVisible) return;
       wasVisible = visible;
@@ -63,6 +65,8 @@ export function MomentEditor({ monitorRef }: { monitorRef: RefObject<HTMLDivElem
       scene.style.setProperty("--edit-captions", String(captions));
       scene.style.setProperty("--edit-color", String(color));
       scene.style.setProperty("--edit-peak", String(peak));
+      const impact = windowed(p, EDITOR_PHOTO_LANDING - 0.001, EDITOR_VIDEO_ENTER + 0.006, 0.003, 0.01);
+      scene.style.setProperty("--screen-impact", String(impact));
       if (status.textContent !== newStatus) status.textContent = newStatus;
       if (time.textContent !== timecode) time.textContent = timecode;
       if (visible) {
@@ -76,7 +80,7 @@ export function MomentEditor({ monitorRef }: { monitorRef: RefObject<HTMLDivElem
       video.removeEventListener("loadedmetadata", syncPreview);
       video.removeEventListener("seeked", syncPreview);
     };
-  }, []);
+  }, [videoRef]);
 
   return (
     <section ref={sceneRef} aria-labelledby="moment-editor-title" className="rim-moment-editor">
@@ -111,6 +115,9 @@ export function MomentEditor({ monitorRef }: { monitorRef: RefObject<HTMLDivElem
                   <span className="rim-editor-caption">WHAT A NIGHT</span>
                 </div>
                 <span className="rim-editor-captured">Key moment captured</span>
+                <div className="rim-editor-impact" aria-hidden="true">
+                  <i /><i /><i /><i /><i /><i /><i />
+                </div>
               </div>
 
               <div className="rim-editor-notes">
