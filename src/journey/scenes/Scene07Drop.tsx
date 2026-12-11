@@ -2,12 +2,28 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import Image from "next/image";
-import { Check, Clapperboard } from "lucide-react";
-import { lerp, smooth, windowed } from "../math";
+import { Check, Heart, MessageCircle, Send } from "lucide-react";
+import { easeOutBack, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { projectiveTransform, type DeliveryPhonePose, type ScreenQuad } from "../screenQuad";
-import { DROP_TO_RIPPLE_END, PHONE_TO_HAND_END, PHONE_TO_HAND_START } from "../timeline";
+import { DROP_DELIVERED, DROP_TO_RIPPLE_END, PHONE_TO_HAND_END, PHONE_TO_HAND_START } from "../timeline";
 import "./Scene07Drop.css";
+
+// Delivery receipt beside the copy. Each step completes at a story cue, in step with the RIM clock.
+const STEPS = [
+  { label: "Moment captured", time: "8:15 PM", at: 0.66 },
+  { label: "Cut, captioned, graded on site", time: "+9 min", at: 0.678 },
+  { label: "Live on your feed", time: "8:29 PM", at: DROP_DELIVERED },
+] as const;
+
+// Sample engagement shown on the posted reel; it climbs as the reel starts to spread.
+const ENGAGEMENT = [
+  { Icon: Heart, total: 1240 },
+  { Icon: MessageCircle, total: 86 },
+  { Icon: Send, total: 312 },
+] as const;
+
+const compact = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value);
 
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
 
@@ -29,6 +45,8 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
 }) {
   const scene = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
+  const steps = useRef<(HTMLLIElement | null)[]>([]);
+  const counts = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const frame = scene.current;
@@ -86,6 +104,27 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
       frame.style.setProperty("--drop-body", String(smooth(p, 0.643, 0.654)));
       frame.style.setProperty("--drop-room", String(smooth(p, 0.647, 0.669)));
       frame.style.setProperty("--drop-copy", String(smooth(p, 0.655, 0.675)));
+      // The reel lands: a notification springs in, a light wave leaves the phone,
+      // then the post goes up with a like burst and climbing engagement.
+      frame.style.setProperty("--drop-notice-pop", String(easeOutBack(ramp(p, 0.663, 0.676))));
+      frame.style.setProperty("--drop-wave", String(ramp(p, DROP_DELIVERED - 0.004, DROP_DELIVERED + 0.03)));
+      frame.style.setProperty("--drop-glow", String(smooth(p, PHONE_TO_HAND_START, PHONE_TO_HAND_END) + 0.6 * windowed(p, DROP_DELIVERED - 0.006, DROP_DELIVERED + 0.02, 0.004, 0.014)));
+      frame.style.setProperty("--drop-ui", String(smooth(p, 0.702, 0.714)));
+      frame.style.setProperty("--drop-like", String(windowed(p, 0.71, 0.738, 0.004, 0.01)));
+      frame.style.setProperty("--drop-like-pop", String(easeOutBack(ramp(p, 0.71, 0.718), 2.6)));
+      STEPS.forEach((step, index) => {
+        const item = steps.current[index];
+        if (!item) return;
+        const done = p >= step.at;
+        if (item.dataset.done !== String(done)) item.dataset.done = String(done);
+        item.style.setProperty("--step", String(smooth(p, step.at - 0.008, step.at)));
+      });
+      const climb = smooth(p, 0.712, 0.77);
+      ENGAGEMENT.forEach(({ total }, index) => {
+        const count = counts.current[index];
+        const text = compact(Math.round(total * climb));
+        if (count && count.textContent !== text) count.textContent = text;
+      });
 
       if (playing !== playingNow) {
         playing = playingNow;
@@ -126,9 +165,20 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
           Your reel is live before you leave.
         </h2>
         <p>14 minutes after the moment, it&apos;s on your phone and on your feed, while your guests are still here to share it.</p>
+        <ol className="rim-drop-steps" aria-label="Delivery timeline">
+          {STEPS.map((step, index) => (
+            <li key={step.label} ref={(element) => { steps.current[index] = element; }} data-done="false">
+              <span className="rim-drop-stepDot" aria-hidden="true"><Check /></span>
+              <span className="rim-drop-stepLabel">{step.label}</span>
+              <time>{step.time}</time>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="rim-drop-deviceSlot">
+        <div className="rim-drop-glow" aria-hidden="true" />
+        <div className="rim-drop-waves" aria-hidden="true"><i /><i /><i /></div>
         <div className="rim-drop-grip" aria-hidden="true">
           <Image className="rim-drop-hand" src="/images/drop-hand.webp" alt="" fill sizes="(max-width: 767px) 55vw, 400px" />
         </div>
@@ -138,15 +188,26 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
               <source src="/media/edited-720.mp4" type="video/mp4" />
               <source src="/media/edited-720.webm" type="video/webm" />
             </video>
+            <div className="rim-drop-feed" aria-hidden="true">
+              <ul className="rim-drop-rail">
+                {ENGAGEMENT.map(({ Icon }, index) => (
+                  <li key={index}><Icon /><span ref={(element) => { counts.current[index] = element; }}>0</span></li>
+                ))}
+              </ul>
+              <div className="rim-drop-meta">
+                <p><span className="rim-drop-avatar" /> <strong>@client</strong> <em>Collab</em></p>
+                <p>with @reels_in_minutes · What a night at the expo 🔥</p>
+              </div>
+            </div>
+            <span className="rim-drop-likeBurst" aria-hidden="true"><Heart /></span>
             <span aria-hidden="true" className="rim-drop-camera" />
             <div className="rim-drop-notification">
-              <Clapperboard aria-hidden="true" />
-              <p><strong>Reels In Minutes</strong><span>Your reel is ready 🎬</span></p>
+              <Image src="/images/logo-reels-in-minutes.png" alt="" width={36} height={36} className="rim-drop-appIcon" />
+              <p><strong>Reels In Minutes <time>now</time></strong><span>Your reel is ready. Tap to post 🎬</span></p>
             </div>
             <div className="rim-drop-posted">
               <Check aria-hidden="true" />
-              <p>Posted to @client</p>
-              <span>Collab with @reels_in_minutes</span>
+              <p>Posted to your feed</p>
             </div>
           </div>
         </div>

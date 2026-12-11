@@ -3,17 +3,24 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { subscribeScrollVelocity } from "@/src/components/motion/SmoothScroll";
 import {
+  COPY_HIDE_TIMESCALE,
+  COPY_REVEAL_DURATION,
   HEADING_LINE_STAGGER,
   MOBILE_MOTION_STRENGTH,
   VELOCITY_SETTLE_DURATION,
   VELOCITY_SKEW_LIMIT,
 } from "@/src/components/motion/scrollSettings";
-import { journey, progressToScroll } from "./store";
-import { chapterAt, CHAPTERS, EDIT_HANDOFF_END, EDIT_HANDOFF_START, PROOF_FOCUS_START, PROOF_FOCUS_END } from "./timeline";
+import { journey, subscribe } from "./store";
+import { chapterAt, EDIT_HANDOFF_END, EDIT_HANDOFF_START, PROOF_FOCUS_START, PROOF_FOCUS_END } from "./timeline";
+import { ramp } from "./math";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+let activeChapter = 0;
+
 export function setActiveChapter(index: number) {
+  if (index === activeChapter) return;
+  activeChapter = index;
   const label = `${String(index).padStart(2, "0")} / 07`;
   const counter = document.querySelector<HTMLElement>("[data-story-counter]");
   if (counter && counter.textContent !== label) {
@@ -31,10 +38,11 @@ export function setActiveChapter(index: number) {
   });
 }
 
-export function installStoryMotion(root: HTMLElement, pin: HTMLElement, row: { progress: number }, proof: { progress: number }) {
+export function installStoryMotion(root: HTMLElement, row: { progress: number }, proof: { progress: number }) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const reduced = window.matchMedia(REDUCED_MOTION).matches;
   const splits: SplitText[] = [];
+  const reveals: ((p: number) => void)[] = [];
   let unsubscribe = () => { };
   let disposed = false;
 
@@ -66,89 +74,88 @@ export function installStoryMotion(root: HTMLElement, pin: HTMLElement, row: { p
       unsubscribe = subscribeScrollVelocity(applyVelocity);
     }
 
-    // Heading reveals: lines rise out of a mask with a small rotation
+    // Copy reveals. Journey copy (numeric cue) follows the paced story progress:
+    // eyebrow, then heading lines rising out of a mask, then the body copy.
+    // It plays when the story reaches the cue and rewinds when you scroll back,
+    // so every pass through a chapter gets the same entrance.
+    // Copy outside the journey (empty cue) plays once when it scrolls into view.
     for (const heading of root.querySelectorAll<HTMLElement>("[data-scroll-reveal]")) {
-      const cue = heading.dataset.scrollReveal;
-      let hasPlayed = false;
-      let animation: gsap.core.Tween | undefined;
+      const cueText = heading.dataset.scrollReveal;
+      const cue = cueText ? Number(cueText) : NaN;
+      const tracked = Number.isFinite(cue) && cue > 0;
+      const companions = tracked && heading.parentElement
+        ? Array.from(heading.parentElement.children).filter((el): el is HTMLElement => el !== heading && el instanceof HTMLElement)
+        : [];
+      const before = companions.filter((el) => heading.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+      const after = companions.filter((el) => !before.includes(el));
+      let shown = false;
+      let animation: gsap.core.Timeline | undefined;
+
       const split = SplitText.create(heading, {
         type: "lines",
         mask: "lines",
         autoSplit: true,
         onSplit(instance) {
-          if (hasPlayed) return;
-          animation = gsap.fromTo(
+          const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+          if (before.length) {
+            tl.fromTo(before, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: COPY_REVEAL_DURATION * 0.8 }, 0);
+          }
+          tl.fromTo(
             instance.lines,
-            { yPercent: 110, rotate: 4, transformOrigin: "0% 100%" },
-            {
-              yPercent: 0,
-              rotate: 0,
-              paused: true,
-              duration: 1,
-              stagger: HEADING_LINE_STAGGER,
-              ease: "expo.out",
-            },
+            { yPercent: 115, rotate: 4, transformOrigin: "0% 100%" },
+            { yPercent: 0, rotate: 0, duration: COPY_REVEAL_DURATION, stagger: HEADING_LINE_STAGGER },
+            before.length ? 0.12 : 0,
           );
-          return animation;
+          if (after.length) {
+            tl.fromTo(after, { y: 22, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: COPY_REVEAL_DURATION * 0.9, stagger: 0.08 }, 0.32);
+          }
+          if (shown) tl.progress(1);
+          animation = tl;
+          return tl;
         },
       });
       splits.push(split);
-      ScrollTrigger.create({
-        trigger: heading,
-        start: cue === "0" ? -1 : cue ? () => progressToScroll(Number(cue)) : "top 88%",
-        end: "max",
-        once: true,
-        toggleActions: "play none none none",
-        onEnter: () => {
-          hasPlayed = true;
-          if (journey.freeze || reduced) animation?.progress(1);
-          else animation?.play();
-        },
-      });
+
+      const show = () => {
+        if (shown) return;
+        shown = true;
+        if (journey.freeze || reduced) animation?.progress(1);
+        else animation?.timeScale(1).play();
+      };
+      const hide = () => {
+        if (!shown) return;
+        shown = false;
+        if (journey.freeze || reduced) animation?.progress(0);
+        else animation?.timeScale(COPY_HIDE_TIMESCALE).reverse();
+      };
+
+      if (tracked) {
+        // A small hysteresis band stops the copy flickering at the cue.
+        reveals.push((p) => {
+          if (p >= cue) show();
+          else if (p < cue - 0.006) hide();
+        });
+      } else {
+        ScrollTrigger.create({
+          trigger: heading,
+          start: cueText === "0" ? -1 : "top 88%",
+          end: "max",
+          once: true,
+          onEnter: show,
+        });
+      }
     }
-
-    for (const chapter of CHAPTERS) {
-      ScrollTrigger.create({
-        start: () => progressToScroll(chapter.start),
-        end: () => progressToScroll(chapter.end),
-        onEnter: () => setActiveChapter(chapter.index),
-        onEnterBack: () => setActiveChapter(chapter.index),
-        onLeaveBack: () => setActiveChapter(Math.max(1, chapter.index - 1)),
-      });
-    }
-
-    ScrollTrigger.create({
-      id: "proof-wall",
-      start: () => progressToScroll(PROOF_FOCUS_START),
-      end: () => progressToScroll(PROOF_FOCUS_END),
-      onUpdate(self) {
-        proof.progress = self.progress;
-        journey.invalidate();
-      },
-      onRefresh(self) {
-        proof.progress = self.progress;
-      },
-    });
-
-    // Card-row scrub. Scrub is lower than before because EditHandoff now smooths the value itself.
-    gsap.fromTo(row, { progress: 0 }, {
-      progress: 1,
-      ease: "none",
-      scrollTrigger: {
-        id: "craft-card-row",
-        trigger: pin,
-        pin: true,
-        pinSpacing: false,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        scrub: 0.6,
-        start: () => progressToScroll(EDIT_HANDOFF_START),
-        end: () => progressToScroll(EDIT_HANDOFF_END),
-        onUpdate: () => journey.invalidate(),
-      },
-      onUpdate: () => journey.invalidate(),
-    });
   }, root);
+
+  // Everything below follows the paced story progress, not the raw scroll, so
+  // the chapter counter, the film row, the proof wall and the copy stay in step
+  // with the visuals even while the story is catching up with a fast scroll.
+  const unsubscribeProgress = subscribe((p) => {
+    setActiveChapter(chapterAt(p).index);
+    row.progress = ramp(p, EDIT_HANDOFF_START, EDIT_HANDOFF_END);
+    proof.progress = ramp(p, PROOF_FOCUS_START, PROOF_FOCUS_END);
+    for (const reveal of reveals) reveal(p);
+  });
 
   // Web fonts change line breaks and heights, so measure again once they load
   document.fonts?.ready.then(() => {
@@ -158,8 +165,10 @@ export function installStoryMotion(root: HTMLElement, pin: HTMLElement, row: { p
   return () => {
     disposed = true;
     unsubscribe();
+    unsubscribeProgress();
     splits.forEach((split) => split.revert());
     context.revert();
+    activeChapter = 0;
     setActiveChapter(chapterAt(0).index);
   };
 }

@@ -5,10 +5,11 @@ import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis, useReducedMotion } from "@/src/components/motion/SmoothScroll";
+import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrollSettings";
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth, windowed } from "./math";
-import { chapterAt, EDIT_HANDOFF_START, JOURNEY_SCROLL_SCALE, pToScroll, PHONE_TO_HAND_START, RIPPLE_LOGOS_START, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, PHONE_TO_HAND_START, RIPPLE_LOGOS_START, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { RimClock } from "./dom/RimClock";
@@ -52,8 +53,6 @@ export function Journey() {
   const lenis = useLenis();
   const reducedMotion = useReducedMotion();
   const spacer = useRef<HTMLDivElement>(null);
-  const filmTrack = useRef<HTMLDivElement>(null);
-  const filmPin = useRef<HTMLDivElement>(null);
   const editorVideo = useRef<HTMLVideoElement>(null);
   const editorMonitor = useRef<HTMLDivElement>(null);
   const transferCard = useRef<HTMLDivElement>(null);
@@ -132,7 +131,7 @@ export function Journey() {
   // ── Smooth scroll: Lenis synced with GSAP ScrollTrigger ──
   useEffect(() => {
     const main = document.getElementById("main");
-    if (mode !== "3d" || !lenis || !spacer.current || !filmPin.current || !main) return;
+    if (mode !== "3d" || !lenis || !spacer.current || !main) return;
     const params = new URLSearchParams(location.search);
     const fixedP = params.get("p");
     if (fixedP !== null) journey.freeze = params.get("freeze") !== "0";
@@ -152,7 +151,6 @@ export function Journey() {
         onUpdate: (self) => setTarget(scrollToP(self.progress)),
         onRefresh: (self) => {
           journey.range = [self.start, self.end];
-          if (filmTrack.current) filmTrack.current.style.top = `${progressToScroll(EDIT_HANDOFF_START) - self.start}px`;
           if (rippleLogos.current) rippleLogos.current.style.top = `${progressToScroll(RIPPLE_LOGOS_START) - self.start + window.innerHeight * 0.72}px`;
           setTarget(scrollToP(self.progress));
           setActiveChapter(chapterAt(scrollToP(self.progress)).index);
@@ -195,7 +193,7 @@ export function Journey() {
       };
     }
 
-    const disposeMotion = installStoryMotion(main, filmPin.current, craftRow, proofScroll);
+    const disposeMotion = installStoryMotion(main, craftRow, proofScroll);
 
     // Stage effects driven by progress:
     // - Hidden during the booking, arrival and laptop editor
@@ -321,15 +319,14 @@ export function Journey() {
         id="journey"
         className="pointer-events-none relative h-[var(--story-mobile-height)] lg:h-[var(--story-desktop-height)]"
         style={{
-          "--story-mobile-height": `${1400 * JOURNEY_SCROLL_SCALE}vh`,
-          "--story-desktop-height": `${2200 * JOURNEY_SCROLL_SCALE}vh`,
+          "--story-mobile-height": `${STORY_MOBILE_VH * JOURNEY_SCROLL_SCALE}vh`,
+          "--story-desktop-height": `${STORY_DESKTOP_VH * JOURNEY_SCROLL_SCALE}vh`,
         } as React.CSSProperties}
       >
+        {/* Fixed rather than pinned, so the film row follows the paced story progress. */}
         {mode === "3d" && (
-          <div ref={filmTrack} className="absolute inset-x-0 top-0 z-[24]">
-            <div ref={filmPin} className="relative h-dvh">
-              <Scene04Handoff videoRef={editorVideo} row={craftRow} transferCard={transferCard} />
-            </div>
+          <div className="fixed inset-x-0 top-0 z-[24] h-dvh">
+            <Scene04Handoff videoRef={editorVideo} row={craftRow} transferCard={transferCard} />
           </div>
         )}
         {mode === "3d" && (

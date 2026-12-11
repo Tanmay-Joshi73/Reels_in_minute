@@ -29,7 +29,7 @@ export const DROP_DELIVERED = 0.695;
 export const DROP_TO_RIPPLE_END = 0.784;
 export const PROOF_FOCUS_START = DROP_TO_RIPPLE_END;
 export const PROOF_FOCUS_END = 0.832;
-export const RIPPLE_LOGOS_START = 0.845;
+export const RIPPLE_LOGOS_START = 0.862; // the strip rises in as the stats leave
 
 export type SceneId =
   | "call"

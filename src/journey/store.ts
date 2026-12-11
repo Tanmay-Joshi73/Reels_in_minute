@@ -27,6 +27,8 @@ export const journey = {
   canvasReady: false,
   /** Lenis scroll velocity (px per frame), for the lens-breathing response. */
   velocity: 0,
+  /** performance.now() until which a nav jump may move p faster than the reading pace. */
+  travelUntil: 0,
   /** Freeze video at a fixed time (deterministic screenshots). */
   freeze: false,
   /** performance.now() when the opening sequence started (-1 = not yet). */
@@ -79,10 +81,16 @@ export function introTime() {
   return Math.min(INTRO.length, (performance.now() - journey.introStart) / 1000);
 }
 
+/** Let p skip the reading-pace limit while a nav jump scrolls. */
+export function allowTravel() {
+  journey.travelUntil = performance.now() + CHAPTER_SCROLL_DURATION * 1000 + 900;
+}
+
 /** Smoothly travel to a progress value (nav anchors). */
 export function goTo(p: number, opts: { immediate?: boolean } = {}) {
   const y = p >= 1 ? progressToScroll(1) + 1 : progressToScroll(p);
   const lenis = journey.lenis;
+  if (!opts.immediate) allowTravel();
   if (lenis) {
     lenis.scrollTo(y, {
       duration: opts.immediate ? 0 : CHAPTER_SCROLL_DURATION,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { goTo, journey, subscribe } from "../store";
+import { allowTravel, goTo, journey, subscribe } from "../store";
 import { CHAPTERS } from "../timeline";
 import { setActiveChapter } from "../storyMotion";
 import { Logo } from "@/src/components/site/Logo";
@@ -55,7 +55,10 @@ export function JourneyNav({ animated }: { animated: boolean }) {
     event.preventDefault();
     if (id === "contact") {
       const contact = document.getElementById("contact");
-      if (contact) journey.lenis.scrollTo(contact, { duration: CHAPTER_SCROLL_DURATION, offset: -40 });
+      if (contact) {
+        allowTravel();
+        journey.lenis.scrollTo(contact, { duration: CHAPTER_SCROLL_DURATION, offset: -40 });
+      }
     } else {
       goTo(anchor);
     }

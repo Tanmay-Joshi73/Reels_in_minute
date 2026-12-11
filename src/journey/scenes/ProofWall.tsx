@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { gsap } from "gsap";
+import { Bookmark, Heart, MessageCircle, Repeat2, Send } from "lucide-react";
 import {
   PROOF_COUNTER_DURATION, PROOF_DAMPING,
 } from "@/src/components/motion/scrollSettings";
@@ -87,34 +88,49 @@ export function StaticProofGallery() {
   );
 }
 
+// The Ripple: the reel that just dropped stands in the middle, ripples spread
+// across the floor beneath it, and the other reels ride those ripples on a
+// tilted orbit. Scrolling turns the orbit so each reel comes round to the front.
+const ORBIT = FOCUS.filter((index) => index !== LEAD_INDEX);
+const ORBIT_TURN = (ORBIT.length - 1) / ORBIT.length; // every reel reaches the front once
+const REACTIONS = [Heart, Send, Repeat2, Bookmark, Heart, MessageCircle, Send, Heart];
+
+type Geometry = { cx: number; ly: number; oy: number; rx: number; ry: number; mobile: boolean };
+
 function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
   const stage = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
-  const counterPanel = useRef<HTMLDivElement>(null);
+  const bigCounter = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const nowTitle = useRef<HTMLSpanElement>(null);
+  const nowViews = useRef<HTMLSpanElement>(null);
+  const lead = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
-  const silhouette = useRef<HTMLDivElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = stage.current;
-    const lead = wallLead.current;
-    const gallery = grid.current;
-    if (!root || !lead || !gallery) return;
+    const host = stage.current;
+    const leadEl = lead.current;
+    const leadScreen = wallLead.current?.querySelector<HTMLElement>(".rim-proof-screen");
+    if (!host || !leadEl || !leadScreen) return;
+    const root = host;
+    const leadTile = leadEl;
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const videos = new Map<number, { element: HTMLVideoElement; onReady: () => void }>();
-    const cardElements = cards.current.map((card) => ({
-      card,
-      screen: card?.querySelector<HTMLElement>(".rim-proof-screen"),
-    }));
-    let viewportWidth = 0;
-    let viewportHeight = 0;
+    const screens = new Map<number, HTMLElement>([[LEAD_INDEX, leadScreen]]);
+    ORBIT.forEach((reelIndex, slot) => {
+      const screen = cards.current[slot]?.querySelector<HTMLElement>(".rim-proof-screen");
+      if (screen) screens.set(reelIndex, screen);
+    });
+    let geometry: Geometry = { cx: 0, ly: 0, oy: 0, rx: 1, ry: 1, mobile: false };
     let frame = 0;
     let last = 0;
     let p = journey.current;
     let follow = journey.freeze ? ramp(p, PROOF_FOCUS_START, PROOF_FOCUS_END) : scroll.progress;
-    let slots: { x: number; y: number; scale: number }[] = [];
+    let shownTitle = "";
+
     function stopVideo(index: number) {
       const player = videos.get(index);
       if (!player) return;
@@ -131,9 +147,9 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
     }
 
     function playVideo(index: number) {
-      const screen = cardElements[index]?.screen;
+      const screen = screens.get(index);
       if (!screen || videos.has(index)) return;
-      const reel: Reel = proofReels[FOCUS[index]];
+      const reel: Reel = proofReels[index];
       const element = document.createElement("video");
       element.muted = true;
       element.loop = true;
@@ -167,59 +183,83 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
       const target = frozen ? ramp(p, PROOF_FOCUS_START, PROOF_FOCUS_END) : scroll.progress;
       follow = lerp(follow, target, damping);
 
-      const cue = follow * FOCUS.length;
-      const focused = Math.min(Math.floor(cue), FOCUS.length - 1);
-      const beat = clamp(cue - focused);
-      // Hold the card still in the middle of each beat so the clip and caption can be read.
-      const dragIn = easeDrag(ramp(beat, 0, 0.3));
-      const dragBack = easeDrag(ramp(beat, 0.7, 1));
-      const focus = dragIn * (1 - dragBack);
       const incoming = smooth(p, DROP_TO_RIPPLE_END - 0.008, DROP_TO_RIPPLE_END);
       const reveal = smooth(p, DROP_TO_RIPPLE_END - 0.015, DROP_TO_RIPPLE_END + 0.006);
       const collapse = smooth(p, COLLAPSE_START, WALL_END - 0.003);
       const sceneOpacity = reveal * (1 - collapse);
+      const { cx, ly, oy, rx, ry, mobile } = geometry;
 
-      cardElements.forEach(({ card }, index) => {
-        const slot = slots[index];
-        if (!card || !slot) return;
-        const active = index === focused && p > DROP_TO_RIPPLE_END;
-        const lift = active && !reduced ? focus : 0;
-        const opacity = index === LEAD_INDEX ? incoming * (1 - collapse) : sceneOpacity;
-        card.style.opacity = String(opacity * (active ? 1 : 1 - focus * 0.53));
-        card.style.zIndex = active ? "4" : "1";
-        // Slide away from the slot at thumbnail size, then expand near the showcase.
-        // Both directions use the same arc so it retraces cleanly on reverse scroll.
-        const distance = Math.hypot(slot.x, slot.y);
-        const arc = 4 * lift * (1 - lift);
-        const bend = Math.min(36, distance * 0.16) * arc;
-        const x = slot.x * lift + bend * slot.y / Math.max(distance, 1);
-        const y = slot.y * lift - bend * slot.x / Math.max(distance, 1);
-        const expansion = easeDrag(ramp(lift, 0.42, 1));
-        card.style.transform = lift > 0
-          ? `translate3d(${x}px,${y}px,0) scale(${lerp(1, slot.scale, expansion)})`
-          : "none";
-        card.style.setProperty("--proof-lift", String(expansion));
+      // The lead phone receives the delivered reel, then sinks back as the scene closes.
+      leadTile.style.opacity = String(incoming * (1 - collapse));
+      leadTile.style.transform = `translate3d(${cx}px, ${ly}px, 0) translate(-50%, -50%) scale(${lerp(1, 0.72, collapse)})`;
+      if (field.current) {
+        field.current.style.opacity = String(sceneOpacity);
+        field.current.style.transform = `translate3d(${cx}px, ${oy}px, 0) scale(${lerp(0.6, 1, reveal) * lerp(1, 0.4, collapse)}, ${lerp(0.6, 1, reveal) * lerp(1, 0.4, collapse)})`;
+      }
+
+      // Each reel launches out of the lead phone as the first ripple passes,
+      // then rides the orbit. The front of the orbit is the bottom of the ellipse.
+      const spin = (reduced ? 0 : follow * ORBIT_TURN) * Math.PI * 2;
+      let front = -1;
+      let frontDepth = -1;
+      ORBIT.forEach((reelIndex, slot) => {
+        const card = cards.current[slot];
+        if (!card) return;
+        const launch = easeDrag(ramp(follow, 0.015 + slot * 0.022, 0.11 + slot * 0.022)) * reveal;
+        const angle = (slot / ORBIT.length) * Math.PI * 2 - spin;
+        const depth = (Math.cos(angle) + 1) / 2;
+        const out = launch * (1 - collapse);
+        const x = Math.sin(angle) * rx * out;
+        const y = (Math.cos(angle) * ry) * out + (ly - oy) * (1 - out) * 0.6;
+        const scale = lerp(0.35, lerp(0.58, 1.06, depth), out);
+        card.style.transform = `translate3d(${cx + x}px, ${oy + y}px, 0) translate(-50%, -100%) rotateY(${(-Math.sin(angle) * 24 * out).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        card.style.opacity = String(out * lerp(0.4, 1, depth));
+        card.style.zIndex = String(depth > 0.5 ? 8 + Math.round(depth * 10) : 1 + Math.round(depth * 6));
+        card.style.setProperty("--depth", depth.toFixed(3));
+        if (launch > 0.9 && depth > frontDepth) {
+          frontDepth = depth;
+          front = slot;
+        }
+      });
+      ORBIT.forEach((_, slot) => {
+        cards.current[slot]?.style.setProperty("--proof-lift", String(slot === front ? smooth(frontDepth, 0.9, 1) : 0));
       });
 
-      // The reel plays in the same element throughout its trip out of the grid.
-      const playing = !frozen && p >= DROP_TO_RIPPLE_END - 0.016 && p < COLLAPSE_START
-        ? p <= DROP_TO_RIPPLE_END ? LEAD_INDEX : focused
-        : -1;
-      for (const index of videos.keys()) if (index !== playing) stopVideo(index);
-      if (playing >= 0) playVideo(playing);
+      // Video: the lead keeps playing; the reel at the front of the orbit plays too.
+      const live = !frozen && p >= DROP_TO_RIPPLE_END - 0.016 && p < COLLAPSE_START;
+      const wanted = new Set<number>();
+      if (live) wanted.add(LEAD_INDEX);
+      if (live && front >= 0 && frontDepth > 0.86) wanted.add(ORBIT[front]);
+      for (const index of videos.keys()) if (!wanted.has(index)) stopVideo(index);
+      for (const index of wanted) playVideo(index);
 
-      const total = snapMillions(featuredViews / 1_000_000 * clamp(follow / PROOF_COUNTER_DURATION));
-      const label = `${total.toFixed(1)}M+`;
+      const nowReel = proofReels[front >= 0 ? ORBIT[front] : LEAD_INDEX];
+      if (nowTitle.current && nowViews.current && shownTitle !== nowReel.title) {
+        shownTitle = nowReel.title;
+        nowTitle.current.textContent = nowReel.title;
+        nowViews.current.textContent = `${formatReelViews(nowReel.views)} views`;
+        if (!frozen && !reduced) gsap.fromTo(nowTitle.current.parentElement, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out", overwrite: true });
+      }
+
+      const fill = clamp(follow / PROOF_COUNTER_DURATION);
+      const label = `${snapMillions(featuredViews / 1_000_000 * fill).toFixed(1)}M+`;
       if (counter.current && counter.current.textContent !== label) counter.current.textContent = label;
-      if (counterPanel.current) {
-        counterPanel.current.style.opacity = String(sceneOpacity);
-        counterPanel.current.style.transform = `translateY(${(1 - reveal) * 12}px)`;
+      if (bigCounter.current) {
+        if (bigCounter.current.dataset.text !== label) {
+          bigCounter.current.dataset.text = label;
+          bigCounter.current.firstElementChild!.textContent = label;
+        }
+        bigCounter.current.style.setProperty("--fill", fill.toFixed(3));
+        bigCounter.current.style.opacity = String(sceneOpacity);
+        bigCounter.current.style.transform = `translateY(${((1 - reveal) * 40 + collapse * 30).toFixed(1)}px)`;
+      }
+      if (copy.current) {
+        copy.current.style.opacity = String(sceneOpacity);
+        copy.current.style.transform = `translateY(${((1 - reveal) * 16).toFixed(1)}px)`;
       }
       if (backdrop.current) backdrop.current.style.opacity = String(sceneOpacity);
-      if (silhouette.current) {
-        silhouette.current.style.transform = `scale(${lerp(1, 0.68, collapse)})`;
-        silhouette.current.style.opacity = String(Math.sin(collapse * Math.PI) * 0.85);
-      }
+      root.style.setProperty("--ripple-live", live && !reduced ? "running" : "paused");
+      root.dataset.mobile = String(mobile);
 
       if (!frozen && Math.abs(follow - target) > 0.0003) {
         wake();
@@ -232,24 +272,28 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
       if (!frame) frame = requestAnimationFrame(draw);
     }
     function resize() {
-      if (!root || !gallery) return;
-      viewportWidth = root.clientWidth;
-      viewportHeight = root.clientHeight;
-      const mobile = viewportWidth < 768;
-      const spotlightWidth = Math.min(viewportWidth * (mobile ? 0.49 : 0.23), viewportHeight * (mobile ? 0.26 : 0.38));
-      slots = cardElements.map(({ card }) => {
-        const width = card?.offsetWidth || 1;
-        return {
-          x: viewportWidth * 0.5 - (gallery.offsetLeft + (card?.offsetLeft ?? 0) + width / 2),
-          y: viewportHeight * (mobile ? 0.55 : 0.53) - (gallery.offsetTop + (card?.offsetTop ?? 0) + (card?.offsetHeight ?? 0) / 2),
-          scale: spotlightWidth / width,
-        };
-      });
+      const width = root.clientWidth;
+      const height = root.clientHeight;
+      const mobile = width < 768;
+      const leadWidth = mobile ? Math.min(width * 0.34, height * 0.19) : Math.min(width * 0.135, height * 0.245);
+      const leadHeight = leadWidth * 16 / 9;
+      const cardHeight = leadHeight * 0.5;
+      const rx = mobile ? width * 0.38 : Math.min(width * 0.24, height * 0.44);
+      const ry = mobile ? height * 0.06 : Math.min(width * 0.06, height * 0.1);
+      // Fit the phone, the orbit and the front card into the available band.
+      const top = mobile ? height * 0.36 : height * 0.12;
+      const bottom = mobile ? height * 0.95 : height * 0.95;
+      const span = leadHeight + ry + cardHeight * 0.05;
+      const ly = top + (bottom - top - span) / 2 + leadHeight / 2;
+      root.style.setProperty("--lead-w", `${leadWidth}px`);
+      root.style.setProperty("--card-w", `${leadWidth * 0.5}px`);
+      root.style.setProperty("--orbit-rx", `${rx}px`);
+      root.style.setProperty("--orbit-ry", `${ry}px`);
+      geometry = { cx: mobile ? width * 0.5 : width * 0.665, ly, oy: ly + leadHeight * 0.5, rx, ry, mobile };
       wake();
     }
     const observer = new ResizeObserver(resize);
     observer.observe(root);
-    observer.observe(gallery);
     resize();
     const unsubscribe = subscribe((progress) => {
       p = progress;
@@ -265,31 +309,50 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
     };
   }, [dropVideo, leadVideo, scroll, wallLead]);
 
+  const leadReel = proofReels[LEAD_INDEX];
   return (
     <div ref={stage} className="rim-proof-stage" aria-hidden="true">
       <div ref={backdrop} className="rim-proof-atmosphere" />
-      <div ref={grid} className="rim-proof-grid">
-        {FOCUS.map((reelIndex, index) => {
-          const reel = proofReels[reelIndex];
-          return (
-            <div key={reelIndex} className="rim-proof-tile" ref={(element) => { cards.current[index] = element; }}>
-              <div ref={index === LEAD_INDEX ? wallLead : undefined} className="rim-proof-anchor">
-                <div className="rim-proof-screen" style={{ backgroundImage: `url("${reel.poster}")` }}>
-                  <span className="rim-proof-card-caption">{reel.title} · {formatReelViews(reel.views)}</span>
-                </div>
+      <div ref={bigCounter} className="rim-proof-bignum" data-text="0.0M+"><span>0.0M+</span></div>
+
+      <div ref={field} className="rim-proof-field">
+        {[0, 1, 2, 3, 4].map((ring) => <i key={ring} className="rim-proof-wave" style={{ animationDelay: `${ring * -1.1}s` }} />)}
+        <i className="rim-proof-orbit" />
+      </div>
+
+      <div ref={lead} className="rim-proof-lead">
+        <span className="rim-proof-live"><i />Just posted</span>
+        <div ref={wallLead} className="rim-proof-anchor">
+          <div className="rim-proof-screen" style={{ backgroundImage: `url("${leadReel.poster}")` }} />
+        </div>
+        <div className="rim-proof-reactions">
+          {REACTIONS.map((Icon, index) => (
+            <span key={index} style={{ animationDelay: `${index * -0.62}s`, bottom: `${22 + ((index * 23) % 46)}%` }}><Icon /></span>
+          ))}
+        </div>
+      </div>
+
+      {ORBIT.map((reelIndex, slot) => {
+        const reel = proofReels[reelIndex];
+        return (
+          <div key={reelIndex} className="rim-proof-tile" ref={(element) => { cards.current[slot] = element; }}>
+            <div className="rim-proof-anchor">
+              <div className="rim-proof-screen" style={{ backgroundImage: `url("${reel.poster}")` }}>
+                <span className="rim-proof-card-caption">{reel.title} · {formatReelViews(reel.views)}</span>
               </div>
             </div>
-          );
-        })}
-      </div>
-      <div ref={silhouette} className="rim-proof-silhouette" />
-      <div ref={counterPanel} className="rim-proof-total">
+          </div>
+        );
+      })}
+
+      <div ref={copy} className="rim-proof-total">
         <p className="eyebrow">08 · The ripple</p>
-        <p className="display rim-proof-heading">Shared while it still matters.</p>
+        <p className="display rim-proof-heading">One reel. Then everyone shares it.</p>
         <div className="rim-proof-metric">
           <span ref={counter}>0.0M+</span>
           <span>Views delivered<br /><small>Sample reel metrics</small></span>
         </div>
+        <p className="rim-proof-now"><span><i /><span ref={nowTitle}>{leadReel.title}</span> · <span ref={nowViews}>{formatReelViews(leadReel.views)} views</span></span></p>
         {proofTestimonials.map((item) => (
           <blockquote className="rim-proof-quote" key={item.quote}>
             <p>“{item.quote}”</p>

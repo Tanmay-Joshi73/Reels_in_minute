@@ -1,69 +1,97 @@
 .rim-proof-stage {
-  --proof-width: min(23vw, 38svh);
-  --proof-height: calc(var(--proof-width) * 16 / 9);
-  --proof-x: 50%;
-  --proof-y: 53%;
+  --lead-w: 180px;
+  --card-w: 100px;
+  --orbit-rx: 300px;
+  --orbit-ry: 80px;
   position: absolute;
   inset: 0;
+  overflow: hidden;
   color: #fff4f3;
+  perspective: 1400px;
 }
 .rim-proof-atmosphere {
   position: absolute;
   inset: 0;
   opacity: 0;
   background:
-    radial-gradient(ellipse at 65% 56%, #a32a514d, transparent 42%),
-    radial-gradient(ellipse at 62% 78%, #6047953b, transparent 39%),
-    linear-gradient(113deg, #0c0a10 19%, #190f1c 65%, #0c0a10 100%);
+    radial-gradient(ellipse 38% 46% at 66% 60%, #a32a5155, transparent 70%),
+    radial-gradient(ellipse 30% 18% at 66% 86%, #6047954a, transparent 70%),
+    linear-gradient(113deg, #0b090f 19%, #170e1b 62%, #0b090f 100%);
 }
-.rim-proof-atmosphere::after {
+
+/* Ripples spreading across the floor under the lead phone */
+.rim-proof-field {
   position: absolute;
-  content: "";
-  inset: 13% 22% 9% 44%;
-  border: 1px solid #edb9cd13;
-  border-radius: 48% 48% 4px 4px / 36% 36% 4px 4px;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  z-index: 1;
 }
-.rim-proof-grid {
+.rim-proof-wave,
+.rim-proof-orbit {
   position: absolute;
-  z-index: 6;
-  inset: max(10svh, calc(53% - min(24.5vw, 37svh))) 7% auto auto;
-  width: min(51vw, 80svh);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(7px, 1vw, 16px);
+  top: 0;
+  left: 0;
+  width: calc(var(--orbit-rx) * 2.7);
+  height: calc(var(--orbit-ry) * 2.7);
+  border-radius: 50%;
+  translate: -50% -50%;
 }
+.rim-proof-wave {
+  border: 1.5px solid #ff6f8f;
+  box-shadow: 0 0 24px #ff3d6b40, inset 0 0 24px #ff3d6b30;
+  opacity: 0;
+  scale: 0.08;
+  animation: rim-proof-wave 5.5s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+  animation-play-state: var(--ripple-live, paused);
+}
+.rim-proof-orbit {
+  width: calc(var(--orbit-rx) * 2);
+  height: calc(var(--orbit-ry) * 2);
+  border: 1px dashed #f3b8cb33;
+  background: radial-gradient(closest-side, #ff4d7a1f, transparent);
+}
+@keyframes rim-proof-wave {
+  0% { scale: 0.08; opacity: 0; }
+  12% { opacity: 0.75; }
+  100% { scale: 1; opacity: 0; }
+}
+
+/* Phones */
+.rim-proof-lead,
 .rim-proof-tile {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   aspect-ratio: 9 / 16;
   opacity: 0;
+  will-change: transform, opacity;
 }
-.rim-proof-card-caption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 16% 7% 7%;
-  color: #fff4f3;
-  background: linear-gradient(transparent, #0b080ee8);
-  font-size: clamp(0.56rem, 0.8vw, 0.9rem);
-  opacity: var(--proof-lift, 0);
-  line-height: 1.2;
+.rim-proof-lead { z-index: 6; width: var(--lead-w); }
+.rim-proof-lead .rim-proof-anchor {
+  border-color: #ff8aa3;
+  box-shadow: 0 0 0 1px #ff5c7c55, 0 0 70px #ff2d5a55, 0 40px 90px #05030ae6;
 }
-.rim-proof-silhouette {
+.rim-proof-tile { width: var(--card-w); transform-origin: 50% 100%; }
+.rim-proof-tile .rim-proof-screen::after {
   position: absolute;
-  top: calc(var(--proof-y) - var(--proof-height) / 2);
-  left: calc(var(--proof-x) - var(--proof-width) / 2);
-  width: var(--proof-width);
-  height: var(--proof-height);
-  opacity: 0;
+  inset: 0;
+  content: "";
+  background: #0b0710;
+  opacity: calc((1 - var(--depth, 1)) * 0.55);
+  pointer-events: none;
 }
 .rim-proof-anchor {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 1.8%;
+  padding: 2.2%;
   border: 1px solid #edc8d14d;
   border-radius: 12% / 6.75%;
   background: #17131a url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 26px 70px #07040bd9;
+  box-shadow: 0 26px 60px #07040bd9;
 }
 .rim-proof-screen {
   position: relative;
@@ -74,87 +102,175 @@
   background: #170e1b center / cover no-repeat;
 }
 .rim-proof-screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rim-proof-card-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 22% 8% 8%;
+  color: #fff4f3;
+  background: linear-gradient(transparent, #0b080ef0);
+  font: 600 clamp(0.5rem, 0.72vw, 0.8rem)/1.2 var(--font-jetbrains-mono), monospace;
+  opacity: var(--proof-lift, 0);
+}
+.rim-proof-live {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  translate: -50% 0;
+  border: 1px solid #ff7a9a66;
+  border-radius: 999px;
+  background: #1a0d16cc;
+  color: #ffd9e2;
+  font: 600 clamp(0.55rem, 0.75vw, 0.72rem)/1 var(--font-jetbrains-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rim-proof-live i,
+.rim-proof-now i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3d5e;
+  box-shadow: 0 0 10px #ff3d5e;
+  animation: rec-blink 1.2s steps(2, start) infinite;
+}
+
+/* Reactions floating up off the lead phone */
+.rim-proof-reactions { position: absolute; inset: 0; pointer-events: none; }
+.rim-proof-reactions span {
+  position: absolute;
+  left: 86%;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 2.1vw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff3d6b;
+  color: #fff;
+  box-shadow: 0 6px 20px #ff2d5a66;
+  opacity: 0;
+  animation: rim-proof-float 4.9s ease-out infinite;
+  animation-play-state: var(--ripple-live, paused);
+}
+.rim-proof-reactions span:nth-child(even) { background: #2b1a2a; border: 1px solid #ff8aa3aa; color: #ffb3c4; }
+.rim-proof-reactions svg { width: 52%; height: 52%; }
+@keyframes rim-proof-float {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 1; transform: translate(14px, -24px) scale(1); }
+  70% { opacity: 0.9; }
+  100% { transform: translate(90px, -210px) scale(0.7); opacity: 0; }
+}
+
+/* Copy */
 .rim-proof-total {
   position: absolute;
-  z-index: 5;
-  top: 50%;
-  left: 8%;
-  width: 29%;
-  margin-top: -1rem;
-  translate: 0 -50%;
+  z-index: 20;
+  top: max(120px, 15svh);
+  left: 7%;
+  width: min(31%, 480px);
   opacity: 0;
 }
 .rim-proof-total .eyebrow { color: #ff7186; }
 .rim-proof-heading {
-  max-width: 11ch;
-  margin: 0.32em 0 0.42em;
-  font-size: clamp(2rem, 4.1vw, 5rem);
+  max-width: 12ch;
+  margin: 0.32em 0 0.5em;
+  font-size: clamp(2rem, 3.7vw, 4.4rem);
   line-height: 1.02;
   text-wrap: balance;
 }
 .rim-proof-metric {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.85rem;
   color: #ffdce5;
-  font: 500 clamp(0.65rem, 1vw, 0.9rem)/1.3 var(--font-jetbrains-mono), monospace;
+  font: 500 0.7rem/1.3 var(--font-jetbrains-mono), monospace;
 }
 .rim-proof-metric > span:first-child {
   color: #ff819a;
-  font-size: clamp(1.9rem, 4.1vw, 4.6rem);
+  font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .rim-proof-metric small { color: #c5aebd; font-size: 0.78em; }
+.rim-proof-now { overflow: hidden; }
+.rim-proof-now > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffc6d3;
+  font: 500 clamp(0.66rem, 0.9vw, 0.85rem)/1.4 var(--font-jetbrains-mono), monospace;
+  letter-spacing: 0.04em;
+}
+.rim-proof-now > span::before { content: "Now spreading ·"; color: #c5aebd; }
 .rim-proof-quote {
   max-width: 39ch;
-  margin-top: clamp(16px, 4vh, 40px);
+  margin-top: clamp(14px, 3vh, 34px);
   padding: 0.9em 0 0.15em;
   border-top: 1px solid #f1b7cb36;
-  font-size: clamp(0.82rem, 1.13vw, 1.1rem);
+  font-size: clamp(0.82rem, 1.05vw, 1.05rem);
   line-height: 1.4;
 }
 .rim-proof-quote footer { color: #ceb6c3; margin-top: 0.45em; font-size: 0.78em; }
 .rim-proof-quote cite { font-style: normal; white-space: nowrap; }
-.rim-proof-silhouette {
-  z-index: 7;
-  border: 1px solid #f57f9d;
-  border-radius: 12% / 6.75%;
-  background: #130d17 url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 0 45px #fc274742;
+
+/* The view count as a giant outline that fills as it counts */
+.rim-proof-bignum {
+  --fill: 0;
+  position: absolute;
+  z-index: 2;
+  bottom: max(96px, 12svh);
+  left: 6.4%;
+  opacity: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 8.6vw, 10rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+.rim-proof-bignum > span { color: transparent; -webkit-text-stroke: 1.5px #ff7a9a70; }
+.rim-proof-bignum::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-text);
+  background: linear-gradient(100deg, #ff5a7a, #ffb199 60%, #ff5a7a);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+}
+.rim-proof-bignum::before {
+  position: absolute;
+  bottom: 100%;
+  left: 0.35em;
+  margin-bottom: 0.5rem;
+  content: "Views delivered · sample reel metrics";
+  color: #c5aebd;
+  font: 500 clamp(0.6rem, 0.8vw, 0.78rem)/1 var(--font-jetbrains-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
 @media (max-width: 767px) {
-  .rim-proof-stage { --proof-width: min(48vw, 24svh); --proof-x: 50%; --proof-y: 58%; }
-  .rim-proof-atmosphere::after { inset: 36% 11% 14%; }
   .rim-proof-total {
-    top: max(111px, 13svh);
+    top: max(124px, 15svh);
     left: 7%;
     width: 86%;
-    margin: 0;
-    translate: none;
   }
-  .rim-proof-heading { max-width: 20ch; margin-bottom: 0.3em; font-size: clamp(1.55rem, 6vw, 2.35rem); }
-  .rim-proof-metric > span:first-child { font-size: 1.55rem; }
-  .rim-proof-quote {
-    position: absolute;
-    inset: calc(87svh - max(111px, 13svh)) 48px auto 0;
-    max-width: none;
-    padding-top: 6px;
-    font-size: 0.72rem;
-  }
-  .rim-proof-grid {
-    inset: max(235px, calc(55% - 33vw)) 7% auto;
-    width: auto;
-    gap: 7px;
-  }
-  .rim-proof-card-caption { font-size: 0.5rem; }
-}
-@media (max-width: 767px) and (max-height: 710px) {
-  .rim-proof-stage { --proof-width: min(43vw, 21svh); --proof-y: 60%; }
-  .rim-proof-quote { font-size: 0.62rem; }
-  .rim-proof-grid { inset: max(205px, calc(55% - 27vw)) 13% auto; }
+  .rim-proof-heading { max-width: 18ch; margin-bottom: 0.35em; font-size: clamp(1.55rem, 6vw, 2.35rem); }
+  .rim-proof-metric { display: flex; margin-bottom: 0.4rem; }
+  .rim-proof-quote, .rim-proof-bignum { display: none; }
+  .rim-proof-live { font-size: 0.5rem; }
 }
 
 .rim-proof-static { display: grid; gap: 16px; }

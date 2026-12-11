@@ -18,3 +18,19 @@ export const POINTER_PARALLAX_SHIFT = 0.045; // mouse shift, as a fraction of ca
 // Proof wall geometry and scroll response
 export const PROOF_DAMPING = 7.5;         // exponential response per second
 export const PROOF_COUNTER_DURATION = 0.9; // fraction of the spotlight scrub
+
+// Story pacing. The story progress `p` follows the scroll with damping, but it
+// cannot move faster than a speed limit, so one hard flick cannot skip a beat.
+// The limit grows with the distance still to cover, so long jumps still catch up.
+export const STORY_DAMPING = 4.4;          // exponential follow rate per second
+export const STORY_MAX_SPEED = 0.034;      // p per second when close to the scroll
+export const STORY_CATCH_UP = 1.5;         // extra p per second for each unit of lag
+export const STORY_TRAVEL_SPEED = 0.9;     // p per second during nav jumps
+
+// Scroll length of the story, in viewport heights. Longer = calmer transitions.
+export const STORY_DESKTOP_VH = 2900;
+export const STORY_MOBILE_VH = 2100;
+
+// Copy choreography: eyebrow -> heading lines -> body, replayed on every entry.
+export const COPY_REVEAL_DURATION = 1.1;
+export const COPY_HIDE_TIMESCALE = 2.4;

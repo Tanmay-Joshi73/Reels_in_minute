@@ -8,15 +8,21 @@
   color: #fff5ef;
 }
 
-.rim-drop-room { position: absolute; inset: 0; }
-
+/* The venue, still going on behind the delivery: dark, warm, out of focus */
 .rim-drop-room {
-  background: linear-gradient(90deg, #110c14ee, #0d07167a 57%, #0d071639), url("/media/raw.jpg") center 38% / cover;
+  position: absolute;
+  inset: -4%;
   opacity: calc(var(--drop-room, 0) * (1 - var(--drop-travel, 0)));
-  filter: blur(10px);
-  transform: scale(1.06);
+  background:
+    radial-gradient(ellipse 34% 52% at 70% 52%, #ff3d6b33, transparent 70%),
+    linear-gradient(90deg, #0b0710f5 0%, #0d0716d9 42%, #0d071680 70%, #0b0710cc 100%),
+    linear-gradient(0deg, #0b0710 0%, transparent 28%),
+    url("/media/raw.jpg") center 38% / cover;
+  filter: blur(9px) saturate(1.2);
+  transform: scale(calc(1.12 - 0.06 * var(--drop-room, 0)));
 }
 
+/* Copy and delivery receipt */
 .rim-drop-copy {
   position: absolute;
   z-index: 2;
@@ -26,19 +32,92 @@
   translate: 0 -50%;
   opacity: calc(var(--drop-copy, 0) * (1 - var(--drop-travel, 0)));
 }
+.rim-drop-copy h2 { margin: 0.3em 0; font-size: clamp(2.6rem, 5vw, 5.6rem); line-height: 0.96; text-wrap: balance; }
+.rim-drop-copy > p:not(.eyebrow) { max-width: 42ch; color: #f6e5ea; line-height: 1.5; }
 
-.rim-drop-copy h2 { margin: 0.3em 0; font-size: clamp(2.8rem, 5.5vw, 6rem); line-height: 0.96; text-wrap: balance; }
-.rim-drop-copy > p:last-child { max-width: 42ch; color: #f6e5ea; line-height: 1.5; }
+.rim-drop-steps {
+  position: relative;
+  display: grid;
+  gap: clamp(10px, 1.6vh, 16px);
+  margin-top: clamp(20px, 4vh, 40px);
+  padding-left: 2px;
+  font: 500 clamp(0.68rem, 0.9vw, 0.86rem)/1.3 var(--font-jetbrains-mono), monospace;
+}
+.rim-drop-steps li {
+  --step: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  max-width: 30rem;
+  color: color-mix(in srgb, #fff3f0 calc(40% + 60% * var(--step)), #8d7a88);
+}
+/* The rail between steps fills as each step completes */
+.rim-drop-steps li:not(:last-child)::after {
+  position: absolute;
+  top: 22px;
+  left: 10px;
+  width: 2px;
+  height: calc(100% - 10px);
+  content: "";
+  background: linear-gradient(#ff4d6d, #ff4d6d) top / 100% calc(var(--step) * 100%) no-repeat, #ffffff1c;
+}
+.rim-drop-stepDot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #ffffff40;
+  border-radius: 50%;
+  background: #140c16;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.rim-drop-stepDot svg { width: 12px; height: 12px; opacity: 0; scale: 0.4; transition: opacity 0.25s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.rim-drop-steps li[data-done="true"] .rim-drop-stepDot { border-color: #ff4d6d; background: #ff3d5e; box-shadow: 0 0 18px #ff3d5e88; }
+.rim-drop-steps li[data-done="true"] .rim-drop-stepDot svg { opacity: 1; scale: 1; }
+.rim-drop-steps time { color: #c9b1bf; font-variant-numeric: tabular-nums; }
+.rim-drop-steps li:last-child[data-done="true"] .rim-drop-stepLabel { color: #ff8da2; }
 
+/* Device */
 .rim-drop-deviceSlot {
   position: absolute;
   z-index: 3;
-  top: 50%;
+  top: 52%;
   left: 70%;
-  width: min(26vw, 38svh, 365px);
+  width: min(22vw, 34svh, 330px);
   aspect-ratio: 1.4434 / 2.9528;
   translate: -50% -50%;
 }
+
+/* Light from the screen spilling onto the room */
+.rim-drop-glow {
+  position: absolute;
+  inset: -45% -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ff3d6b4d, #7a3cff1f 55%, transparent);
+  opacity: calc(var(--drop-glow, 0) * (1 - var(--drop-travel, 0)));
+  scale: calc(0.8 + 0.25 * var(--drop-glow, 0));
+}
+
+/* Delivery wave: rings leave the phone the moment the reel goes live (a preview of the Ripple) */
+.rim-drop-waves { position: absolute; inset: 0; }
+.rim-drop-waves i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid #ff5a7a;
+  border-radius: 50%;
+  box-shadow: 0 0 30px #ff3d6b66, inset 0 0 30px #ff3d6b44;
+  translate: -50% -50%;
+  --t: clamp(0, var(--drop-wave, 0) * 1.35 - var(--lag, 0), 1);
+  scale: calc(0.6 + var(--t) * 3.4);
+  opacity: calc(sin(var(--t) * 3.1416) * 0.85 * (1 - var(--drop-travel, 0)));
+}
+.rim-drop-waves i:nth-child(2) { --lag: 0.17; }
+.rim-drop-waves i:nth-child(3) { --lag: 0.34; }
 
 .rim-drop-handset {
   position: absolute;
@@ -47,7 +126,7 @@
   background: url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
   transform-origin: 0 0;
   padding: 2%;
-  box-shadow: 0 24px 90px #000a;
+  box-shadow: 0 30px 90px #000c, 0 0 calc(60px * var(--drop-glow, 0)) #ff3d6b44;
   opacity: var(--drop-body, 0);
 }
 
@@ -61,54 +140,126 @@
   border-radius: 11% / 5.5%;
   border: 3px solid #08070a;
   background: #08070a;
+  container-type: inline-size;
 }
 
+/* Matches the 3D phone's letterboxed screen during the handoff, then fills the display */
 .rim-drop-display video {
   position: absolute;
   top: calc(6.5% * (1 - var(--drop-arrival, 0)));
   width: 100%;
   height: calc(82% + 18% * var(--drop-arrival, 0));
-  object-fit: contain;
+  object-fit: cover;
   opacity: var(--drop-reel, 0);
 }
-.rim-drop-camera { position: absolute; top: 2%; left: 50%; width: 29%; height: 4%; translate: -50%; border-radius: 99px; background: #09070b; }
+.rim-drop-camera { position: absolute; z-index: 4; top: 2%; left: 50%; width: 29%; height: 4%; translate: -50%; border-radius: 99px; background: #09070b; }
 
+/* Lock-screen notification: springs down from the top */
 .rim-drop-notification {
   position: absolute;
-  top: 10%;
-  inset-inline: 5%;
+  z-index: 3;
+  top: 8%;
+  inset-inline: 4.5%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 12px;
-  background: #f9eff3f4;
-  color: #211522;
+  gap: 3.5cqw;
+  padding: 3.6cqw;
+  border: 1px solid #ffffff2e;
+  border-radius: 6cqw;
+  background: #1b1320b8;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px #0008;
+  color: #fff4f6;
   opacity: var(--drop-notice, 0);
-  transform: translateY(calc(-25px * (1 - var(--drop-notice, 0))));
-  font-size: clamp(0.68rem, 1.12vw, 0.95rem);
+  transform: translateY(calc(-140% * (1 - var(--drop-notice-pop, 0)))) scale(calc(0.9 + 0.1 * var(--drop-notice-pop, 0)));
+  font-size: 4.4cqw;
+  line-height: 1.25;
 }
+.rim-drop-appIcon {
+  flex: none;
+  width: 11cqw;
+  height: 11cqw;
+  padding: 1.6cqw;
+  border-radius: 2.8cqw;
+  background: #0b0710;
+  object-fit: contain;
+}
+.rim-drop-notification p { min-width: 0; }
+.rim-drop-notification strong { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+.rim-drop-notification time { color: #cdb7c4; font-weight: 400; font-size: 0.85em; }
+.rim-drop-notification span { display: block; color: #f0dbe3; }
 
-.rim-drop-notification svg { color: #d52a48; flex: none; width: 17px; }
-.rim-drop-notification span { display: block; }
+/* Feed UI over the posted reel */
+.rim-drop-feed {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: calc(var(--drop-ui, 0) * (1 - var(--drop-travel, 0)));
+  background: linear-gradient(transparent 62%, #000c);
+}
+.rim-drop-rail {
+  position: absolute;
+  right: 3.5cqw;
+  bottom: 22%;
+  display: grid;
+  gap: 5cqw;
+  justify-items: center;
+  color: #fff;
+  font: 600 3.6cqw/1 var(--font-jetbrains-mono), monospace;
+  transform: translateX(calc(30% * (1 - var(--drop-ui, 0))));
+}
+.rim-drop-rail li { display: grid; justify-items: center; gap: 1.6cqw; }
+.rim-drop-rail svg { width: 8cqw; height: 8cqw; filter: drop-shadow(0 2px 4px #0009); }
+.rim-drop-rail li:first-child svg { color: #ff3d5e; fill: #ff3d5e; }
+.rim-drop-meta {
+  position: absolute;
+  inset: auto 18% 6% 5%;
+  color: #fff;
+  font-size: 3.9cqw;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px #000a;
+  transform: translateY(calc(20% * (1 - var(--drop-ui, 0))));
+}
+.rim-drop-meta p:first-child { display: flex; align-items: center; gap: 2cqw; margin-bottom: 1.5cqw; }
+.rim-drop-meta em { padding: 0.4cqw 2cqw; border: 1px solid #fff8; border-radius: 1.5cqw; font-style: normal; font-size: 0.85em; }
+.rim-drop-avatar { width: 7cqw; height: 7cqw; border-radius: 50%; background: linear-gradient(135deg, #ff9a5a, #ff3d6b 50%, #8a3cff); box-shadow: 0 0 0 1.5px #fff; }
 
+/* Double-tap like */
+.rim-drop-likeBurst {
+  position: absolute;
+  z-index: 3;
+  top: 42%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #ff3d5e;
+  opacity: var(--drop-like, 0);
+  scale: var(--drop-like-pop, 0);
+  filter: drop-shadow(0 6px 22px #ff3d5e99);
+}
+.rim-drop-likeBurst svg { width: 30cqw; height: 30cqw; fill: currentColor; stroke: #fff; stroke-width: 1; }
+
+/* Posted toast */
 .rim-drop-posted {
   position: absolute;
-  inset: auto 4% 4%;
-  display: grid;
-  justify-items: center;
-  padding: 10% 4%;
-  border-radius: 14px;
-  background: #19121bea;
+  z-index: 3;
+  top: 8%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2.4cqw 4.4cqw;
+  border-radius: 99px;
+  background: #ff3d5e;
+  box-shadow: 0 8px 24px #ff3d5e66;
   color: white;
-  font-weight: 750;
-  font-size: clamp(0.7rem, 1.25vw, 1.05rem);
+  font-weight: 700;
+  font-size: 4cqw;
+  white-space: nowrap;
   opacity: var(--drop-posted, 0);
-  transform: translateY(calc(20px * (1 - var(--drop-posted, 0))));
+  transform: translateX(-50%) translateY(calc(-60% * (1 - var(--drop-posted, 0))));
 }
-
-.rim-drop-posted svg { color: #ff7082; margin-bottom: 5px; }
-.rim-drop-posted span { color: #e3cad5; font-size: 0.72em; font-weight: 450; }
+.rim-drop-posted svg { width: 4.6cqw; height: 4.6cqw; }
 
 .rim-drop-grip {
   position: absolute;
@@ -116,22 +267,23 @@
   opacity: calc(var(--drop-arrival, 0) * (1 - var(--drop-travel, 0)));
   transform: translateY(calc(65px * (1 - var(--drop-arrival, 0)))) rotate(-5deg);
 }
-
 .rim-drop-grip .rim-drop-hand {
   inset: auto -19% -18% auto !important;
   width: 138% !important;
   height: 91% !important;
   object-fit: contain;
   object-position: right bottom;
+  filter: brightness(0.85) saturate(1.05);
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .rim-drop-deviceSlot { top: 58%; left: 52%; width: min(53vw, 27svh, 235px); }
-  .rim-drop-copy { top: max(17svh, 112px); left: 20px; width: calc(100% - 40px); translate: 0; }
+  .rim-drop-deviceSlot { top: 66%; left: 52%; width: min(46vw, 24svh, 220px); }
+  .rim-drop-copy { top: max(15svh, 112px); left: 20px; width: calc(100% - 40px); translate: 0; }
   .rim-drop-copy h2 { max-width: 15ch; font-size: clamp(1.7rem, 7vw, 2.8rem); }
-  .rim-drop-copy > p:last-child { font-size: 0.82rem; }
+  .rim-drop-copy > p:not(.eyebrow) { font-size: 0.82rem; }
+  .rim-drop-steps { display: none; }
 }
 
 @media (max-height: 650px) and (orientation: portrait) {
-  .rim-drop-deviceSlot { top: 68%; width: min(47vw, 25svh); }
+  .rim-drop-deviceSlot { top: 70%; width: min(42vw, 22svh); }
 }

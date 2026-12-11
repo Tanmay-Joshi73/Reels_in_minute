@@ -17,11 +17,11 @@ export function Scene08Ripple(props: ProofWallProps) {
     const frame = root.current;
     const proof = stats.current;
     if (!frame || !proof) return;
-    const vis = windowed(p, 0.749, 0.875, 0.022, 0.016);
+    const vis = windowed(p, 0.749, 0.879, 0.022, 0.012);
     frame.style.visibility = vis > 0 ? "visible" : "hidden";
     frame.style.opacity = String(vis);
-    const statsIn = smooth(p, 0.837, 0.847);
-    const statsOut = smooth(p, 0.855, 0.869);
+    const statsIn = smooth(p, 0.833, 0.846);
+    const statsOut = smooth(p, 0.864, 0.877);
     proof.style.visibility = statsIn > 0 && statsOut < 1 ? "visible" : "hidden";
     frame.style.setProperty("--ripple-stats", String(statsIn * (1 - statsOut)));
     frame.style.setProperty("--ripple-rise", String((1 - statsIn) * 32 - statsOut * 100));
@@ -29,7 +29,7 @@ export function Scene08Ripple(props: ProofWallProps) {
     rippleProof.stats.forEach(({ value }, index) => {
       const count = statCounts.current[index];
       if (!count) return;
-      const progress = ramp(p, 0.837, 0.851);
+      const progress = ramp(p, 0.836, 0.858);
       const [amount, suffix] = value.replaceAll(",", "").match(/^[\d.]+|[^\d.]+$/g) ?? ["0", ""];
       count.textContent = `${Math.round(Number(amount) * progress).toLocaleString("en-IN")}${suffix}`;
     });
