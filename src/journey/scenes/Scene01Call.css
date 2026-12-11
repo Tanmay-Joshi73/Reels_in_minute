@@ -71,7 +71,7 @@
   will-change: transform;
   padding: 1px;
   border-radius: 11% / 6%;
-  background: linear-gradient(140deg, #dcc3ca, #322329 33%, #794c57 67%, #ba969d);
+  background: url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
   box-shadow: 0 32px 76px #000a, 0 0 95px #ff3c4820;
   animation: device-light 680ms ease-out both;
 }

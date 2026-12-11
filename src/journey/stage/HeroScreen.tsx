@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { introTime, journey } from "../store";
-import { HANDOFF, INTRO, PHONE, SPLIT, splitAt, stageP } from "../timeline";
+import { FILM_TRANSFER_END, FILM_TRANSFER_LAND, FILM_TRANSFER_START, HANDOFF, INTRO, PHONE, SPLIT, splitAt, stageP } from "../timeline";
 import { bump, clamp, easeInOutCubic, easeOutCubic, ramp, smooth, windowed } from "../math";
+import type { ScreenQuad } from "../screenQuad";
 import { createScreenMaterial } from "../screenMaterial";
 import { CAPTION_SIZE, drawCaptions, type Fonts } from "../ui/panels";
 import type { VideoHandle } from "../video";
@@ -19,7 +20,11 @@ const ASPECT = 9 / 16;
  * preview → transformation screen → phone display. Its shader handles the
  * grade, cuts, punch-in, split and light sweep.
  */
-export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts: Fonts }) {
+export function HeroScreen({ comparisonScreen, video, fonts }: {
+  comparisonScreen: RefObject<ScreenQuad | null>;
+  video: VideoHandle | null;
+  fonts: Fonts;
+}) {
   const group = useRef<THREE.Group>(null);
   const bezel = useRef<THREE.Mesh>(null);
   const captionMesh = useRef<THREE.Mesh>(null);
@@ -151,6 +156,7 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
       phone: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), h: PHONE_SCREEN_H } as Pose,
       tilt: new THREE.Quaternion(),
       off: new THREE.Vector3(),
+      projected: new THREE.Vector3(),
     }),
     [],
   );
@@ -214,12 +220,28 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
     heroPose.quat.copy(pose.quat);
     heroPose.h = h;
 
+    if (journey.current >= FILM_TRANSFER_START - 0.004 && journey.current <= FILM_TRANSFER_END) {
+      g.updateWorldMatrix(true, false);
+      state.camera.updateMatrixWorld();
+      const box = state.gl.domElement.getBoundingClientRect();
+      const quad = comparisonScreen.current ?? ([{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] satisfies ScreenQuad);
+      for (let i = 0; i < 4; i++) {
+        const localX = i === 0 || i === 3 ? -ASPECT / 2 : ASPECT / 2;
+        const localY = i < 2 ? 0.5 : -0.5;
+        const point = tmp.projected.set(localX, localY, 0).applyMatrix4(g.matrixWorld).project(state.camera);
+        quad[i].x = box.left + (point.x + 1) * box.width / 2;
+        quad[i].y = box.top + (1 - point.y) * box.height / 2;
+      }
+      comparisonScreen.current = quad;
+    }
+
     // ── Shader uniforms ──
     const u = material.uniforms;
     const bypass = smooth(p, 0.425, 0.45);
     u.uGrade.value = smooth(p, 0.385, 0.425) * (1 - bypass);
     const cut = smooth(p, 0.276, 0.279) * (1 - smooth(p, 0.294, 0.297));
-    u.uBroll.value = cut;
+    const landing = windowed(journey.current, 0.42, FILM_TRANSFER_END, 0.009, 0.016);
+    u.uBroll.value = Math.max(cut, landing);
     u.uZoom.value = 1 + 0.22 * smooth(p, 0.298, 0.304) * (1 - bypass);
 
     const scrollSplit = splitAt(p);
@@ -229,7 +251,7 @@ export function HeroScreen({ video, fonts }: { video: VideoHandle | null; fonts:
     u.uDivider.value = windowed(p, SPLIT.appear[0], 0.612, SPLIT.appear[1] - SPLIT.appear[0], 0.012);
     u.uReveal.value = smooth(p, SPLIT.appear[0], SPLIT.appear[1]);
     // The raw side looks like an untouched phone clip only while the two are compared.
-    u.uRough.value = smooth(p, 0.445, 0.47) * (1 - smooth(p, 0.62, 0.645));
+    u.uRough.value = smooth(journey.current, FILM_TRANSFER_LAND, FILM_TRANSFER_END) * smooth(p, 0.445, 0.47) * (1 - smooth(p, 0.62, 0.645));
     u.uTime.value = journey.freeze ? 0 : t;
     u.uSweep.value = p > SPLIT.streak[0] && p < SPLIT.streak[1] ? -0.08 + 1.2 * easeInOutCubic(ramp(p, SPLIT.streak[0], SPLIT.streak[1])) : -1;
 

@@ -5,11 +5,11 @@ import Image from "next/image";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
 import { EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
-import "./Arrival.css";
+import "./Scene02Arrival.css";
 
 const CROWD_ASPECT = 1800 / 1013;
 
-export function Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivElement | null> }) {
+export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivElement | null> }) {
   const sceneRef = useRef<HTMLElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
 
@@ -70,7 +70,7 @@ export function Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivElement |
       </div>
       <div className="rim-arrival-copy">
         <p className="eyebrow">02 · The arrival</p>
-        <h2 id="arrival-title" className="display">
+        <h2 data-scroll-velocity data-scroll-reveal="0.123" id="arrival-title" className="display">
           <span>A full crew.</span>{" "}<span>Not a guy with a phone.</span>
         </h2>
         <p>

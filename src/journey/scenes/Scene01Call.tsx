@@ -124,7 +124,7 @@ export function Scene01Call() {
               <span aria-hidden className="size-2 rounded-full bg-tally" />
               Pune’s instant event reels
             </p>
-            <h1 className="display text-bone rim-call-title">
+            <h1 data-scroll-velocity data-scroll-reveal="0" className="display text-bone rim-call-title">
               Your reel is live{" "}
               <span>before you leave.</span>
             </h1>

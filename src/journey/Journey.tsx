@@ -2,19 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLenis, useReducedMotion } from "@/src/components/motion/SmoothScroll";
+import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
-import { smooth } from "./math";
-import { pToScroll, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { smooth, windowed } from "./math";
+import { chapterAt, EDIT_HANDOFF_START, JOURNEY_SCROLL_SCALE, pToScroll, PHONE_TO_HAND_START, RIPPLE_LOGOS_START, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
-import { SceneCopy } from "./dom/SceneCopy";
 import { JourneyNav } from "./dom/JourneyNav";
 import { RimClock } from "./dom/RimClock";
-import { Scene01Call } from "./dom/Scene01Call";
-import { ScenesEarly } from "./dom/ScenesEarly";
-import { ScenesLate } from "./dom/ScenesLate";
+import { Scene01Call } from "./scenes/Scene01Call";
+import { Scene02Arrival } from "./scenes/Scene02Arrival";
+import { Scene03Moment } from "./scenes/Scene03Moment";
+import { Scene04Handoff } from "./scenes/Scene04Handoff";
+import type { DeliveryPhonePose, ScreenQuad } from "./screenQuad";
+import { Scene06FilmTransfer } from "./scenes/Scene06FilmTransfer";
+import { Scene06Transform } from "./scenes/Scene06Transform";
+import { Scene07Drop } from "./scenes/Scene07Drop";
+import { RippleLogoMarquee, Scene08Ripple } from "./scenes/Scene08Ripple";
+import { Scene09EveryStage } from "./scenes/Scene09EveryStage";
 import { Loader, type LoaderHandle } from "./dom/Loader";
 import { StaticJourney } from "./dom/StaticJourney";
 
@@ -42,7 +49,22 @@ export function Journey() {
   const [tier, setTier] = useState<Tier>("desktop");
   const [fonts, setFonts] = useState<Fonts | null>(null);
   const [debug, setDebug] = useState(false);
+  const lenis = useLenis();
+  const reducedMotion = useReducedMotion();
   const spacer = useRef<HTMLDivElement>(null);
+  const filmTrack = useRef<HTMLDivElement>(null);
+  const filmPin = useRef<HTMLDivElement>(null);
+  const editorVideo = useRef<HTMLVideoElement>(null);
+  const editorMonitor = useRef<HTMLDivElement>(null);
+  const transferCard = useRef<HTMLDivElement>(null);
+  const comparisonScreen = useRef<ScreenQuad | null>(null);
+  const deliveryPose = useRef<DeliveryPhonePose | null>(null);
+  const rippleLead = useRef<HTMLDivElement>(null);
+  const dropReel = useRef<HTMLVideoElement>(null);
+  const rippleReel = useRef<HTMLVideoElement>(null);
+  const rippleLogos = useRef<HTMLDivElement>(null);
+  const [craftRow] = useState(() => ({ progress: 0 }));
+  const [proofScroll] = useState(() => ({ progress: 0 }));
   const stageWrap = useRef<HTMLDivElement>(null);
   const storyStageRef = useRef<HTMLDivElement>(null);
   const loader = useRef<LoaderHandle>(null);
@@ -63,8 +85,7 @@ export function Journey() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     setDebug(params.has("debug"));
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || params.has("static")) {
+    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches || params.has("static")) {
       setMode("static");
       return;
     }
@@ -100,7 +121,7 @@ export function Journey() {
       startIntro();
     }, 9000);
     return () => clearTimeout(failsafe);
-  }, [report]);
+  }, [report, reducedMotion]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Static mode needs no loader.
@@ -110,40 +131,40 @@ export function Journey() {
 
   // ── Smooth scroll: Lenis synced with GSAP ScrollTrigger ──
   useEffect(() => {
-    if (mode !== "3d" || !spacer.current) return;
-    gsap.registerPlugin(ScrollTrigger);
+    const main = document.getElementById("main");
+    if (mode !== "3d" || !lenis || !spacer.current || !filmPin.current || !main) return;
     const params = new URLSearchParams(location.search);
     const fixedP = params.get("p");
+    if (fixedP !== null) journey.freeze = params.get("freeze") !== "0";
 
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, anchors: false });
-    journey.lenis = lenis;
-    lenis.on("scroll", (l: Lenis) => {
-      ScrollTrigger.update();
-      journey.velocity = l.velocity;
-      journey.invalidate();
-    });
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    const context = gsap.context(() => {
+      gsap.to("[data-story-progress]", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: true },
+      });
+      const master = ScrollTrigger.create({
+        trigger: spacer.current,
+        start: "top top",
+        endTrigger: "#contact",
+        end: "top 18%",
+        refreshPriority: 1,
+        onUpdate: (self) => setTarget(scrollToP(self.progress)),
+        onRefresh: (self) => {
+          journey.range = [self.start, self.end];
+          if (filmTrack.current) filmTrack.current.style.top = `${progressToScroll(EDIT_HANDOFF_START) - self.start}px`;
+          if (rippleLogos.current) rippleLogos.current.style.top = `${progressToScroll(RIPPLE_LOGOS_START) - self.start + window.innerHeight * 0.72}px`;
+          setTarget(scrollToP(self.progress));
+          setActiveChapter(chapterAt(scrollToP(self.progress)).index);
+        },
+      });
+      journey.range = [master.start, master.end];
+    }, main);
 
-    const st = ScrollTrigger.create({
-      trigger: spacer.current,
-      start: "top top",
-      // Scene 05 (p 0.88–1) is the contact section rising over the dimmed canvas.
-      endTrigger: "#contact",
-      end: "top 18%",
-      onUpdate: (self) => setTarget(scrollToP(self.progress)),
-      onRefresh: (self) => {
-        journey.range = [self.start, self.end];
-        setTarget(scrollToP(self.progress));
-      },
-    });
-    journey.range = [st.start, st.end];
-
+    let anchorFrame = 0;
     // Deterministic entry: ?p=0.35 (freezes the clip for screenshots) or #scene hash.
     if (fixedP !== null) {
       const p = Math.min(1, Math.max(0, parseFloat(fixedP) || 0));
-      journey.freeze = params.get("freeze") !== "0";
       lenis.scrollTo(progressToScroll(p), { immediate: true, force: true });
       journey.target = p;
       journey.snap = true;
@@ -156,7 +177,7 @@ export function Journey() {
         journey.snap = true;
       } else if (id && document.getElementById(id)) {
         // Anchors below the journey (#contact, #selected-work): wait for layout.
-        requestAnimationFrame(() => lenis.scrollTo(`#${id}`, { immediate: true, offset: -40 }));
+        anchorFrame = requestAnimationFrame(() => lenis.scrollTo(`#${id}`, { immediate: true, offset: -40 }));
       }
     }
 
@@ -174,12 +195,14 @@ export function Journey() {
       };
     }
 
+    const disposeMotion = installStoryMotion(main, filmPin.current, craftRow, proofScroll);
+
     // Stage effects driven by progress:
     // - Hidden during the booking, arrival and laptop editor
     // - Fades in as the laptop hands off to the Craft workspace
     // - In Scene 10 (Your turn), dims and blurs into the backdrop
     const unsubFx = subscribe((p) => {
-      const enter = smooth(p, 0.401, 0.425);
+      const enter = smooth(p, 0.419, 0.54);
       if (storyStageRef.current) {
         const expansion = storyFrameExpansion(p);
         const scale = STORY_FRAME_SCALE + (1 - STORY_FRAME_SCALE) * expansion;
@@ -191,7 +214,7 @@ export function Journey() {
       if (!el) return;
       const dim = smooth(p, 0.9, 0.995);
       const blur = 14 * dim;
-      el.style.opacity = String(enter * (1 - 0.8 * dim));
+      el.style.opacity = String(enter * (1 - 0.8 * dim) * (1 - windowed(p, PHONE_TO_HAND_START, 0.88, 0.011, 0.016)));
       el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     });
 
@@ -207,15 +230,14 @@ export function Journey() {
 
     return () => {
       window.removeEventListener("resize", onResize);
-      st.kill();
+      cancelAnimationFrame(anchorFrame);
+      disposeMotion();
+      context.revert();
       unsubFx();
-      gsap.ticker.remove(raf);
-      lenis.destroy();
-      journey.lenis = null;
       delete w.__journeyGoTo;
       delete w.__journey;
     };
-  }, [mode]);
+  }, [mode, lenis, craftRow, proofScroll]);
 
   const onVideoReady = useCallback(() => {
     parts.current.video = 1;
@@ -233,7 +255,7 @@ export function Journey() {
   if (mode === "static") {
     return (
       <>
-        <JourneyNav />
+        <JourneyNav animated={false} />
         <StaticJourney notice={notice} />
       </>
     );
@@ -242,7 +264,7 @@ export function Journey() {
   return (
     <>
       <Loader ref={loader} />
-      <JourneyNav />
+      <JourneyNav animated={mode === "3d"} />
       <RimClock />
 
       <Scene01Call />
@@ -264,33 +286,57 @@ export function Journey() {
           aria-hidden
         >
           {mode === "3d" && fonts ? (
-            <CanvasStage tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
+            <CanvasStage comparisonScreen={comparisonScreen} deliveryPose={deliveryPose} tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
           ) : (
             <div className="h-full w-full bg-ink" />
           )}
           <div className="vignette pointer-events-none absolute inset-0" />
         </div>
 
-        <ScenesEarly />
-        <SceneCopy />
-        <ScenesLate />
+        <Scene03Moment monitorRef={editorMonitor} videoRef={editorVideo} />
+        <Scene02Arrival monitorRef={editorMonitor} />
+        <Scene06Transform />
+        <Scene07Drop wallLead={rippleLead} deliveryPose={deliveryPose} video={dropReel} wallVideo={rippleReel} />
+        <Scene08Ripple wallLead={rippleLead} leadVideo={rippleReel} dropVideo={dropReel} scroll={proofScroll} />
+        <Scene09EveryStage />
       </div>
+
+      {mode === "3d" && <Scene06FilmTransfer card={transferCard} screen={comparisonScreen} />}
 
       {/* Text equivalent of the canvas for assistive tech */}
       <ol className="sr-only">
         <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
         <li>Scene 2: the crew arrives at the venue as the crowd gathers.</li>
         <li>Scene 3: the crowd image lands inside the laptop editor. The 15-minute clock starts at the key moment.</li>
-        <li>Scene 4: the on-site editor assembles the cut. The final frame drifts into a dark tunnel and becomes binary.</li>
-        <li>Scene 5: the editing workspace cuts on the beat, adds Hinglish captions, sound and colour grade.</li>
+        <li>Scene 4: the on-site editor assembles the cut. A filmstrip carries the cut into the raw and finished comparison.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
-        <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds while guests watch.</li>
+        <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds and is posted during the event.</li>
         <li>Scene 8: the reel spreads across Pune, reaching 19M+ organic views across 12+ partner brands.</li>
         <li>Scene 9: the same 15-minute workflow scales across expos, corporates, colleges, festivals, weddings and civic events.</li>
       </ol>
 
-      {/* Scroll length for the journey (~2200vh desktop, ~60% on mobile), with native anchors */}
-      <div ref={spacer} id="journey" className="pointer-events-none relative h-[1400vh] lg:h-[2200vh]">
+      {/* Resize the scroll track so the other scenes keep their original pacing. */}
+      <div
+        ref={spacer}
+        id="journey"
+        className="pointer-events-none relative h-[var(--story-mobile-height)] lg:h-[var(--story-desktop-height)]"
+        style={{
+          "--story-mobile-height": `${1400 * JOURNEY_SCROLL_SCALE}vh`,
+          "--story-desktop-height": `${2200 * JOURNEY_SCROLL_SCALE}vh`,
+        } as React.CSSProperties}
+      >
+        {mode === "3d" && (
+          <div ref={filmTrack} className="absolute inset-x-0 top-0 z-[24]">
+            <div ref={filmPin} className="relative h-dvh">
+              <Scene04Handoff videoRef={editorVideo} row={craftRow} transferCard={transferCard} />
+            </div>
+          </div>
+        )}
+        {mode === "3d" && (
+          <div ref={rippleLogos} className="absolute inset-x-0 top-full z-[26]">
+            <RippleLogoMarquee />
+          </div>
+        )}
         {SCENES.filter((s) => s.id !== "contact").map((s) => (
           <span
             key={s.id}

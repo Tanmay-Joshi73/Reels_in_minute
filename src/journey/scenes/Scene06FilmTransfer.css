@@ -1,0 +1,21 @@
+.rim-film-transfer {
+  position: fixed;
+  z-index: 26;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: 640px;
+  border-radius: 2% / 1.1%;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 0 0;
+  background: #18101a url("/media/filmstrip/lights.webp") center / cover;
+}
+
+.rim-film-transfer video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

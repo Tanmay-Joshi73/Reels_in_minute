@@ -1,20 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { journey, type Tier } from "../store";
+import type { DeliveryPhonePose, ScreenQuad } from "../screenQuad";
 import { sceneAt } from "../timeline";
 import { createVideo, type VideoHandle } from "../video";
 import type { Fonts } from "../ui/panels";
 import { Rig } from "./Rig";
 import { Beam, Floor, Lights, Props } from "./Studio";
 import { HeroScreen } from "./HeroScreen";
-import { Workspace } from "./Workspace";
 import { Phone } from "./Phone";
 
 type Props = {
+  comparisonScreen: RefObject<ScreenQuad | null>;
+  deliveryPose: RefObject<DeliveryPhonePose | null>;
   tier: Tier;
   fonts: Fonts;
   debug: boolean;
@@ -23,7 +25,7 @@ type Props = {
   onLost: () => void;
 };
 
-export default function CanvasStage({ tier, fonts, debug, onReady, onVideoReady, onLost }: Props) {
+export default function CanvasStage({ comparisonScreen, deliveryPose, tier, fonts, debug, onReady, onVideoReady, onLost }: Props) {
   const [video, setVideo] = useState<VideoHandle | null>(null);
   const [reflect, setReflect] = useState(tier === "desktop");
   const [dpr, setDpr] = useState<number>(tier === "mobile" ? 1.25 : 1.75);
@@ -82,9 +84,8 @@ export default function CanvasStage({ tier, fonts, debug, onReady, onVideoReady,
       <Floor tier={tier} reflect={reflect} />
       <Props tier={tier} />
       <Beam count={tier === "desktop" ? 420 : tier === "tablet" ? 200 : 90} />
-      <HeroScreen video={video} fonts={fonts} />
-      <Workspace tier={tier} fonts={fonts} maxAniso={8} />
-      <Phone fonts={fonts} />
+      <HeroScreen comparisonScreen={comparisonScreen} video={video} fonts={fonts} />
+      <Phone fonts={fonts} deliveryPose={deliveryPose} video={video} />
       <VideoGate video={video} />
       <FirstFrame onReady={onReady} />
       {debug ? <DebugProbe video={video} /> : null}

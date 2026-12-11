@@ -4,9 +4,9 @@ import { useEffect, useRef, type RefObject } from "react";
 import { AudioLines, Clapperboard, Film, Scissors, Type } from "lucide-react";
 import { ramp, smooth, windowed } from "../math";
 import { subscribe } from "../store";
-import { BINARY_TUNNEL_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
-import { LaptopChassis } from "./LaptopChassis";
-import "./MomentEditor.css";
+import { EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
+import { LaptopChassis } from "./MomentLaptopChassis";
+import "./Scene03Moment.css";
 
 const TRACKS = [
   { name: "Captions", Icon: Type, clips: ["Opening line", "Crowd reaction"] },
@@ -14,7 +14,7 @@ const TRACKS = [
   { name: "Audio", Icon: AudioLines, clips: ["Music", "Crowd"] },
 ];
 
-export function MomentEditor({ monitorRef, videoRef }: {
+export function Scene03Moment({ monitorRef, videoRef }: {
   monitorRef: RefObject<HTMLDivElement | null>;
   videoRef: RefObject<HTMLVideoElement | null>;
 }) {
@@ -45,7 +45,7 @@ export function MomentEditor({ monitorRef, videoRef }: {
 
     const unsubscribe = subscribe((p) => {
       const enter = smooth(p, 0.181, 0.213);
-      const visibility = enter * (1 - smooth(p, BINARY_TUNNEL_START, 0.371));
+      const visibility = enter * (1 - smooth(p, EDIT_HANDOFF_START, 0.371));
       const visible = visibility > 0;
       if (!visible && !wasVisible) return;
       wasVisible = visible;
@@ -87,7 +87,7 @@ export function MomentEditor({ monitorRef, videoRef }: {
       <div className="rim-editor-layout">
         <div className="rim-editor-copy">
           <p className="eyebrow">03 · The moment</p>
-          <h2 id="moment-editor-title" className="display">The moment happens once. We’re already rolling.</h2>
+          <h2 data-scroll-velocity data-scroll-reveal="0.199" id="moment-editor-title" className="display">The moment happens once. We’re already rolling.</h2>
           <p>The second it happens, the 15-minute clock starts.</p>
         </div>
 

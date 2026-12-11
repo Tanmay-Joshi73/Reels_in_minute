@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { introTime, journey } from "../store";
-import { HANDOFF, INTRO, PHONE, stageP } from "../timeline";
+import { HANDOFF, INTRO, PHONE, PHONE_TO_HAND_END, PHONE_TO_HAND_START, stageP } from "../timeline";
 import { lerp, smooth } from "../math";
 import type { Fonts } from "../ui/panels";
 import { heroPose, PHONE_SCREEN_H, PHONE_SCREEN_Z } from "./poses";
 import { fadeMaterials } from "./Studio";
+import type { DeliveryPhonePose } from "../screenQuad";
+import type { VideoHandle } from "../video";
 
 /*
  * A generic modern phone (no brand details), built around the travelling clip.
@@ -45,21 +47,6 @@ function roundedRect(w: number, h: number, r: number) {
   s.lineTo(x, y + r);
   s.quadraticCurveTo(x, y, x + r, y);
   return s;
-}
-
-/** Extruded rounded slab, centred on z = 0, with a soft rounded edge profile. */
-function slab(w: number, h: number, r: number, depth: number, edge: number) {
-  const g = new THREE.ExtrudeGeometry(roundedRect(w - edge * 2, h - edge * 2, Math.max(0.001, r - edge)), {
-    depth: Math.max(0.001, depth - edge * 2),
-    bevelEnabled: true,
-    bevelThickness: edge,
-    bevelSize: edge,
-    bevelSegments: 8,
-    curveSegments: 24,
-  });
-  g.translate(0, 0, -(depth - edge * 2) / 2);
-  g.computeVertexNormals();
-  return g;
 }
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -313,21 +300,30 @@ function drawSheen(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillRect(0, 0, w, h);
 }
 
-export function Phone({ fonts }: { fonts: Fonts }) {
+export function Phone({ fonts, deliveryPose, video }: {
+  fonts: Fonts;
+  deliveryPose: RefObject<DeliveryPhonePose | null>;
+  video: VideoHandle | null;
+}) {
   const group = useRef<THREE.Group>(null);
+  const { scene } = useGLTF("/models/rim-titanium-phone.glb");
 
-  const geo = useMemo(
-    () => ({
-      body: slab(BODY_W, BODY_H, R, DEPTH, EDGE),
-      // ShapeGeometry UVs are in shape units; textures on it are remapped with repeat/offset.
-      display: new THREE.ShapeGeometry(roundedRect(VW, DH, R - BEZEL), 24),
-      // Front glass runs edge to edge (black border around the display), then the metal curves away.
-      front: new THREE.ShapeGeometry(roundedRect(BODY_W - EDGE * 2, BODY_H - EDGE * 2, R - EDGE), 32),
-      back: new THREE.ShapeGeometry(roundedRect(BODY_W - EDGE * 2 - 0.01, BODY_H - EDGE * 2 - 0.01, R - EDGE - 0.005), 24),
-      plateau: slab(BODY_W * 0.44, BODY_W * 0.44, BODY_W * 0.11, 0.05, 0.016),
-      lens: new THREE.CylinderGeometry(1, 1, 1, 40),
-      ring: new THREE.TorusGeometry(1, 0.12, 12, 48),
-    }),
+  const hardware = useMemo(() => {
+    const body = scene.clone(true);
+    const materials = new Map<THREE.Material, THREE.Material>();
+    body.traverse((object) => {
+      if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
+      const original = object.material;
+      const clone = materials.get(original) ?? original.clone();
+      materials.set(original, clone);
+      object.material = clone;
+    });
+    return { body, materials: [...materials.values()] };
+  }, [scene]);
+
+  // Shape geometry UVs are in shape units, so the sheen remaps its texture.
+  const front = useMemo(
+    () => new THREE.ShapeGeometry(roundedRect(BODY_W - EDGE * 2, BODY_H - EDGE * 2, R - EDGE), 32),
     [],
   );
 
@@ -337,20 +333,6 @@ export function Phone({ fonts }: { fonts: Fonts }) {
     sheenTex.repeat.set(1 / (BODY_W - EDGE * 2), 1 / (BODY_H - EDGE * 2));
     sheenTex.offset.set(0.5, 0.5);
     return {
-      // Natural titanium: bright, slightly warm, satin. The rounded sides catch the studio lights.
-      frame: new THREE.MeshPhysicalMaterial({
-        color: "#b9b2aa",
-        metalness: 1,
-        roughness: 0.24,
-        clearcoat: 0.5,
-        clearcoatRoughness: 0.15,
-        envMapIntensity: 2.2,
-      }),
-      backGlass: new THREE.MeshPhysicalMaterial({ color: "#2a2b31", metalness: 0.1, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.35 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#020203", metalness: 0.1, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4 }),
-      lensGlass: new THREE.MeshPhysicalMaterial({ color: "#05060b", metalness: 0.2, roughness: 0.05, clearcoat: 1 }),
-      dark: new THREE.MeshStandardMaterial({ color: "#121216", metalness: 0.4, roughness: 0.5 }),
-      button: new THREE.MeshPhysicalMaterial({ color: "#a8a199", metalness: 1, roughness: 0.28, envMapIntensity: 2 }),
       status: ui(canvasTex(720, Math.round(TOP * PX), (g, w, h) => drawStatusBar(g, w, h, fonts))),
       nav: ui(canvasTex(720, Math.round(BOTTOM * PX), drawNavBar)),
       camera: ui(canvasTex(720, Math.round(BOTTOM * PX), (g, w, h) => drawCameraBar(g, w, h, fonts))),
@@ -368,14 +350,16 @@ export function Phone({ fonts }: { fonts: Fonts }) {
 
   useEffect(
     () => () => {
-      Object.values(geo).forEach((g) => g.dispose());
+      front.dispose();
       Object.values(mats).forEach((m) => {
         (m as THREE.MeshBasicMaterial).map?.dispose();
         m.dispose();
       });
     },
-    [geo, mats],
+    [front, mats],
   );
+
+  useEffect(() => () => hardware.materials.forEach((material) => material.dispose()), [hardware]);
 
   // Soft warm pool of light on the floor under the phone (scene 04).
   const pool = useRef<THREE.Mesh>(null);
@@ -408,8 +392,9 @@ export function Phone({ fonts }: { fonts: Fonts }) {
 
   const off = useMemo(() => new THREE.Vector3(), []);
   const euler = useMemo(() => new THREE.Euler(), []);
+  const projected = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(() => {
+  useFrame((state) => {
     const p = stageP(journey.current);
     const g = group.current;
     if (!g) return;
@@ -439,7 +424,26 @@ export function Phone({ fonts }: { fonts: Fonts }) {
       pool.current.position.set(heroPose.pos.x, 0.008, heroPose.pos.z + 0.2);
       poolMat.opacity = 0.9 * o;
     }
-    fadeMaterials([mats.frame, mats.backGlass, mats.glass, mats.lensGlass, mats.dark, mats.button], o);
+    fadeMaterials(hardware.materials, o);
+
+    if (journey.current >= PHONE_TO_HAND_START - 0.012 && journey.current <= PHONE_TO_HAND_END) {
+      g.updateWorldMatrix(true, false);
+      state.camera.updateMatrixWorld();
+      const box = state.gl.domElement.getBoundingClientRect();
+      const delivery = deliveryPose.current ?? {
+        quad: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }],
+        reelTime: 0,
+      };
+      for (let i = 0; i < 4; i++) {
+        const x = i === 0 || i === 3 ? -BODY_W / 2 : BODY_W / 2;
+        const y = i < 2 ? BODY_H / 2 : -BODY_H / 2;
+        projected.set(x, y, DEPTH / 2).applyMatrix4(g.matrixWorld).project(state.camera);
+        delivery.quad[i].x = box.left + (projected.x + 1) * box.width / 2;
+        delivery.quad[i].y = box.top + (1 - projected.y) * box.height / 2;
+      }
+      delivery.reelTime = video?.el.currentTime ?? 0;
+      deliveryPose.current = delivery;
+    }
     // The floor pool belongs to scene 04 only (scene 01 has the monitor spill).
     if (pool.current) poolMat.opacity = 0.9 * a * (1 - exit) * (1 - film);
     // The screen "wakes": status bar and app UI come on once the body has formed.
@@ -459,43 +463,13 @@ export function Phone({ fonts }: { fonts: Fonts }) {
     if (!journey.freeze) journey.invalidate();
   });
 
-  const fz = DEPTH / 2; // front face
-  const bz = -DEPTH / 2; // back face
-  const lensR = BODY_W * 0.075;
-  const lensPos: [number, number][] = [
-    [-0.095, 0.095],
-    [-0.095, -0.095],
-    [0.095, 0],
-  ].map(([x, y]) => [x * BODY_W, y * BODY_W]);
-  // Seen from behind the module sits top-left, i.e. top-right in front coordinates.
-  const plateauX = BODY_W / 2 - BODY_W * 0.28;
-  const plateauY = BODY_H / 2 - BODY_W * 0.28;
-  const sideBtn = (x: number, y: number, h: number) => (
-    <RoundedBox args={[0.024, h, DEPTH * 0.42]} radius={0.01} smoothness={3} position={[x, y, 0]} material={mats.button} />
-  );
-
   return (
     <>
       <mesh ref={pool} material={poolMat} rotation-x={-Math.PI / 2} scale={[4.2, 2.6, 1]} visible={false} renderOrder={1}>
         <planeGeometry args={[1, 1]} />
       </mesh>
       <group ref={group} visible={false}>
-        {/* Metal frame with rounded sides, glass back */}
-        <mesh geometry={geo.body} material={mats.frame} />
-        <mesh geometry={geo.back} material={mats.backGlass} position={[0, 0, bz - 0.001]} rotation-y={Math.PI} />
-        {/* Antenna lines */}
-        {[1, -1].map((sy) => (
-          <mesh key={sy} position={[0, sy * (BODY_H / 2 - R - 0.06), 0]} material={mats.dark}>
-            <boxGeometry args={[BODY_W + 0.004, 0.014, DEPTH * 0.55]} />
-          </mesh>
-        ))}
-        {/* Buttons: power on the right; action and volume on the left */}
-        {sideBtn(BODY_W / 2 + 0.006, BODY_H * 0.13, BODY_H * 0.12)}
-        {sideBtn(-BODY_W / 2 - 0.006, BODY_H * 0.27, BODY_H * 0.045)}
-        {sideBtn(-BODY_W / 2 - 0.006, BODY_H * 0.17, BODY_H * 0.08)}
-        {sideBtn(-BODY_W / 2 - 0.006, BODY_H * 0.07, BODY_H * 0.08)}
-        {/* Display glass (black where the app shows no content) */}
-        <mesh geometry={geo.front} material={mats.glass} position={[0, 0, fz + 0.001]} />
+        <primitive object={hardware.body} />
         {/* Status bar and app navigation, above and below the clip */}
         <mesh material={mats.status} position={[0, DH / 2 - TOP / 2, PHONE_SCREEN_Z]} renderOrder={2}>
           <planeGeometry args={[VW * 0.94, TOP]} />
@@ -511,20 +485,7 @@ export function Phone({ fonts }: { fonts: Fonts }) {
           <planeGeometry args={[VW, PHONE_SCREEN_H]} />
         </mesh>
         {/* Glass sheen over the whole display */}
-        <mesh geometry={geo.front} material={mats.sheen} position={[0, 0, PHONE_SCREEN_Z + 0.005]} renderOrder={4} />
-        {/* Rear camera module */}
-        <group position={[plateauX, plateauY, bz - 0.022]} rotation-y={Math.PI}>
-          <mesh geometry={geo.plateau} material={mats.backGlass} />
-          {lensPos.map(([x, y], i) => (
-            <group key={i} position={[x, y, 0.03]}>
-              <mesh geometry={geo.ring} material={mats.button} scale={[lensR, lensR, lensR * 1.4]} />
-              <mesh geometry={geo.lens} material={mats.lensGlass} rotation-x={Math.PI / 2} scale={[lensR * 0.86, 0.02, lensR * 0.86]} />
-            </group>
-          ))}
-          <mesh position={[0.095 * BODY_W, 0.095 * BODY_W, 0.026]} material={mats.dark}>
-            <circleGeometry args={[lensR * 0.32, 24]} />
-          </mesh>
-        </group>
+        <mesh geometry={front} material={mats.sheen} position={[0, 0, PHONE_SCREEN_Z + 0.005]} renderOrder={4} />
       </group>
     </>
   );

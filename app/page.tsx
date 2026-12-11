@@ -1,11 +1,11 @@
 import { Journey } from "@/src/journey/Journey";
-import { ContactSection } from "@/src/journey/dom/ContactSection";
+import { Scene10Contact } from "@/src/journey/scenes/Scene10Contact";
 
 export default function Home() {
   return (
     <>
       <Journey />
-      <ContactSection />
+      <Scene10Contact />
     </>
   );
 }

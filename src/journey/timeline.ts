@@ -1,25 +1,41 @@
 /**
- * Master timeline for the 10-scene "Fifteen Minutes" story.
+ * Master timeline for the "Fifteen Minutes" story.
  * Every visual is a pure function of the damped scroll progress `p ∈ [0, 1]`.
  */
-import { clamp, smooth, windowed } from "./math";
+import { clamp, lerp, ramp, smooth, windowed } from "./math";
 
 export const STORY_FRAME_SCALE = 0.75;
 export const STORY_FRAME_RADIUS = 16;
 
 export const storyFrameExpansion = (p: number) => smooth(p, 0.151, 0.181);
 
-export const BINARY_TUNNEL_START = 0.349;
-export const BINARY_TUNNEL_END = 0.427;
+export const EDIT_HANDOFF_START = 0.349;
+export const EDIT_HANDOFF_END = 0.427;
+const TRANSFORM_START = 0.54;
+export const FILM_TRANSFER_START = 0.404;
+export const FILM_TRANSFER_LAND = 0.544;
+export const FILM_TRANSFER_END = 0.568;
+
+// Keep the existing scene cues while shortening the former workspace stretch to a brief dissolve.
+const TRANSFORM_BRIDGE = 0.007;
+const BRIDGE_END = EDIT_HANDOFF_END + TRANSFORM_BRIDGE;
+export const JOURNEY_SCROLL_SCALE = 1 - (TRANSFORM_START - BRIDGE_END);
 export const EDITOR_PHOTO_LANDING = 0.236;
 export const EDITOR_VIDEO_ENTER = 0.244;
+
+export const PHONE_TO_HAND_START = 0.647;
+export const PHONE_TO_HAND_END = 0.674;
+export const DROP_DELIVERED = 0.695;
+export const DROP_TO_RIPPLE_END = 0.784;
+export const PROOF_FOCUS_START = DROP_TO_RIPPLE_END;
+export const PROOF_FOCUS_END = 0.832;
+export const RIPPLE_LOGOS_START = 0.845;
 
 export type SceneId =
   | "call"
   | "arrive"
   | "moment"
   | "handoff"
-  | "craft"
   | "transform"
   | "drop"
   | "ripple"
@@ -33,20 +49,19 @@ export const CHAPTERS: { id: ChapterId; index: number; label: string; start: num
   { id: "call", index: 1, label: "Call", start: 0.0, end: 0.09, anchor: 0.0 },
   { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.141 },
   { id: "moment", index: 3, label: "Moment", start: 0.18, end: 0.3, anchor: 0.215 },
-  { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.433 },
+  { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.39 },
   { id: "drop", index: 5, label: "Drop", start: 0.64, end: 0.76, anchor: 0.68 },
   { id: "proof", index: 6, label: "Proof", start: 0.76, end: 0.97, anchor: 0.79 },
   { id: "contact", index: 7, label: "Book", start: 0.97, end: 1.0, anchor: 1.0 },
 ];
 
-/** All 10 story scenes in [0, 1]. */
-export const SCENES_10: { id: SceneId; index: number; label: string; start: number; end: number }[] = [
+/** Story scenes in master progress, with the original scene numbers retained. */
+export const STORY_SCENES: { id: SceneId; index: number; label: string; start: number; end: number }[] = [
   { id: "call", index: 1, label: "The call", start: 0.0, end: 0.09 },
   { id: "arrive", index: 2, label: "The arrival", start: 0.09, end: 0.18 },
   { id: "moment", index: 3, label: "The moment", start: 0.18, end: 0.3 },
-  { id: "handoff", index: 4, label: "The handoff", start: 0.3, end: 0.37 },
-  { id: "craft", index: 5, label: "The craft", start: 0.37, end: 0.54 },
-  { id: "transform", index: 6, label: "The transform", start: 0.54, end: 0.64 },
+  { id: "handoff", index: 4, label: "The handoff", start: 0.3, end: TRANSFORM_START },
+  { id: "transform", index: 6, label: "The transform", start: TRANSFORM_START, end: 0.64 },
   { id: "drop", index: 7, label: "The drop", start: 0.64, end: 0.76 },
   { id: "ripple", index: 8, label: "The ripple", start: 0.76, end: 0.87 },
   { id: "stage", index: 9, label: "Every stage", start: 0.87, end: 0.97 },
@@ -66,7 +81,7 @@ export function chapterAt(p: number) {
 export const sceneAt = chapterAt;
 
 /**
- * Maps master scroll progress `p ∈ [0, 1]` (10 scenes) to the 3D stage's internal
+ * Maps master scroll progress `p ∈ [0, 1]` to the 3D stage's internal
  * timeline `sp ∈ [0, 1]` so the 3D filming phone, workspace, split screen, and
  * delivery phone align seamlessly with the new story chapters.
  */
@@ -75,8 +90,8 @@ const STAGE_MAP: [number, number][] = [
   [0.09, 0.0], // 02 Arrive (3D studio idle behind kit flat-lay)
   [0.18, 0.0], // 03 Moment starts
   [0.3, 0.085], // 03 → 04 Handoff begins (phone lifts off)
-  [0.37, 0.175], // 05 Craft begins (workspace assembled)
-  [0.54, 0.455], // 06 Transform begins (split screen)
+  [EDIT_HANDOFF_END, 0.455], // The filmstrip reaches the comparison pose during the dissolve
+  [TRANSFORM_START, 0.455], // 06 Transform begins (split screen)
   [0.64, 0.645], // 07 Drop begins (phone turns in)
   [0.76, 0.88], // 08 Ripple begins (3D stage recedes)
   [0.87, 0.96], // 09 Every stage (dimmed backdrop)
@@ -122,9 +137,9 @@ export function rimClockAt(p: number): {
   if (p < 0.245) {
     return { mode: "tod", time: "8:15", sub: "ROLLING", live: true };
   }
-  if (p < 0.695) {
+  if (p < DROP_DELIVERED) {
     // 00:00 at peak moment (0.245) -> 14:12 at Drop climax (0.695)
-    const f = clamp((p - 0.245) / (0.695 - 0.245), 0, 1);
+    const f = clamp((p - 0.245) / (DROP_DELIVERED - 0.245), 0, 1);
     const totalSec = Math.round(f * (14 * 60 + 12));
     const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
     const ss = String(totalSec % 60).padStart(2, "0");
@@ -159,15 +174,6 @@ export const BEATS = {
   lock: [0.42, 0.46],
 } as const;
 
-export const BEAT_LABELS: { label: string; range: readonly [number, number] }[] = [
-  { label: "05.1  Assemble", range: [0.39, 0.415] },
-  { label: "05.2  Transitions", range: [0.415, 0.44] },
-  { label: "05.3  Sound", range: [0.44, 0.465] },
-  { label: "05.4  Captions", range: [0.465, 0.49] },
-  { label: "05.5  Colour", range: [0.49, 0.515] },
-  { label: "05.6  Lock", range: [0.515, 0.54] },
-];
-
 export const SPLIT = {
   appear: [0.462, 0.478],
   toEdge: [0.485, 0.5],
@@ -187,8 +193,23 @@ export function splitAt(sp: number) {
 export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 
 /** Linear scroll -> progress (2200vh desktop gives generous pacing per scene). */
-export const scrollToP = (s: number) => clamp(s, 0, 1);
-export const pToScroll = (p: number) => clamp(p, 0, 1);
+export function scrollToP(scroll: number) {
+  const distance = clamp(scroll, 0, 1) * JOURNEY_SCROLL_SCALE;
+  if (distance <= EDIT_HANDOFF_END) return distance;
+  if (distance < BRIDGE_END) {
+    return lerp(EDIT_HANDOFF_END, TRANSFORM_START, ramp(distance, EDIT_HANDOFF_END, BRIDGE_END));
+  }
+  return distance + (TRANSFORM_START - BRIDGE_END);
+}
+
+export function pToScroll(progress: number) {
+  const p = clamp(progress, 0, 1);
+  if (p <= EDIT_HANDOFF_END) return p / JOURNEY_SCROLL_SCALE;
+  if (p < TRANSFORM_START) {
+    return lerp(EDIT_HANDOFF_END, BRIDGE_END, ramp(p, EDIT_HANDOFF_END, TRANSFORM_START)) / JOURNEY_SCROLL_SCALE;
+  }
+  return (p - (TRANSFORM_START - BRIDGE_END)) / JOURNEY_SCROLL_SCALE;
+}
 
 export const INTRO = {
   length: 2.2,
@@ -236,7 +257,6 @@ export const CLIP = {
 export const COPY_VIS = {
   call: (p: number) => 1 - smooth(p, 0.065, 0.09),
   arrive: (p: number) => windowed(p, 0.092, 0.175, 0.015, 0.015),
-  craft: (p: number) => windowed(p, 0.385, 0.455, 0.015, 0.02),
   transform: (p: number) => windowed(p, 0.545, 0.635, 0.015, 0.018),
   live: (p: number) => windowed(p, 0.65, 0.755, 0.015, 0.018),
 };
@@ -244,7 +264,6 @@ export const COPY_VIS = {
 /** 0..1: how much a side copy block is on screen (drives camera view offset for 3D scenes 03-07). */
 export const copyWeight = (p: number) =>
   Math.max(
-    COPY_VIS.craft(p),
     COPY_VIS.transform(p),
     COPY_VIS.live(p),
   );

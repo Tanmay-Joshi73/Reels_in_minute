@@ -46,6 +46,13 @@ export function RimClock() {
       lastKey = key;
 
       if (wrap.current) {
+        const firstDelivery = state.mode === "delivered" && wrap.current.dataset.mode !== "delivered";
+        if (firstDelivery) {
+          wrap.current.animate(
+            [{ scale: "1" }, { scale: "1.15", offset: 0.35 }, { scale: "1" }],
+            { duration: 360, easing: "ease-out" },
+          );
+        }
         wrap.current.dataset.mode = state.mode;
         wrap.current.dataset.hero = hero ? "1" : "0";
       }

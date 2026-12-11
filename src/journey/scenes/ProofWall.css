@@ -1,0 +1,141 @@
+.rim-proof-stage {
+  --proof-width: min(14.5vw, 33.5svh);
+  --proof-height: calc(var(--proof-width) * 16 / 9);
+  position: absolute;
+  inset: 0;
+  perspective-origin: 50% 53%;
+  color: #fff4f3;
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+.rim-proof-tile,
+.rim-proof-silhouette {
+  position: absolute;
+  top: calc(53% - var(--proof-height) / 2);
+  left: calc(50% - var(--proof-width) / 2);
+  width: var(--proof-width);
+  height: var(--proof-height);
+  opacity: 0;
+}
+.rim-proof-anchor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 1.8%;
+  border-radius: 12% / 6.75%;
+  background: #19141b url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 16px 34px #08050deb;
+}
+.rim-proof-anchor::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  border: 1px solid #ffa7b6;
+  box-shadow: 0 0 22px #fa355d75;
+  opacity: var(--proof-rim, 0);
+}
+.rim-proof-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 11% / 6.2%;
+  background-color: #170e1b;
+  background-size: cover;
+  background-position: center;
+}
+.rim-proof-screen video,
+.rim-proof-dim { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rim-proof-screen video { object-fit: cover; }
+.rim-proof-dim { background: #120b17; opacity: var(--proof-dim, 0); }
+.rim-proof-plays {
+  position: absolute;
+  inset: auto auto 5% 7%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 100px;
+  background: #100a12e8;
+  font-size: clamp(0.58rem, 1vw, 0.85rem);
+  font-variant-numeric: tabular-nums;
+}
+.rim-proof-plays svg,
+.rim-proof-reactions svg { width: 1em; height: 1em; }
+.rim-proof-total {
+  position: absolute;
+  z-index: 60;
+  inset: max(84px, 10svh) auto auto clamp(16px, 4vw, 65px);
+  padding: 10px 16px;
+  border-left: 2px solid #ed293b;
+  background: #130d17eb;
+  opacity: 0;
+}
+.rim-proof-total p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25em 0.65em; }
+.rim-proof-total p span { font-size: clamp(1.75rem, 4.1vw, 4.5rem); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rim-proof-total small { color: #ead1df; font-size: 0.65rem; }
+.rim-proof-reactions,
+.rim-proof-quote { position: absolute; z-index: 65; left: 50%; top: 53%; opacity: 0; }
+.rim-proof-reactions { display: grid; justify-items: start; gap: 4px; font-size: 0.68rem; }
+.rim-proof-reactions > span:not(.rim-proof-heart) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #ffc2d24d;
+  border-radius: 100px;
+  padding: 4px 7px;
+  background: #201425ed;
+}
+.rim-proof-heart { position: absolute; inset: 0 auto auto 5px; color: #ff678b; }
+.rim-proof-heart svg { fill: currentColor; }
+.rim-proof-quote {
+  width: min(290px, 27vw);
+  font: 500 clamp(0.8rem, 1.02vw, 0.95rem)/1.38 var(--font-geist-sans), sans-serif;
+}
+.rim-proof-quote blockquote {
+  padding: 13px 16px;
+  border: 1px solid #eaa1bd75;
+  border-radius: 12px;
+  background: #231827f8;
+  box-shadow: 0 12px 32px #0009;
+}
+.rim-proof-quote footer { margin-top: 5px; color: #ead1df; font-size: 0.81em; }
+.rim-proof-connector {
+  position: absolute;
+  right: 100%;
+  top: 16px;
+  stroke: #f4a2b7;
+  transform: scaleX(var(--proof-connector, 0));
+  transform-origin: left;
+}
+.rim-proof-quote-left .rim-proof-connector { right: auto; left: 100%; transform-origin: right; }
+.rim-proof-silhouette {
+  z-index: 55;
+  border: 1px solid #f57f9d;
+  border-radius: 12% / 6.75%;
+  background: #130d17 url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 0 45px #fc274742;
+}
+@media (max-width: 767px) {
+  .rim-proof-stage { --proof-width: min(33vw, 28svh); }
+  .rim-proof-quote { width: min(290px, 83vw); }
+  .rim-proof-connector { display: none; }
+  .rim-proof-total { top: max(112px, 14svh); }
+  .rim-proof-total p { font-size: 0.72rem; }
+}
+
+.rim-proof-static { display: grid; gap: 16px; }
+.rim-proof-static-feature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  animation: rim-proof-fade 160ms ease-out both;
+}
+.rim-proof-static-feature video { width: min(190px, 65vw); border-radius: 12px; background: #160e1b; }
+.rim-proof-static-feature blockquote { max-width: 32ch; }
+.rim-proof-static-feature footer { margin-top: 8px; font-size: 0.85em; }
+.rim-proof-static [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.rim-proof-static button { padding: 5px 10px; border: 1px solid #eaa1bd75; border-radius: 8px; }
+.rim-proof-static button[aria-pressed="true"] { border-color: #fa526a; background: #371723; }
+@keyframes rim-proof-fade { from { opacity: 0; } to { opacity: 1; } }

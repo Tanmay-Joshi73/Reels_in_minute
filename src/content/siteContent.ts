@@ -308,3 +308,12 @@ export const rippleReels = [
   { title: "Royal Varmala", views: "1.5M", video: "/videos/wedding-ceremony.mp4", poster: "/images/reels/wedding-ceremony-poster.jpg" },
   { title: "Hero Crowd Drop", views: "2.1M", video: "/videos/hero-reel.mp4", poster: "/images/reels/hero-reel-poster.jpg" },
 ] as const;
+
+/** Editorial proof values. Populate measuredOn with the verified CMS snapshot date. */
+export const rippleProof = {
+  stats: numbers.items,
+  partners: clients,
+  measuredOn: null as string | null,
+  note: "Content posted during the event gets shared by everyone in the room. Two months in, that added up to 19M+ views, all organic.",
+  partnerLabel: "Trusted by manufacturers, institutions, public bodies, expos and event houses across Pune.",
+};

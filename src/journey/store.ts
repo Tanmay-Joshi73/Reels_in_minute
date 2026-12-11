@@ -4,6 +4,7 @@
  * subscribers, which write styles directly. Nothing re-renders per tick.
  */
 import type Lenis from "lenis";
+import { CHAPTER_SCROLL_DURATION } from "@/src/components/motion/scrollSettings";
 import { INTRO, pToScroll } from "./timeline";
 
 export type Tier = "desktop" | "tablet" | "mobile";
@@ -84,7 +85,7 @@ export function goTo(p: number, opts: { immediate?: boolean } = {}) {
   const lenis = journey.lenis;
   if (lenis) {
     lenis.scrollTo(y, {
-      duration: opts.immediate ? 0 : 1.9,
+      duration: opts.immediate ? 0 : CHAPTER_SCROLL_DURATION,
       immediate: opts.immediate,
       easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
     });

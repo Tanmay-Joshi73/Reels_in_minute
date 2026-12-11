@@ -1,8 +1,10 @@
 "use client";
 
+import { StaticProofGallery } from "../scenes/ProofWall";
 import { useState } from "react";
+import { RippleLogoMarquee } from "../scenes/Scene08Ripple";
 import { Play } from "lucide-react";
-import { numbers, process, stagePanels } from "@/src/content/siteContent";
+import { numbers, process, rippleProof, stagePanels } from "@/src/content/siteContent";
 
 /**
  * Reduced-motion / no-WebGL version of the journey: the same five beats as a
@@ -66,14 +68,14 @@ export function StaticJourney({ notice }: { notice?: string }) {
           14 minutes after the moment, it&apos;s on your phone and on your feed, while your guests are still here to
           share it.
         </p>
-        <div className="mx-auto w-[min(17rem,70vw)] rounded-[2.2rem] border-[10px] border-[#2a2a31] bg-black p-0 shadow-2xl">
+        <div className="mx-auto w-[min(17rem,70vw)] rounded-[2.2rem] border-[8px] border-transparent bg-[url(/models/rim-titanium-phone.webp)] bg-[length:100%_100%] bg-origin-border p-0 shadow-2xl">
           <ClickVideo name="edited" label="Sample edit" rounded="rounded-[1.6rem]" />
         </div>
       </Beat>
 
       <Beat id="proof" index="08–09" eyebrow={`The ripple · ${numbers.heading}`} title="Shared while it still matters.">
         <p>
-          Content posted during the event gets shared by everyone in the room. {numbers.note}
+          {rippleProof.note}
         </p>
         <div className="grid grid-cols-2 gap-4">
           {numbers.items.map((n) => (
@@ -83,6 +85,8 @@ export function StaticJourney({ notice }: { notice?: string }) {
             </div>
           ))}
         </div>
+        <StaticProofGallery />
+        <RippleLogoMarquee />
         <ul className="grid gap-3 sm:grid-cols-2">
           {stagePanels.map((sp) => (
             <li key={sp.id} className="rounded-xl border border-line bg-ink-2 p-4">

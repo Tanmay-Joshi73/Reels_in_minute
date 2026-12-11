@@ -3,8 +3,8 @@ import Link from "next/link";
 import { numbers, services, site, whatsappLink, work } from "@/src/content/siteContent";
 import { EnquiryForm } from "@/src/components/home/EnquiryForm";
 
-/** Scene 05: the journey hands off to normal document flow here. */
-export function ContactSection() {
+/** Scene 10: the journey hands off to normal document flow here. */
+export function Scene10Contact() {
   const channels = [
     { label: "Phone & WhatsApp", value: site.contact.phonePrimary, href: whatsappLink("Hi Reels in Minutes, I'd like to discuss an event."), external: true },
     { label: "Alternate phone", value: site.contact.phoneSecondary, href: site.contact.phoneSecondaryHref },
@@ -16,7 +16,7 @@ export function ContactSection() {
     <section id="contact" aria-labelledby="contact-title" className="relative z-20 bg-gradient-to-b from-transparent via-ink/90 to-ink pt-[14vh] pb-24">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
         <p className="eyebrow text-tally">10 · Your turn · 00:00</p>
-        <h2 id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)]">
+        <h2 data-scroll-velocity data-scroll-reveal="" id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)]">
           <span className="line-mask">
             <span className="line-1">Your moment</span>
           </span>{" "}

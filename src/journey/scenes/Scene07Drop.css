@@ -1,0 +1,137 @@
+.rim-drop {
+  position: fixed;
+  z-index: 27;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  color: #fff5ef;
+}
+
+.rim-drop-room { position: absolute; inset: 0; }
+
+.rim-drop-room {
+  background: linear-gradient(90deg, #110c14ee, #0d07167a 57%, #0d071639), url("/media/raw.jpg") center 38% / cover;
+  opacity: calc(var(--drop-room, 0) * (1 - var(--drop-travel, 0)));
+  filter: blur(10px);
+  transform: scale(1.06);
+}
+
+.rim-drop-copy {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(22px, 7vw, 110px);
+  width: min(40vw, 36rem);
+  translate: 0 -50%;
+  opacity: calc(var(--drop-copy, 0) * (1 - var(--drop-travel, 0)));
+}
+
+.rim-drop-copy h2 { margin: 0.3em 0; font-size: clamp(2.8rem, 5.5vw, 6rem); line-height: 0.96; text-wrap: balance; }
+.rim-drop-copy > p:last-child { max-width: 42ch; color: #f6e5ea; line-height: 1.5; }
+
+.rim-drop-deviceSlot {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 70%;
+  width: min(26vw, 38svh, 365px);
+  aspect-ratio: 1.4434 / 2.9528;
+  translate: -50% -50%;
+}
+
+.rim-drop-handset {
+  position: absolute;
+  inset: 0;
+  border-radius: 12% / 6%;
+  background: url("/models/rim-titanium-phone.webp") center / 100% 100% no-repeat;
+  transform-origin: 0 0;
+  padding: 2%;
+  box-shadow: 0 24px 90px #000a;
+  opacity: var(--drop-body, 0);
+}
+
+.rim-drop-display {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 11% / 5.5%;
+  border: 3px solid #08070a;
+  background: #08070a;
+}
+
+.rim-drop-display video {
+  position: absolute;
+  top: calc(6.5% * (1 - var(--drop-arrival, 0)));
+  width: 100%;
+  height: calc(82% + 18% * var(--drop-arrival, 0));
+  object-fit: contain;
+  opacity: var(--drop-reel, 0);
+}
+.rim-drop-camera { position: absolute; top: 2%; left: 50%; width: 29%; height: 4%; translate: -50%; border-radius: 99px; background: #09070b; }
+
+.rim-drop-notification {
+  position: absolute;
+  top: 10%;
+  inset-inline: 5%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f9eff3f4;
+  color: #211522;
+  opacity: var(--drop-notice, 0);
+  transform: translateY(calc(-25px * (1 - var(--drop-notice, 0))));
+  font-size: clamp(0.68rem, 1.12vw, 0.95rem);
+}
+
+.rim-drop-notification svg { color: #d52a48; flex: none; width: 17px; }
+.rim-drop-notification span { display: block; }
+
+.rim-drop-posted {
+  position: absolute;
+  inset: auto 4% 4%;
+  display: grid;
+  justify-items: center;
+  padding: 10% 4%;
+  border-radius: 14px;
+  background: #19121bea;
+  color: white;
+  font-weight: 750;
+  font-size: clamp(0.7rem, 1.25vw, 1.05rem);
+  opacity: var(--drop-posted, 0);
+  transform: translateY(calc(20px * (1 - var(--drop-posted, 0))));
+}
+
+.rim-drop-posted svg { color: #ff7082; margin-bottom: 5px; }
+.rim-drop-posted span { color: #e3cad5; font-size: 0.72em; font-weight: 450; }
+
+.rim-drop-grip {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--drop-arrival, 0) * (1 - var(--drop-travel, 0)));
+  transform: translateY(calc(65px * (1 - var(--drop-arrival, 0)))) rotate(-5deg);
+}
+
+.rim-drop-grip .rim-drop-hand {
+  inset: auto -19% -18% auto !important;
+  width: 138% !important;
+  height: 91% !important;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .rim-drop-deviceSlot { top: 58%; left: 52%; width: min(53vw, 27svh, 235px); }
+  .rim-drop-copy { top: max(17svh, 112px); left: 20px; width: calc(100% - 40px); translate: 0; }
+  .rim-drop-copy h2 { max-width: 15ch; font-size: clamp(1.7rem, 7vw, 2.8rem); }
+  .rim-drop-copy > p:last-child { font-size: 0.82rem; }
+}
+
+@media (max-height: 650px) and (orientation: portrait) {
+  .rim-drop-deviceSlot { top: 68%; width: min(47vw, 25svh); }
+}

@@ -1,0 +1,54 @@
+.rim-ripple {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, #2b1729, #0b090f 68%);
+}
+
+.rim-ripple-proof { grid-area: 1 / 1; }
+.rim-ripple-proof {
+  width: min(calc(100% - 36px), 1180px);
+  padding-top: 40px;
+  opacity: var(--ripple-stats, 0);
+  transform: translateY(calc(var(--ripple-rise, 0) * 1px));
+  color: #fff2ef;
+}
+.rim-ripple-proof h2 { margin: 0.25em 0; font-size: clamp(2.5rem, 6.4vw, 6.3rem); line-height: 1; text-wrap: balance; }
+.rim-ripple-proof > p:not(.eyebrow) { max-width: 52ch; color: #f0dfe9; }
+.rim-ripple-proof dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 22px); margin-top: clamp(16px, 4vh, 42px); }
+.rim-ripple-proof dl > div { display: flex; flex-direction: column-reverse; gap: 5px; border-top: 1px solid #df8caa88; padding: 12px 3px; }
+.rim-ripple-proof dt { color: #f9dfe6; font-size: clamp(0.72rem, 1.3vw, 1rem); }
+.rim-ripple-proof dd { color: #ff7991; font-size: clamp(1.8rem, 5.2vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.rim-ripple-proof .rim-ripple-date { font-size: 0.7rem; opacity: 0.8; }
+
+.rim-ripple-logos {
+  padding: clamp(16px, 4vw, 48px) 0;
+  background: #110d15;
+  border-block: 1px solid #f1b1c92f;
+  color: #f6e1ed;
+}
+.rim-ripple-logos > p { margin: 0 auto 18px; max-width: min(90vw, 1180px); }
+.rim-ripple-logoMask { overflow: hidden; }
+.rim-ripple-logoTrack { display: flex; width: max-content; }
+.rim-ripple-logoTrack ul { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
+.rim-ripple-logoTrack li { display: grid; place-items: center; min-width: 122px; height: 54px; }
+.rim-ripple-logoTrack img { width: auto; height: auto; max-width: 104px; max-height: 36px; object-fit: contain; filter: grayscale(1) brightness(0) invert(1); }
+
+@media (max-width: 650px) {
+  .rim-ripple-proof dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rim-ripple-logoTrack ul { width: 100vw; flex-wrap: wrap; justify-content: center; padding-inline: 14px; gap: 10px; }
+  .rim-ripple-logoTrack ul[aria-hidden="true"] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rim-ripple-logoTrack { width: 100%; }
+  .rim-ripple-logoTrack ul { width: 100%; }
+}

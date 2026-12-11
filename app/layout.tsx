@@ -3,6 +3,7 @@ import { Inter_Tight, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/src/components/site/Footer";
 import { WhatsAppButton } from "@/src/components/site/WhatsAppButton";
+import { SmoothScroll } from "@/src/components/motion/SmoothScroll";
 import { site } from "@/src/content/siteContent";
 
 const montserrat = Montserrat({
@@ -108,9 +109,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <main id="main">{children}</main>
-        <Footer />
-        <WhatsAppButton />
+        <SmoothScroll>
+          <main id="main">{children}</main>
+          <Footer />
+          <WhatsAppButton />
+        </SmoothScroll>
       </body>
     </html>
   );
