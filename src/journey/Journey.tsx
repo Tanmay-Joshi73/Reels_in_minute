@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { pToScroll, SCENES, scrollToP } from "./timeline";
+import { pToScroll, SCENES, scrollToP, STORY_FRAME_SCALE } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { SceneCopy } from "./dom/SceneCopy";
 import { JourneyNav } from "./dom/JourneyNav";
@@ -237,29 +237,36 @@ export function Journey() {
       <JourneyNav />
       <RimClock />
 
-      {/* The single, persistent canvas */}
-      <div
-        ref={stageWrap}
-        style={{ opacity: 0 }}
-        className="pointer-events-auto fixed inset-0 z-0 touch-pan-y"
-        aria-hidden
-      >
-        {mode === "3d" && fonts ? (
-          <CanvasStage tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
-        ) : (
-          <div className="h-full w-full bg-ink" />
-        )}
-        <div className="vignette pointer-events-none absolute inset-0" />
-      </div>
-
       <Scene01Call />
-      <ScenesEarly />
-      <SceneCopy />
-      <ScenesLate />
+      {/* Lay out the scenes at their original size, then fit the whole stage inside the frame. */}
+      <div
+        className="pointer-events-none fixed inset-0 z-[19] overflow-hidden rounded-[21px]"
+        style={{ transform: `scale(${STORY_FRAME_SCALE})` }}
+        data-story-stage
+      >
+        {/* The single, persistent canvas */}
+        <div
+          ref={stageWrap}
+          style={{ opacity: 0 }}
+          className="pointer-events-auto fixed inset-0 z-0 touch-pan-y"
+          aria-hidden
+        >
+          {mode === "3d" && fonts ? (
+            <CanvasStage tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
+          ) : (
+            <div className="h-full w-full bg-ink" />
+          )}
+          <div className="vignette pointer-events-none absolute inset-0" />
+        </div>
+
+        <ScenesEarly />
+        <SceneCopy />
+        <ScenesLate />
+      </div>
 
       {/* Text equivalent of the canvas for assistive tech */}
       <ol className="sr-only">
-        <li>Scene 1: a WhatsApp booking chat confirms 2 crew and a drone for an event.</li>
+        <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
         <li>Scene 2: the full RIM kit arrives at the venue and pushes into the camera viewfinder.</li>
         <li>Scene 3: the key moment is captured on site and the 15-minute clock starts.</li>
         <li>Scene 4: the SD card moves straight to an on-site editor backstage.</li>

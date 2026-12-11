@@ -4,6 +4,8 @@
  */
 import { clamp, smooth, windowed } from "./math";
 
+export const STORY_FRAME_SCALE = 0.75;
+
 export type SceneId =
   | "call"
   | "arrive"

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, CalendarDays, Check, Clapperboard, MapPin, Radio, Send } from "lucide-react";
+import { ArrowDown, CalendarDays, Check, Clapperboard, MapPin, Radio, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
+import { STORY_FRAME_SCALE } from "../timeline";
 import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-stage-akurdi.jpg";
@@ -22,59 +23,90 @@ const STEPS = [
   { label: "On site", Icon: Radio },
 ];
 
+function Viewfinder() {
+  return (
+    <div className="rim-call-viewfinder" aria-hidden="true">
+      <span /><span /><span /><span />
+    </div>
+  );
+}
+
 export function Scene01Call() {
   const sceneRef = useRef<HTMLElement>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
-  const portalRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const deviceRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const scene = sceneRef.current;
-    const photo = photoRef.current;
-    const portal = portalRef.current;
-    if (!scene || !photo || !portal) return;
+    const dock = dockRef.current;
+    const device = deviceRef.current;
+    const frame = frameRef.current;
+    if (!scene || !dock || !device || !frame) return;
 
     let progress = 0;
-    let bounds = photo.getBoundingClientRect();
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    let frameSettled = false;
+    let bounds = dock.getBoundingClientRect();
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
 
-    const render = (p: number) => {
-      if (p > 0.112 && progress > 0.112) return;
-      progress = p;
+    const render = (p: number, resize = false) => {
+      const frameOpacity = smooth(p, 0.082, 0.089) * (1 - smooth(p, 0.945, 0.985));
+      frame.style.opacity = String(frameOpacity);
+      frame.style.visibility = frameOpacity > 0 ? "visible" : "hidden";
+      scene.style.visibility = p < 0.103 ? "visible" : "hidden";
+      if (p >= 0.14 && frameSettled && !resize) return;
+      frameSettled = p >= 0.14;
 
-      // The request is ready at rest. Scroll sends it, books a crew, then opens the venue.
       const sent = smooth(p, 0.005, 0.026);
-      const booked = smooth(p, 0.032, 0.062);
-      const open = smooth(p, 0.071, 0.097);
-      const sceneOpacity = 1 - smooth(p, 0.082, 0.101);
-      const portalOpacity = smooth(p, 0.071, 0.079) * (1 - smooth(p, 0.097, 0.112));
+      const booked = smooth(p, 0.032, 0.058);
+      const turn = smooth(p, 0.044, 0.084);
+      const open = smooth(p, 0.084, 0.131);
+      const screen = smooth(p, 0.062, 0.084);
+      const growth = Math.min(1.32, (viewportWidth - 20) / bounds.height, (viewportHeight - 90) / bounds.width);
+      const centerX = viewportWidth / 2;
+      const centerY = viewportHeight / 2 + 8;
 
       scene.style.setProperty("--sent", String(sent));
       scene.style.setProperty("--booked", String(booked));
-      scene.style.setProperty("--tracker", String(lerp(sent * 12, 33, booked) + open * 34));
-      scene.style.opacity = String(sceneOpacity);
-      scene.style.visibility = sceneOpacity > 0 ? "visible" : "hidden";
-      portal.style.visibility = portalOpacity > 0 ? "visible" : "hidden";
-      if (portalOpacity <= 0) return;
+      scene.style.setProperty("--scan", String(smooth(p, 0.005, 0.036)));
+      scene.style.setProperty("--tracker", String(lerp(sent * 12, 33, booked) + screen * 34));
+      scene.style.setProperty("--copy-out", String(smooth(p, 0.045, 0.069)));
+      scene.style.setProperty("--screen-in", String(screen));
+      scene.style.opacity = String(1 - smooth(p, 0.084, 0.103));
 
-      const remaining = 1 - open;
-      portal.style.opacity = String(portalOpacity);
-      portal.style.inset = `${bounds.top * remaining}px ${(width - bounds.right) * remaining}px ${(height - bounds.bottom) * remaining}px ${bounds.left * remaining}px`;
-      portal.style.borderRadius = `${16 * remaining}px`;
-      portal.style.setProperty("--venue-zoom", String(1 + 0.05 * open));
+      const x = (centerX - bounds.left - bounds.width / 2) * turn;
+      const y = (centerY - bounds.top - bounds.height / 2) * turn;
+      device.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${90 * turn}deg) scale(${lerp(1, growth, turn)})`;
+
+      // Once the phone is level, its screen expands to frame the live journey.
+      const startWidth = bounds.height * growth;
+      const startHeight = bounds.width * growth;
+      const margin = (1 - STORY_FRAME_SCALE) / 2;
+      const insetX = viewportWidth * margin;
+      const insetY = viewportHeight * margin;
+      frame.style.inset = `${lerp(centerY - startHeight / 2, insetY, open)}px ${lerp((viewportWidth - startWidth) / 2, insetX, open)}px ${lerp(viewportHeight - centerY - startHeight / 2, insetY, open)}px`;
+      frame.style.setProperty("--frame-radius", `${lerp(34, 16, open)}px`);
+      frame.style.setProperty("--frame-corner", `${lerp(14, 27, open)}px`);
+      frame.style.setProperty("--frame-matte", String(lerp(0.82, 0.3, open)));
+      frame.style.setProperty("--arrival-photo", String(1 - smooth(p, 0.097, 0.112)));
     };
 
     const measure = () => {
-      bounds = photo.getBoundingClientRect();
-      width = window.innerWidth;
-      height = window.innerHeight;
-      render(progress);
+      bounds = dock.getBoundingClientRect();
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      render(progress, true);
+    };
+    const update = (p: number) => {
+      progress = p;
+      render(p);
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(scene);
-    observer.observe(photo);
+    observer.observe(dock);
     window.addEventListener("resize", measure);
-    const unsubscribe = subscribe(render);
+    measure();
+    const unsubscribe = subscribe(update);
     return () => {
       unsubscribe();
       observer.disconnect();
@@ -86,7 +118,7 @@ export function Scene01Call() {
     <>
       <section ref={sceneRef} aria-label="Scene 01: The Call" className="rim-call-scene">
         <div className="rim-call-layout">
-          <div>
+          <div className="rim-call-copy">
             <p className="eyebrow flex items-center gap-3 text-bone/80">
               <span aria-hidden className="size-2 rounded-full bg-tally" />
               Pune’s instant event reels
@@ -108,45 +140,51 @@ export function Scene01Call() {
             </dl>
           </div>
 
-          <div className="rim-call-device" aria-label="ReelsInMinute app preview">
-            <div className="rim-call-screen">
-              <div className="rim-call-systemBar" aria-hidden="true">
-                <span>4:12</span><span className="rim-call-camera" /><span>▴ ▰</span>
-              </div>
-              <div className="rim-call-appHeader">
-                <span className="rim-call-appIcon"><Clapperboard aria-hidden="true" /></span>
-                <div>
-                  <p>ReelsInMinute</p>
-                  <span>Event booking</span>
+          <div ref={dockRef} className="rim-call-dock">
+            <div ref={deviceRef} className="rim-call-device" aria-label="ReelsInMinute app preview">
+              <div className="rim-call-screen">
+                <div className="rim-call-systemBar" aria-hidden="true">
+                  <span>4:12</span><span className="rim-call-camera" /><span>▴ ▰</span>
+                </div>
+                <div className="rim-call-appHeader">
+                  <span className="rim-call-appIcon"><Clapperboard aria-hidden="true" /></span>
+                  <div>
+                    <p>ReelsInMinute</p>
+                    <span>Event booking</span>
+                  </div>
+                </div>
+
+                <div className="rim-call-venueCard">
+                  <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 55vw, 360px" loading="eager" />
+                  <div className="rim-call-venueName">
+                    <p><MapPin aria-hidden="true" /> Pune</p>
+                    <p>Auto Cluster Expo</p>
+                  </div>
+                  <Viewfinder />
+                  <span className="rim-call-scan" aria-hidden="true" />
+                </div>
+
+                <div className="rim-call-requestDetails">
+                  <p><CalendarDays aria-hidden="true" /> Saturday · 10 AM–7 PM</p>
+                  <p><Clapperboard aria-hidden="true" /> 6 reels · camera crew + drone</p>
+                </div>
+
+                <div className="rim-call-status" aria-hidden="true">
+                  <span className="rim-call-draft"><Send /> Shoot request</span>
+                  <span className="rim-call-sent"><Check /> Request sent</span>
+                  <span className="rim-call-booked"><Check /> Crew confirmed<i>CREW PASS</i></span>
+                </div>
+
+                <ol className="rim-call-tracker" aria-label="Booking progress">
+                  {STEPS.map(({ label, Icon }) => (
+                    <li key={label}><Icon aria-hidden="true" />{label}</li>
+                  ))}
+                </ol>
+                <span aria-hidden="true" className="rim-call-homeIndicator" />
+                <div className="rim-call-rotatingScreen" aria-hidden="true">
+                  <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 65vw, 600px" loading="eager" />
                 </div>
               </div>
-
-              <div ref={photoRef} className="rim-call-venueCard">
-                <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 55vw, 360px" loading="eager" />
-                <div className="rim-call-venueName">
-                  <p><MapPin aria-hidden="true" /> Pune</p>
-                  <p>Auto Cluster Expo</p>
-                </div>
-                <ArrowUpRight aria-hidden="true" className="rim-call-venueArrow" />
-              </div>
-
-              <div className="rim-call-requestDetails">
-                <p><CalendarDays aria-hidden="true" /> Saturday · 10 AM–7 PM</p>
-                <p><Clapperboard aria-hidden="true" /> 6 reels · camera crew + drone</p>
-              </div>
-
-              <div className="rim-call-status" aria-hidden="true">
-                <span className="rim-call-draft"><Send /> Shoot request</span>
-                <span className="rim-call-sent"><Check /> Request sent</span>
-                <span className="rim-call-booked"><Check /> Crew confirmed</span>
-              </div>
-
-              <ol className="rim-call-tracker" aria-label="Booking progress">
-                {STEPS.map(({ label, Icon }) => (
-                  <li key={label}><Icon aria-hidden="true" />{label}</li>
-                ))}
-              </ol>
-              <span aria-hidden="true" className="rim-call-homeIndicator" />
             </div>
           </div>
         </div>
@@ -156,9 +194,11 @@ export function Scene01Call() {
           <span>Scroll to follow the shoot</span>
         </div>
       </section>
-
-      <div ref={portalRef} aria-hidden="true" className="rim-call-portal">
-        <Image src={VENUE_IMAGE} alt="" fill sizes="100vw" loading="eager" />
+      <div ref={frameRef} className="rim-call-storyFrame" aria-hidden="true">
+        <div className="rim-call-arrivalPhoto">
+          <Image src={VENUE_IMAGE} alt="" fill sizes="100vw" loading="eager" />
+        </div>
+        <Viewfinder />
       </div>
     </>
   );
