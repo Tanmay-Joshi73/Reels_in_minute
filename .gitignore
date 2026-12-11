@@ -43,3 +43,8 @@ next-env.d.ts
 # downloaded source footage (rebuilt by scripts/build-assets.sh)
 /.media-src
 /qa/**/*.webm
+
+# local installers and raw 3D source archives
+*.deb
+*.zip
+/macbook-neo/
