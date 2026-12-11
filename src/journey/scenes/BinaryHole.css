@@ -1,0 +1,60 @@
+.rim-binary-hole {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #050306;
+}
+
+.rim-binary-hole canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rim-binary-hud {
+  position: absolute;
+  left: 50%;
+  top: max(96px, 12svh);
+  width: min(560px, calc(100% - 40px));
+  transform: translateX(-50%);
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 236, 0.82);
+}
+
+.rim-binary-hud p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+}
+
+.rim-binary-hud p span:first-child { color: #ff5a5f; }
+
+.rim-binary-hud i {
+  display: block;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.rim-binary-hud i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--hole-progress, 0));
+  background: linear-gradient(90deg, #7fd8ff, #ff3b47 55%, #ff8a3d);
+  box-shadow: 0 0 12px rgba(255, 70, 80, 0.8);
+}
+
+@media (max-width: 767px) {
+  .rim-binary-hud { top: max(150px, 19svh); }
+  .rim-binary-hud p span:nth-child(2) { display: none; }
+}

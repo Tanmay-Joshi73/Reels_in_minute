@@ -18,8 +18,20 @@ export const FILM_TRANSFER_END = 0.568;
 
 // Keep the existing scene cues while shortening the former workspace stretch to a brief dissolve.
 const TRANSFORM_BRIDGE = 0.007;
-const BRIDGE_END = EDIT_HANDOFF_END + TRANSFORM_BRIDGE;
-export const JOURNEY_SCROLL_SCALE = 1 - (TRANSFORM_START - BRIDGE_END);
+
+/**
+ * Binary black hole at the end of the laptop edit, in master p:
+ * the camera dives into the laptop preview, the frame breaks into binary and falls
+ * into a black hole, then rebuilds as the finished cut and lifts into the filmstrip.
+ */
+export const BINARY_HOLE = {
+  zoom: [0.314, 0.331],     // camera dives into the laptop's vertical preview
+  fadeIn: [0.325, 0.33],    // the shader takes over the preview
+  run: [0.329, 0.3465],     // 0 -> 1 through decode, event horizon and rebuild
+  fadeOut: [0.3455, 0.3505] // the rebuilt frame hands back to the preview, then the filmstrip
+} as const;
+const BINARY_HOLE_WEIGHT = 4.5;
+
 export const EDITOR_PHOTO_LANDING = 0.236;
 export const EDITOR_VIDEO_ENTER = 0.244;
 
@@ -144,7 +156,8 @@ export function rimClockAt(p: number): {
     const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
     const ss = String(totalSec % 60).padStart(2, "0");
     let sub = "KEY MOMENT";
-    if (p >= 0.3 && p < 0.37) sub = "HANDOFF";
+    if (p >= BINARY_HOLE.zoom[0] && p < EDIT_HANDOFF_START) sub = "PROCESSING";
+    else if (p >= 0.3 && p < 0.37) sub = "HANDOFF";
     else if (p >= 0.37 && p < 0.54) sub = "EDITING LIVE";
     else if (p >= 0.54 && p < 0.64) sub = "RENDERING";
     else if (p >= 0.64) sub = "DROPPING";
@@ -192,35 +205,57 @@ export function splitAt(sp: number) {
 
 export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 
-// Give each of the eight Proof reels more scroll distance inside the existing
-// story height. Keep the short bridge over the removed Craft workspace intact.
+// Scroll weight for stretches of the story: above 1 gives a stretch more scroll
+// (the binary black hole, the eight Proof reels); below 1 compresses it (the short
+// bridge over the removed Craft workspace).
 const PROOF_SCROLL_WEIGHT = 4;
-const PROOF_DISTANCE_START = PROOF_FOCUS_START - (TRANSFORM_START - BRIDGE_END);
-const PROOF_DISTANCE_END = PROOF_FOCUS_END - (TRANSFORM_START - BRIDGE_END);
-const PROOF_WEIGHTED_END = PROOF_DISTANCE_START + (PROOF_DISTANCE_END - PROOF_DISTANCE_START) * PROOF_SCROLL_WEIGHT;
-const WEIGHTED_SCROLL_LENGTH = JOURNEY_SCROLL_SCALE + PROOF_WEIGHTED_END - PROOF_DISTANCE_END;
+const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
+  [BINARY_HOLE.zoom[0], EDIT_HANDOFF_START, BINARY_HOLE_WEIGHT],
+  [EDIT_HANDOFF_END, TRANSFORM_START, TRANSFORM_BRIDGE / (TRANSFORM_START - EDIT_HANDOFF_END)],
+  [PROOF_FOCUS_START, PROOF_FOCUS_END, PROOF_SCROLL_WEIGHT],
+];
+
+/** Knots of the piecewise-linear map from story progress to scroll distance. */
+const KNOTS: { p: number; d: number }[] = (() => {
+  const knots = [{ p: 0, d: 0 }];
+  let p = 0;
+  let d = 0;
+  for (const [start, end, weight] of SCROLL_WEIGHTS) {
+    d += start - p;
+    knots.push({ p: start, d });
+    d += (end - start) * weight;
+    knots.push({ p: end, d });
+    p = end;
+  }
+  knots.push({ p: 1, d: d + 1 - p });
+  return knots;
+})();
+const SCROLL_DISTANCE = KNOTS[KNOTS.length - 1].d;
+
+/**
+ * Spacer height as a multiple of the base story height. The Proof stretch is fitted
+ * inside the existing height (its extra scroll is not added), everything else adds or removes.
+ */
+export const JOURNEY_SCROLL_SCALE = SCROLL_DISTANCE - (PROOF_FOCUS_END - PROOF_FOCUS_START) * (PROOF_SCROLL_WEIGHT - 1);
 
 export function scrollToP(scroll: number) {
-  const weighted = clamp(scroll, 0, 1) * WEIGHTED_SCROLL_LENGTH;
-  const distance = weighted <= PROOF_DISTANCE_START ? weighted
-    : weighted < PROOF_WEIGHTED_END ? PROOF_DISTANCE_START + (weighted - PROOF_DISTANCE_START) / PROOF_SCROLL_WEIGHT
-    : weighted - PROOF_WEIGHTED_END + PROOF_DISTANCE_END;
-  if (distance <= EDIT_HANDOFF_END) return distance;
-  if (distance < BRIDGE_END) {
-    return lerp(EDIT_HANDOFF_END, TRANSFORM_START, ramp(distance, EDIT_HANDOFF_END, BRIDGE_END));
+  const d = clamp(scroll, 0, 1) * SCROLL_DISTANCE;
+  for (let i = 1; i < KNOTS.length; i++) {
+    const a = KNOTS[i - 1];
+    const b = KNOTS[i];
+    if (d <= b.d || i === KNOTS.length - 1) return clamp(lerp(a.p, b.p, ramp(d, a.d, b.d)));
   }
-  return clamp(distance + (TRANSFORM_START - BRIDGE_END));
+  return 1;
 }
 
 export function pToScroll(progress: number) {
   const p = clamp(progress, 0, 1);
-  const distance = p <= EDIT_HANDOFF_END ? p
-    : p < TRANSFORM_START ? lerp(EDIT_HANDOFF_END, BRIDGE_END, ramp(p, EDIT_HANDOFF_END, TRANSFORM_START))
-    : p - (TRANSFORM_START - BRIDGE_END);
-  const weighted = distance <= PROOF_DISTANCE_START ? distance
-    : distance < PROOF_DISTANCE_END ? PROOF_DISTANCE_START + (distance - PROOF_DISTANCE_START) * PROOF_SCROLL_WEIGHT
-    : PROOF_WEIGHTED_END + distance - PROOF_DISTANCE_END;
-  return clamp(weighted / WEIGHTED_SCROLL_LENGTH);
+  for (let i = 1; i < KNOTS.length; i++) {
+    const a = KNOTS[i - 1];
+    const b = KNOTS[i];
+    if (p <= b.p || i === KNOTS.length - 1) return clamp(lerp(a.d, b.d, ramp(p, a.p, b.p)) / SCROLL_DISTANCE);
+  }
+  return 1;
 }
 
 export const INTRO = {

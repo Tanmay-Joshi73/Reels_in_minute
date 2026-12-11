@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { AudioLines, Clapperboard, Film, Scissors, Type } from "lucide-react";
 import { ramp, smooth, windowed } from "../math";
 import { subscribe } from "../store";
-import { EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
+import { BINARY_HOLE, EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
 import { LaptopChassis } from "./MomentLaptopChassis";
 import "./Scene03Moment.css";
 
@@ -19,18 +19,49 @@ export function Scene03Moment({ monitorRef, videoRef }: {
   videoRef: RefObject<HTMLVideoElement | null>;
 }) {
   const sceneRef = useRef<HTMLElement>(null);
+  const layoutRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const scene = sceneRef.current;
+    const layout = layoutRef.current;
     const video = videoRef.current;
     const status = statusRef.current;
     const time = timeRef.current;
-    if (!scene || !video || !status || !time) return;
+    if (!scene || !layout || !video || !status || !time) return;
 
     let wasVisible = false;
     let pendingTime = 0;
+
+    // Camera dive into the laptop's vertical preview, ahead of the binary black hole.
+    // Measured without the zoom, then the layout scales about the preview's centre
+    // until the preview fills 90% of the screen height.
+    let base: { preview: DOMRect; layout: DOMRect } | null = null;
+    const measure = () => {
+      const applied = layout.style.transform;
+      layout.style.transform = "";
+      base = { preview: video.getBoundingClientRect(), layout: layout.getBoundingClientRect() };
+      layout.style.transform = applied;
+    };
+    const dolly = (p: number) => {
+      const dive = smooth(p, BINARY_HOLE.zoom[0], BINARY_HOLE.zoom[1]);
+      if (dive <= 0) {
+        if (layout.style.transform) layout.style.transform = "";
+        base = null;
+        return;
+      }
+      if (!base) measure();
+      if (!base || !base.preview.height) return;
+      const { preview, layout: box } = base;
+      const scale = Math.pow((window.innerHeight * 0.9) / preview.height, dive);
+      const cx = preview.left + preview.width / 2;
+      const cy = preview.top + preview.height / 2;
+      layout.style.transformOrigin = `${cx - box.left}px ${cy - box.top}px`;
+      layout.style.transform = `translate3d(${(window.innerWidth / 2 - cx) * dive}px, ${(window.innerHeight / 2 - cy) * dive}px, 0) scale(${scale.toFixed(4)})`;
+    };
+    const onResize = () => { base = null; };
+    window.addEventListener("resize", onResize);
 
     // Coalesce scrubbing while the browser is still decoding the last seek.
     const syncPreview = () => {
@@ -73,10 +104,12 @@ export function Scene03Moment({ monitorRef, videoRef }: {
         pendingTime = edit * 7.95;
         syncPreview();
       }
+      dolly(p);
     });
 
     return () => {
       unsubscribe();
+      window.removeEventListener("resize", onResize);
       video.removeEventListener("loadedmetadata", syncPreview);
       video.removeEventListener("seeked", syncPreview);
     };
@@ -84,7 +117,7 @@ export function Scene03Moment({ monitorRef, videoRef }: {
 
   return (
     <section ref={sceneRef} aria-labelledby="moment-editor-title" className="rim-moment-editor">
-      <div className="rim-editor-layout">
+      <div ref={layoutRef} className="rim-editor-layout">
         <div className="rim-editor-copy">
           <p className="eyebrow">03 · The moment</p>
           <h2 data-scroll-velocity data-scroll-reveal="0.199" id="moment-editor-title" className="display">The moment happens once. We’re already rolling.</h2>

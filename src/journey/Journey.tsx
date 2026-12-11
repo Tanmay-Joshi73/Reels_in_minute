@@ -14,6 +14,7 @@ import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { RimClock } from "./dom/RimClock";
 import { FilmLight } from "./dom/FilmLight";
+import { BinaryHole } from "./scenes/BinaryHole";
 import { Scene01Call } from "./scenes/Scene01Call";
 import { Scene02Arrival } from "./scenes/Scene02Arrival";
 import { Scene03Moment } from "./scenes/Scene03Moment";
@@ -293,6 +294,7 @@ export function Journey() {
         </div>
 
         <Scene03Moment monitorRef={editorMonitor} videoRef={editorVideo} />
+        {mode === "3d" && <BinaryHole videoRef={editorVideo} />}
         <Scene02Arrival monitorRef={editorMonitor} />
         <Scene06Transform />
         <Scene07Drop wallLead={rippleLead} deliveryPose={deliveryPose} video={dropReel} wallVideo={rippleReel} />
@@ -308,6 +310,7 @@ export function Journey() {
         <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
         <li>Scene 2: the crew arrives at the venue as the crowd gathers.</li>
         <li>Scene 3: the crowd image lands inside the laptop editor. The 15-minute clock starts at the key moment.</li>
+        <li>The camera dives into the laptop&apos;s preview: the frame breaks into binary, falls into a black hole and rebuilds as the finished cut.</li>
         <li>Scene 4: the on-site editor assembles the cut. A filmstrip carries the cut into the raw and finished comparison.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
         <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds and is posted during the event.</li>
