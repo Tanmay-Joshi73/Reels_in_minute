@@ -33,7 +33,9 @@
 
 .rim-editor-laptop {
   container-type: inline-size;
-  width: min(100%, 112svh);
+  width: min(100%, 81svh);
+  aspect-ratio: 1.21;
+  position: relative;
   justify-self: center;
   transform: translateY(calc(26px * (1 - var(--editor-enter, 0)))) scale(calc(0.94 + 0.06 * var(--editor-enter, 0)));
 }
@@ -41,32 +43,20 @@
 .rim-editor-screen {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  aspect-ratio: 16 / 10;
-  position: relative;
-  z-index: 1;
-  margin-inline: 1.5%;
-  overflow: hidden;
-  border: 0.8cqw solid #17171d;
-  border-bottom-width: 1.35cqw;
-  border-radius: 1.65cqw 1.65cqw 0.4cqw 0.4cqw;
-  background: #18171f;
-  box-shadow: 0 0 0 1px #ffffff26, 0 16px 50px #000b;
-  color: #eee7ed;
-  font-size: 1.8cqw;
-  line-height: 1.2;
-}
-
-.rim-editor-laptop::before {
+  /* LCD bounds projected by the fixed product-shot camera. */
   position: absolute;
-  z-index: 2;
-  top: 0.24cqw;
-  left: 50%;
-  width: 0.36cqw;
-  aspect-ratio: 1;
-  translate: -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #77828c, #252831 42%, #09090d 72%);
-  content: "";
+  top: 4.75%;
+  left: 16.14%;
+  width: 67.72%;
+  height: 51.19%;
+  container-type: inline-size;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 0.6cqw;
+  background: #18171f;
+  color: #eee7ed;
+  font-size: 1.42cqw;
+  line-height: 1.2;
 }
 
 .rim-editor-header {
@@ -150,27 +140,20 @@
 .rim-editor-track:nth-child(3) .rim-editor-clips span { background: #30645d; }
 .rim-editor-playhead { position: absolute; inset-block: -0.15cqw 0; left: calc(15% + 83.5% * var(--edit-progress, 0)); width: 1px; background: #ffd9e0; box-shadow: 0 0 6px #fa547b; }
 
-.rim-editor-base {
-  position: relative;
-  height: 17cqw;
-  margin-top: -0.6cqw;
+.rim-editor-model {
+  position: absolute;
+  inset: 0;
   filter: drop-shadow(0 14px 15px #000b);
 }
 
-.rim-editor-base::before {
-  position: absolute;
-  inset: 0.7cqw 0 0.55cqw;
-  background: linear-gradient(#24232b, #5d5c66 83%, #28262f 85%, #1a191e);
-  clip-path: polygon(1.6% 0, 98.4% 0, 100% 96%, 98% 100%, 2% 100%, 0 96%);
-  content: "";
+.rim-editor-model[data-loaded="false"] {
+  background: url("/models/rim-macbook-neo-poster.webp") center / 100% 100% no-repeat;
 }
-
-.rim-editor-base canvas { position: relative; }
 
 @media (max-width: 780px) and (orientation: portrait) {
   .rim-editor-layout { grid-template-columns: 1fr; gap: 24px; }
   .rim-editor-copy h2 { max-width: 13ch; font-size: clamp(1.8rem, 8.5vw, 3rem); }
-  .rim-editor-screen { font-size: 2.5cqw; }
+  .rim-editor-screen { font-size: 1.9cqw; }
   .rim-editor-workspace { grid-template-columns: 24% minmax(0, 1fr); }
   .rim-editor-notes { display: none; }
   .rim-editor-track { grid-template-columns: 21% minmax(0, 1fr); }
@@ -180,6 +163,6 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .rim-moment-editor { padding-block: 56px 25px; }
   .rim-editor-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr); }
-  .rim-editor-laptop { width: min(100%, 94svh); }
+  .rim-editor-laptop { width: min(100%, 78svh); }
   .rim-editor-copy h2 { font-size: clamp(1.45rem, 7svh, 2.9rem); }
 }
