@@ -192,23 +192,35 @@ export function splitAt(sp: number) {
 
 export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 
-/** Linear scroll -> progress (2200vh desktop gives generous pacing per scene). */
+// Give each of the eight Proof reels more scroll distance inside the existing
+// story height. Keep the short bridge over the removed Craft workspace intact.
+const PROOF_SCROLL_WEIGHT = 4;
+const PROOF_DISTANCE_START = PROOF_FOCUS_START - (TRANSFORM_START - BRIDGE_END);
+const PROOF_DISTANCE_END = PROOF_FOCUS_END - (TRANSFORM_START - BRIDGE_END);
+const PROOF_WEIGHTED_END = PROOF_DISTANCE_START + (PROOF_DISTANCE_END - PROOF_DISTANCE_START) * PROOF_SCROLL_WEIGHT;
+const WEIGHTED_SCROLL_LENGTH = JOURNEY_SCROLL_SCALE + PROOF_WEIGHTED_END - PROOF_DISTANCE_END;
+
 export function scrollToP(scroll: number) {
-  const distance = clamp(scroll, 0, 1) * JOURNEY_SCROLL_SCALE;
+  const weighted = clamp(scroll, 0, 1) * WEIGHTED_SCROLL_LENGTH;
+  const distance = weighted <= PROOF_DISTANCE_START ? weighted
+    : weighted < PROOF_WEIGHTED_END ? PROOF_DISTANCE_START + (weighted - PROOF_DISTANCE_START) / PROOF_SCROLL_WEIGHT
+    : weighted - PROOF_WEIGHTED_END + PROOF_DISTANCE_END;
   if (distance <= EDIT_HANDOFF_END) return distance;
   if (distance < BRIDGE_END) {
     return lerp(EDIT_HANDOFF_END, TRANSFORM_START, ramp(distance, EDIT_HANDOFF_END, BRIDGE_END));
   }
-  return distance + (TRANSFORM_START - BRIDGE_END);
+  return clamp(distance + (TRANSFORM_START - BRIDGE_END));
 }
 
 export function pToScroll(progress: number) {
   const p = clamp(progress, 0, 1);
-  if (p <= EDIT_HANDOFF_END) return p / JOURNEY_SCROLL_SCALE;
-  if (p < TRANSFORM_START) {
-    return lerp(EDIT_HANDOFF_END, BRIDGE_END, ramp(p, EDIT_HANDOFF_END, TRANSFORM_START)) / JOURNEY_SCROLL_SCALE;
-  }
-  return (p - (TRANSFORM_START - BRIDGE_END)) / JOURNEY_SCROLL_SCALE;
+  const distance = p <= EDIT_HANDOFF_END ? p
+    : p < TRANSFORM_START ? lerp(EDIT_HANDOFF_END, BRIDGE_END, ramp(p, EDIT_HANDOFF_END, TRANSFORM_START))
+    : p - (TRANSFORM_START - BRIDGE_END);
+  const weighted = distance <= PROOF_DISTANCE_START ? distance
+    : distance < PROOF_DISTANCE_END ? PROOF_DISTANCE_START + (distance - PROOF_DISTANCE_START) * PROOF_SCROLL_WEIGHT
+    : PROOF_WEIGHTED_END + distance - PROOF_DISTANCE_END;
+  return clamp(weighted / WEIGHTED_SCROLL_LENGTH);
 }
 
 export const INTRO = {

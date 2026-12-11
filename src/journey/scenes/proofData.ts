@@ -32,7 +32,6 @@ export const proofTestimonials: readonly {
   },
 ];
 
-export const proofViewTotal = proofReels.reduce((total, reel) => total + reel.views, 0);
 export const formatReelViews = (views: number) => views >= 1_000_000
   ? `${(views / 1_000_000).toFixed(1)}M`
   : `${Math.round(views / 1000)}K`;

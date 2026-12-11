@@ -1,4 +1,4 @@
-export const SCROLL_LERP = 0.08;
+export const SCROLL_LERP = 0.065;
 export const CHAPTER_SCROLL_DURATION = 1.4;
 export const VELOCITY_SKEW_LIMIT = 6;
 export const VELOCITY_SETTLE_DURATION = 0.6;
@@ -16,12 +16,5 @@ export const POINTER_PARALLAX_DEGREES = 3.5; // mouse tilt
 export const POINTER_PARALLAX_SHIFT = 0.045; // mouse shift, as a fraction of card width
 
 // Proof wall geometry and scroll response
-export const PROOF_PERSPECTIVE_PX = 1450;
-export const PROOF_CURVE_DEGREES = 7;     // Y rotation per column from centre
-export const PROOF_CURVE_DEPTH = 9;       // Z recession per squared column
-export const PROOF_COLUMN_DRIFT = 0.40;   // fraction of one card height across the scrub
-export const PROOF_VELOCITY_DRIFT = 38;   // maximum additional drift in pixels
-export const PROOF_SPOTLIGHT_SCALE = 1.35;
-export const PROOF_SPOTLIGHT_DEPTH = 38;
-export const PROOF_DAMPING = 15;         // exponential response per second
+export const PROOF_DAMPING = 7.5;         // exponential response per second
 export const PROOF_COUNTER_DURATION = 0.9; // fraction of the spotlight scrub
