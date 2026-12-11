@@ -14,25 +14,6 @@ type Block = {
 
 const blocks: Block[] = [
   {
-    id: "copy-moment",
-    vis: COPY_VIS.moment,
-    className: "copy-side top-[28vh]",
-    children: (
-      <>
-        <p className="eyebrow flex items-center gap-3 text-tally">
-          <span aria-hidden className="rec-dot size-2 rounded-full bg-tally" />
-          03 · The moment
-        </p>
-        <h2 className="display mt-5 text-[clamp(2.2rem,4.8vw,4.5rem)] text-balance">
-          The moment happens once. We&apos;re already rolling.
-        </h2>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-bone/75 sm:text-lg">
-          The second it happens, the 15-minute clock starts.
-        </p>
-      </>
-    ),
-  },
-  {
     id: "copy-craft",
     vis: COPY_VIS.craft,
     className: "copy-side top-[26vh]",
@@ -83,7 +64,7 @@ const blocks: Block[] = [
 ];
 
 /**
- * Fixed DOM copy for 3D scenes 03, 05, 06, 07.
+ * Fixed DOM copy for 3D scenes 05, 06, 07.
  * Opacity and offset are written directly from the journey store; React never re-renders while scrolling.
  */
 export function SceneCopy() {

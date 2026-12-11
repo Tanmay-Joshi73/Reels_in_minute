@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { pToScroll, SCENES, scrollToP, STORY_FRAME_SCALE } from "./timeline";
+import { pToScroll, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { SceneCopy } from "./dom/SceneCopy";
 import { JourneyNav } from "./dom/JourneyNav";
@@ -44,6 +44,7 @@ export function Journey() {
   const [debug, setDebug] = useState(false);
   const spacer = useRef<HTMLDivElement>(null);
   const stageWrap = useRef<HTMLDivElement>(null);
+  const storyStageRef = useRef<HTMLDivElement>(null);
   const loader = useRef<LoaderHandle>(null);
   const parts = useRef({ fonts: 0, video: 0, canvas: 0 });
 
@@ -174,13 +175,20 @@ export function Journey() {
     }
 
     // Stage effects driven by progress:
-    // - Hidden during Scenes 01–02 (p < 0.165) so the 3D filming phone is removed from the first frames
-    // - Fades in for Scene 03 (Moment) -> Scene 07 (Drop)
+    // - Hidden during the booking, arrival and laptop editor
+    // - Fades in as the laptop hands off to the Craft workspace
     // - In Scene 10 (Your turn), dims and blurs into the backdrop
     const unsubFx = subscribe((p) => {
+      const enter = smooth(p, 0.343, 0.375);
+      if (storyStageRef.current) {
+        const expansion = storyFrameExpansion(p);
+        const scale = STORY_FRAME_SCALE + (1 - STORY_FRAME_SCALE) * expansion;
+        const radius = STORY_FRAME_RADIUS * (1 - expansion) / scale;
+        storyStageRef.current.style.transform = `scale(${scale.toFixed(4)})`;
+        storyStageRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+      }
       const el = stageWrap.current;
       if (!el) return;
-      const enter = smooth(p, 0.165, 0.195);
       const dim = smooth(p, 0.9, 0.995);
       const blur = 14 * dim;
       el.style.opacity = String(enter * (1 - 0.8 * dim));
@@ -240,8 +248,12 @@ export function Journey() {
       <Scene01Call />
       {/* Lay out the scenes at their original size, then fit the whole stage inside the frame. */}
       <div
-        className="pointer-events-none fixed inset-0 z-[19] overflow-hidden rounded-[21px]"
-        style={{ transform: `scale(${STORY_FRAME_SCALE})` }}
+        ref={storyStageRef}
+        className="pointer-events-none fixed inset-0 z-[19] overflow-hidden"
+        style={{
+          transform: `scale(${STORY_FRAME_SCALE})`,
+          borderRadius: STORY_FRAME_RADIUS / STORY_FRAME_SCALE,
+        }}
         data-story-stage
       >
         {/* The single, persistent canvas */}
@@ -267,9 +279,9 @@ export function Journey() {
       {/* Text equivalent of the canvas for assistive tech */}
       <ol className="sr-only">
         <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
-        <li>Scene 2: the full RIM kit arrives at the venue and pushes into the camera viewfinder.</li>
-        <li>Scene 3: the key moment is captured on site and the 15-minute clock starts.</li>
-        <li>Scene 4: the SD card moves straight to an on-site editor backstage.</li>
+        <li>Scene 2: the crew arrives at the venue as the crowd gathers.</li>
+        <li>Scene 3: the key moment is captured and the 15-minute clock starts as the footage opens in the laptop editor.</li>
+        <li>Scene 4: the on-site editor assembles the cut, adds captions and grades the color.</li>
         <li>Scene 5: the editing workspace cuts on the beat, adds Hinglish captions, sound and colour grade.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
         <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds while guests watch.</li>

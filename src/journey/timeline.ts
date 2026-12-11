@@ -5,6 +5,12 @@
 import { clamp, smooth, windowed } from "./math";
 
 export const STORY_FRAME_SCALE = 0.75;
+export const STORY_FRAME_RADIUS = 16;
+
+export const storyFrameExpansion = (p: number) => smooth(p, 0.151, 0.181);
+
+export const EDITOR_PHOTO_LANDING = 0.227;
+export const EDITOR_VIDEO_ENTER = 0.235;
 
 export type SceneId =
   | "call"
@@ -23,7 +29,7 @@ export type ChapterId = "call" | "arrive" | "moment" | "craft" | "drop" | "proof
 /** 7 chapters in the top navigation bar (Handoff merges into Craft; Ripple + Every Stage merge into Proof). */
 export const CHAPTERS: { id: ChapterId; index: number; label: string; start: number; end: number; anchor: number }[] = [
   { id: "call", index: 1, label: "Call", start: 0.0, end: 0.09, anchor: 0.0 },
-  { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.115 },
+  { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.141 },
   { id: "moment", index: 3, label: "Moment", start: 0.18, end: 0.3, anchor: 0.215 },
   { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.405 },
   { id: "drop", index: 5, label: "Drop", start: 0.64, end: 0.76, anchor: 0.68 },
@@ -228,8 +234,6 @@ export const CLIP = {
 export const COPY_VIS = {
   call: (p: number) => 1 - smooth(p, 0.065, 0.09),
   arrive: (p: number) => windowed(p, 0.092, 0.175, 0.015, 0.015),
-  moment: (p: number) => windowed(p, 0.185, 0.295, 0.015, 0.015),
-  handoff: (p: number) => windowed(p, 0.305, 0.365, 0.012, 0.012),
   craft: (p: number) => windowed(p, 0.385, 0.455, 0.015, 0.02),
   transform: (p: number) => windowed(p, 0.545, 0.635, 0.015, 0.018),
   live: (p: number) => windowed(p, 0.65, 0.755, 0.015, 0.018),
@@ -238,7 +242,6 @@ export const COPY_VIS = {
 /** 0..1: how much a side copy block is on screen (drives camera view offset for 3D scenes 03-07). */
 export const copyWeight = (p: number) =>
   Math.max(
-    COPY_VIS.moment(p),
     COPY_VIS.craft(p),
     COPY_VIS.transform(p),
     COPY_VIS.live(p),

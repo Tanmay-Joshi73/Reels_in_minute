@@ -1,0 +1,74 @@
+.rim-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rim-arrival-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #151315;
+}
+
+.rim-arrival-crowd {
+  object-fit: cover;
+  object-position: center 64%;
+  transform: scale(var(--arrival-zoom, 1.02));
+  transform-origin: center 64%;
+  filter: saturate(0.8);
+}
+
+.rim-arrival-photo[data-docking] .rim-arrival-crowd { object-fit: contain; }
+
+.rim-arrival-photo::after {
+  position: absolute;
+  inset: 0;
+  opacity: var(--arrival-shade, 1);
+  background:
+    linear-gradient(0deg, #120c13f5 0%, #120c13b0 25%, transparent 68%),
+    linear-gradient(90deg, #120c1390, transparent 78%);
+  content: "";
+}
+
+.rim-arrival-copy {
+  max-width: 48rem;
+  padding: clamp(24px, 5vw, 84px);
+  color: #fff6f1;
+  opacity: var(--arrival-copy, 0);
+  transform: translateY(calc((1 - var(--arrival-copy, 0)) * 15px));
+}
+
+.rim-arrival-copy .eyebrow { color: #ff8a8b; }
+
+.rim-arrival-copy h2 {
+  margin: 0.3em 0;
+  font-size: clamp(2.25rem, 5vw, 5rem);
+  line-height: 0.97;
+}
+
+.rim-arrival-copy h2 span { display: block; text-wrap: balance; }
+
+.rim-arrival-copy > p:last-child {
+  max-width: 46ch;
+  color: #f1e5e4;
+  font-size: clamp(0.92rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .rim-arrival-crowd { object-position: 53% center; transform-origin: 53% center; }
+  .rim-arrival-photo::after { background: linear-gradient(0deg, #120c13fa 5%, #120c13ad 32%, transparent 67%); }
+}
+
+@media (max-height: 510px) and (orientation: landscape) {
+  .rim-arrival-copy { padding: 24px 5vw; }
+  .rim-arrival-copy h2 { font-size: clamp(1.65rem, 7svh, 3rem); }
+}

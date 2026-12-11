@@ -84,11 +84,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4cqw;
-  padding: 4.4cqw 6cqw 9cqw;
+  justify-content: space-between;
+  gap: 5.5cqw;
+  min-height: 192cqw;
+  padding: 5.2cqw 6cqw 10cqw;
   overflow: hidden;
   border: max(3px, 1.5cqw) solid #0a080a;
-  border-radius: 11% / 6%;
+  border-radius: 11% / 5.5%;
   background: linear-gradient(155deg, #22171f, #100e12 62%);
   color: #fff6f4;
 }
@@ -142,7 +144,7 @@
 .rim-call-venueCard {
   position: relative;
   isolation: isolate;
-  height: 51cqw;
+  height: 76cqw;
   overflow: hidden;
   border-radius: 4.4cqw;
   background: #46232e;

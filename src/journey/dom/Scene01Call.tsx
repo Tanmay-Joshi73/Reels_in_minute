@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowDown, CalendarDays, Check, Clapperboard, MapPin, Radio, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
-import { STORY_FRAME_SCALE } from "../timeline";
+import { STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "../timeline";
 import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-stage-akurdi.jpg";
@@ -51,12 +51,13 @@ export function Scene01Call() {
     let viewportHeight = window.innerHeight;
 
     const render = (p: number, resize = false) => {
-      const frameOpacity = smooth(p, 0.082, 0.089) * (1 - smooth(p, 0.945, 0.985));
+      const expansion = storyFrameExpansion(p);
+      const frameOpacity = smooth(p, 0.082, 0.089) * (1 - expansion);
       frame.style.opacity = String(frameOpacity);
       frame.style.visibility = frameOpacity > 0 ? "visible" : "hidden";
       scene.style.visibility = p < 0.103 ? "visible" : "hidden";
-      if (p >= 0.14 && frameSettled && !resize) return;
-      frameSettled = p >= 0.14;
+      if (p >= 0.181 && frameSettled && !resize) return;
+      frameSettled = p >= 0.181;
 
       const sent = smooth(p, 0.005, 0.026);
       const booked = smooth(p, 0.032, 0.058);
@@ -82,11 +83,11 @@ export function Scene01Call() {
       // Once the phone is level, its screen expands to frame the live journey.
       const startWidth = bounds.height * growth;
       const startHeight = bounds.width * growth;
-      const margin = (1 - STORY_FRAME_SCALE) / 2;
+      const margin = (1 - STORY_FRAME_SCALE) * (1 - expansion) / 2;
       const insetX = viewportWidth * margin;
       const insetY = viewportHeight * margin;
       frame.style.inset = `${lerp(centerY - startHeight / 2, insetY, open)}px ${lerp((viewportWidth - startWidth) / 2, insetX, open)}px ${lerp(viewportHeight - centerY - startHeight / 2, insetY, open)}px`;
-      frame.style.setProperty("--frame-radius", `${lerp(34, 16, open)}px`);
+      frame.style.setProperty("--frame-radius", `${lerp(34, STORY_FRAME_RADIUS * (1 - expansion), open)}px`);
       frame.style.setProperty("--frame-corner", `${lerp(14, 27, open)}px`);
       frame.style.setProperty("--frame-matte", String(lerp(0.82, 0.3, open)));
       frame.style.setProperty("--arrival-photo", String(1 - smooth(p, 0.097, 0.112)));
