@@ -350,7 +350,7 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
         <p className="display rim-proof-heading">One reel. Then everyone shares it.</p>
         <div className="rim-proof-metric">
           <span ref={counter}>0.0M+</span>
-          <span>Views delivered<br /><small>Sample reel metrics</small></span>
+          <span>Views on these eight reels<br /><small>Sample figures</small></span>
         </div>
         <p className="rim-proof-now"><span><i /><span ref={nowTitle}>{leadReel.title}</span> · <span ref={nowViews}>{formatReelViews(leadReel.views)} views</span></span></p>
         {proofTestimonials.map((item) => (

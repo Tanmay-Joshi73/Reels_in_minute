@@ -314,6 +314,6 @@ export const rippleProof = {
   stats: numbers.items,
   partners: clients,
   measuredOn: null as string | null,
-  note: "Content posted during the event gets shared by everyone in the room. Two months in, that added up to 19M+ views, all organic.",
+  note: "Content posted during the event gets shared by everyone in the room. Four months in, that added up to 19M+ views, all organic.",
   partnerLabel: "Trusted by manufacturers, institutions, public bodies, expos and event houses across Pune.",
 };

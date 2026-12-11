@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { journey, emit } from "../store";
 import { sampleCamera } from "../camera";
-import { copyWeight, stageP } from "../timeline";
+import { copyWeight, pToScroll, scrollToP, stageP } from "../timeline";
 import { drift } from "../math";
 import { STORY_CATCH_UP, STORY_DAMPING, STORY_MAX_SPEED, STORY_TRAVEL_SPEED } from "@/src/components/motion/scrollSettings";
 
@@ -53,11 +53,15 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
     } else {
       // Damped follow with a speed limit: a fast flick plays the story at a
       // readable pace instead of skipping transitions. Nav jumps travel faster.
-      const gap = journey.target - journey.current;
-      const damped = THREE.MathUtils.damp(journey.current, journey.target, STORY_DAMPING, dt) - journey.current;
+      // The limit works on scroll distance, not story progress, so the
+      // compressed bridge between Craft and Transform still plays as a quick dissolve.
+      const from = pToScroll(journey.current);
+      const to = pToScroll(journey.target);
+      const gap = to - from;
+      const damped = THREE.MathUtils.damp(from, to, STORY_DAMPING, dt) - from;
       const travelling = performance.now() < journey.travelUntil;
       const limit = (travelling ? STORY_TRAVEL_SPEED : STORY_MAX_SPEED + Math.abs(gap) * STORY_CATCH_UP) * dt;
-      journey.current += Math.sign(damped) * Math.min(Math.abs(damped), limit);
+      journey.current = scrollToP(from + Math.sign(damped) * Math.min(Math.abs(damped), limit));
       if (Math.abs(journey.current - journey.target) < 1e-5) journey.current = journey.target;
     }
     const p = journey.current;

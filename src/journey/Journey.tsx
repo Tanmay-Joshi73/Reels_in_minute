@@ -13,6 +13,7 @@ import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, PHONE_TO_HAND_START, RIPPLE
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { RimClock } from "./dom/RimClock";
+import { FilmLight } from "./dom/FilmLight";
 import { Scene01Call } from "./scenes/Scene01Call";
 import { Scene02Arrival } from "./scenes/Scene02Arrival";
 import { Scene03Moment } from "./scenes/Scene03Moment";
@@ -300,6 +301,7 @@ export function Journey() {
       </div>
 
       {mode === "3d" && <Scene06FilmTransfer card={transferCard} screen={comparisonScreen} />}
+      {mode === "3d" && <FilmLight />}
 
       {/* Text equivalent of the canvas for assistive tech */}
       <ol className="sr-only">

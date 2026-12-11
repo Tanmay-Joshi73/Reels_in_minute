@@ -58,6 +58,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
     let playing = false;
     let pendingTime: number | null = null;
     let raf = 0;
+    let lastTransform = "";
 
     const syncReel = () => {
       if (pendingTime === null || !Number.isFinite(reel.duration) || reel.duration <= 0) return;
@@ -83,7 +84,13 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
         y: lerp(lerp(entering[index].y, corner.y, arrival), exiting[index].y, departure) - slot.top - arc,
       })) as ScreenQuad;
       const matrix = projectiveTransform(quad);
-      if (matrix) handset.style.transform = `${matrix} scale(${1 / slot.width}, ${1 / slot.height})`;
+      const transform = matrix ? `${matrix} scale(${1 / slot.width}, ${1 / slot.height})` : "";
+      const moved = transform !== lastTransform;
+      lastTransform = transform;
+      if (matrix && moved) handset.style.transform = transform;
+      // The Ripple's lead phone can still be settling (for example right after a jump),
+      // so keep following it until the handset stops moving.
+      if (moved && departure > 0 && p < DROP_TO_RIPPLE_END && !raf) raf = requestAnimationFrame(positionPhone);
     };
     const unsubscribe = subscribe((p) => {
       const vis = windowed(p, 0.643, DROP_TO_RIPPLE_END, 0.01, 0.008);
