@@ -192,6 +192,20 @@ html.lenis body {
   }
 }
 
+/* Craft afterglow (Journey.tsx, CRAFT_AFTERGLOW): the black hole's finale pink + blue, lingering. */
+.rim-craft-afterglow {
+  position: fixed;
+  inset: -8% -10%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 34% 42% at 30% 46%, rgb(255 140 230 / 0.42), transparent 70%),
+    radial-gradient(ellipse 38% 46% at 72% 58%, rgb(140 184 255 / 0.38), transparent 72%),
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgb(200 120 255 / 0.18), transparent 70%);
+  will-change: opacity, transform;
+}
+
 /* Cinematic vignette above the canvas (no post-processing pass). */
 .vignette {
   background: radial-gradient(130% 100% at 50% 45%, transparent 66%, rgb(14 14 16 / 0.42) 100%);

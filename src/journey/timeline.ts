@@ -21,6 +21,17 @@ export function stageOpacity(p: number) {
 }
 export const STAGE_HIDDEN = 0.002;
 
+/**
+ * Craft afterglow: the black hole's finale pink and blue linger as a soft backdrop behind the
+ * filmstrip while the 3D stage fades in (it used to be a lone clip on near-black for p 0.43-0.6).
+ * `fadeIn` / `fadeOut`: master p. `strength`: peak opacity. `drift`: horizontal travel, % of width.
+ */
+export const CRAFT_AFTERGLOW = { fadeIn: [0.345, 0.372], fadeOut: [0.53, 0.6], strength: 0.55, drift: 6 } as const;
+
+export function craftAfterglow(p: number) {
+  return smooth(p, CRAFT_AFTERGLOW.fadeIn[0], CRAFT_AFTERGLOW.fadeIn[1]) * (1 - smooth(p, CRAFT_AFTERGLOW.fadeOut[0], CRAFT_AFTERGLOW.fadeOut[1]));
+}
+
 export const EDIT_HANDOFF_START = 0.349;
 export const EDIT_HANDOFF_END = 0.427;
 const TRANSFORM_START = 0.54;

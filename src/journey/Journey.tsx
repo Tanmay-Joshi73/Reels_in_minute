@@ -9,7 +9,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, RIPPLE_LOGOS, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, RIPPLE_LOGOS, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -74,6 +74,7 @@ export function Journey() {
   const [proofScroll] = useState(() => ({ progress: 0 }));
   const stageWrap = useRef<HTMLDivElement>(null);
   const storyStageRef = useRef<HTMLDivElement>(null);
+  const afterglowRef = useRef<HTMLDivElement>(null);
   const loader = useRef<LoaderHandle>(null);
   const parts = useRef({ fonts: 0, video: 0, canvas: 0 });
 
@@ -216,6 +217,16 @@ export function Journey() {
         storyStageRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         storyStageRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
       }
+      const glow = afterglowRef.current;
+      if (glow) {
+        const g = craftAfterglow(p) * CRAFT_AFTERGLOW.strength;
+        glow.style.visibility = g > 0.002 ? "visible" : "hidden";
+        if (g > 0.002) {
+          glow.style.opacity = g.toFixed(3);
+          const drift = (p - CRAFT_AFTERGLOW.fadeIn[0]) / (CRAFT_AFTERGLOW.fadeOut[1] - CRAFT_AFTERGLOW.fadeIn[0]);
+          glow.style.transform = `translate3d(${((drift - 0.5) * CRAFT_AFTERGLOW.drift).toFixed(2)}%, 0, 0)`;
+        }
+      }
       const logos = rippleLogos.current;
       if (logos) {
         const vh = window.innerHeight;
@@ -318,6 +329,7 @@ export function Journey() {
           <div className="vignette pointer-events-none absolute inset-0" />
         </div>
 
+        <div ref={afterglowRef} className="rim-craft-afterglow" style={{ visibility: "hidden" }} aria-hidden />
         <Scene03Moment monitorRef={editorMonitor} videoRef={editorVideo} />
         {mode === "3d" && (
           <StageBoundary>
