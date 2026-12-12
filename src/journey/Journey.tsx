@@ -26,6 +26,7 @@ import { Scene07Drop } from "./scenes/Scene07Drop";
 import { RippleLogoMarquee, Scene08Ripple } from "./scenes/Scene08Ripple";
 import { Scene09EveryStage } from "./scenes/Scene09EveryStage";
 import { Loader, type LoaderHandle } from "./dom/Loader";
+import { SkipTarget } from "@/src/components/ui/SkipTarget";
 import { StaticJourney } from "./dom/StaticJourney";
 
 const CanvasStage = dynamic(() => import("./stage/CanvasStage"), { ssr: false });
@@ -257,6 +258,7 @@ export function Journey() {
     return (
       <>
         <JourneyNav animated={false} />
+        <SkipTarget />
         <StaticJourney notice={notice} />
       </>
     );
@@ -266,6 +268,7 @@ export function Journey() {
     <>
       <Loader ref={loader} />
       <JourneyNav animated={mode === "3d"} />
+      <SkipTarget />
       <RimClock />
 
       <Scene01Call />
