@@ -24,6 +24,9 @@ export const POINTER_PARALLAX_SHIFT = 0.045; // mouse shift, as a fraction of ca
 // Proof wall geometry and scroll response
 export const PROOF_DAMPING = 7.5;         // exponential response per second
 export const PROOF_COUNTER_DURATION = 0.9; // fraction of the spotlight scrub
+// Reels the wall may decode at once, per tier. Two at once cost mobile ~a fifth of its frames
+// (p95 33 ms); with 1, the front orbit reel takes over from the lead phone while it is in front.
+export const PROOF_MAX_VIDEOS = { mobile: 1, tablet: 2, desktop: 2 } as const;
 
 // Story pacing. The story progress `p` follows the scroll with damping, but it
 // cannot move faster than a speed limit, so one hard flick cannot skip a beat.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { gsap } from "gsap";
 import { Bookmark, Heart, MessageCircle, Repeat2, Send } from "lucide-react";
 import {
-  PROOF_COUNTER_DURATION, PROOF_DAMPING,
+  PROOF_COUNTER_DURATION, PROOF_DAMPING, PROOF_MAX_VIDEOS,
 } from "@/src/components/motion/scrollSettings";
 import { clamp, lerp, ramp, smooth } from "../math";
 import { journey, subscribe } from "../store";
@@ -163,7 +163,9 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
       element.addEventListener("loadedmetadata", onReady);
       videos.set(index, { element, onReady });
       if (index === LEAD_INDEX) leadVideo.current = element;
-      for (const [extension, type] of [["webm", "video/webm"], ["mp4", "video/mp4"]]) {
+      // H.264 first: hardware-decoded almost everywhere (VP9 often falls back to software decode,
+      // which cost mobile ~a third of its frames while two reels played).
+      for (const [extension, type] of [["mp4", "video/mp4"], ["webm", "video/webm"]]) {
         const source = document.createElement("source");
         source.src = reel.video.replace(/\.mp4$/, `.${extension}`);
         source.type = type;
@@ -228,8 +230,9 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
       // Video: the lead keeps playing; the reel at the front of the orbit plays too.
       const live = !frozen && p >= DROP_TO_RIPPLE_END - 0.016 && p < COLLAPSE_START;
       const wanted = new Set<number>();
-      if (live) wanted.add(LEAD_INDEX);
-      if (live && front >= 0 && frontDepth > 0.86) wanted.add(ORBIT[front]);
+      const frontLive = live && front >= 0 && frontDepth > 0.86;
+      if (live && (!frontLive || PROOF_MAX_VIDEOS[journey.tier] > 1)) wanted.add(LEAD_INDEX);
+      if (frontLive) wanted.add(ORBIT[front]);
       for (const index of videos.keys()) if (!wanted.has(index)) stopVideo(index);
       for (const index of wanted) playVideo(index);
 

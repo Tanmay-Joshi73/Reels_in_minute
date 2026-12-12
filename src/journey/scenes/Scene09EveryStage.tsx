@@ -12,8 +12,6 @@ export function Scene09EveryStage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  // The panel clips decode only while the scene is on screen (they used to autoplay from page load).
-  const playing = useRef(false);
   // Posters are set after the page has loaded (six images nobody sees until p 0.865).
   useEffect(
     () =>
@@ -24,23 +22,49 @@ export function Scene09EveryStage() {
       }),
     [],
   );
-  useEffect(() => subscribe((p) => {
-    if (rootRef.current) {
-      const vis = windowed(p, 0.865, 0.975, 0.012, 0.012);
-      rootRef.current.style.opacity = String(vis);
-      rootRef.current.style.visibility = vis < 0.005 ? "hidden" : "visible";
-      const shouldPlay = vis >= 0.005;
-      if (shouldPlay !== playing.current) {
-        playing.current = shouldPlay;
-        rootRef.current.querySelectorAll("video").forEach((v) => (shouldPlay ? v.play().catch(() => {}) : v.pause()));
+  // A panel clip decodes only while the scene is on screen and the panel itself is in view (on a
+  // phone that is about one of six; they all used to autoplay from page load).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const videos = [...root.querySelectorAll("video")];
+    const inView = new Set<HTMLVideoElement>();
+    let sceneOn = false;
+    const sync = () => {
+      for (const v of videos) {
+        const want = sceneOn && inView.has(v);
+        if (want && v.paused) v.play().catch(() => {});
+        else if (!want && !v.paused) v.pause();
       }
-    }
-    if (trackRef.current && window.innerWidth >= 768) {
-      const hx = ramp(p, 0.875, 0.962);
-      const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
-      trackRef.current.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
-    }
-  }), []);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) inView.add(v);
+        else inView.delete(v);
+      }
+      sync();
+    }, { threshold: 0.15 });
+    videos.forEach((v) => observer.observe(v));
+    const unsubscribe = subscribe((p) => {
+      const vis = windowed(p, 0.865, 0.975, 0.012, 0.012);
+      root.style.opacity = String(vis);
+      root.style.visibility = vis < 0.005 ? "hidden" : "visible";
+      if ((vis >= 0.005) !== sceneOn) {
+        sceneOn = vis >= 0.005;
+        sync();
+      }
+      if (trackRef.current && window.innerWidth >= 768) {
+        const hx = ramp(p, 0.875, 0.962);
+        const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
+        trackRef.current.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
+      }
+    });
+    return () => {
+      unsubscribe();
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <div
