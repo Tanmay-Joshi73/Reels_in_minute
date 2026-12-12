@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { whatsappLink, work } from "@/src/content/siteContent";
+import { site, whatsappLink, work } from "@/src/content/siteContent";
 import { ButtonLink } from "@/src/components/ui/ButtonLink";
 import { Container } from "@/src/components/ui/Section";
 import { WorkFrame } from "@/src/components/work/WorkFrame";
@@ -19,15 +19,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const item = work[find(slug)];
   if (!item) return { title: "Case study not found" };
+  // Next merges metadata shallowly: a page's openGraph/twitter replace the layout's, so restate the shared fields.
+  const url = `/case-studies/${item.slug}`;
+  const title = `${item.title} · ${site.name}`;
+  const image = item.image?.src ?? "/images/og-image.jpg";
   return {
     title: item.title,
     description: item.summary,
-    alternates: { canonical: `/case-studies/${item.slug}` },
-    openGraph: {
-      title: `${item.title} · Reels in Minutes`,
-      description: item.summary,
-      images: [item.image?.src ?? "/images/og-image.jpg"],
-    },
+    alternates: { canonical: url },
+    openGraph: { title, description: item.summary, url, siteName: site.name, images: [image], locale: "en_IN", type: "article" },
+    twitter: { card: "summary_large_image", title, description: item.summary, images: [image] },
   };
 }
 
