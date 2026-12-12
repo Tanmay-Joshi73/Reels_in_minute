@@ -14,7 +14,7 @@ const REQUIRED = {
 type Field = keyof typeof REQUIRED;
 
 const field =
-  "mt-2 block w-full rounded-md border bg-ink px-4 py-3 text-[0.95rem] text-bone placeholder:text-mute/60 transition-colors focus:border-bone focus:outline-none aria-[invalid=true]:border-tally";
+  "mt-2 block w-full rounded-md border bg-ink px-4 py-3 text-[0.95rem] text-bone placeholder:text-mute/60 transition-colors focus:border-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-tally focus-visible:ring-offset-2 focus-visible:ring-offset-ink aria-[invalid=true]:border-tally";
 const labelCls = "eyebrow text-mute";
 
 type State =
