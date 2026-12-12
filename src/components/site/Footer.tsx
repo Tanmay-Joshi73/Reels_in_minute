@@ -78,7 +78,7 @@ export function Footer() {
           </div>
           <p className="text-xs">© {site.name}. All rights reserved.</p>
         </div>
-        <p className="mt-4 text-[0.7rem] leading-relaxed opacity-60">
+        <p className="mt-4 text-[0.7rem] leading-relaxed text-mute">
           Sample-edit footage:{" "}
           <a
             className="underline underline-offset-2"

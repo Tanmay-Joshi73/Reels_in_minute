@@ -32,7 +32,7 @@ export function setActiveChapter(index: number) {
   }
   // Lets your CSS theme itself per chapter, e.g. [data-story-chapter="4"] { ... }
   document.documentElement.dataset.storyChapter = String(index);
-  document.querySelectorAll("[data-story-chapter]").forEach((link) => {
+  document.querySelectorAll("a[data-story-chapter]").forEach((link) => {
     if (Number(link.getAttribute("data-story-chapter")) === index) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   });

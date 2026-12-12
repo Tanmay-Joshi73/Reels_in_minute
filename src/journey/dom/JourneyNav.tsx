@@ -168,7 +168,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
             href="#contact"
             onClick={onCta}
             data-magnetic
-            className="rim-cta inline-grid h-9 overflow-hidden items-center rounded-full bg-tally px-4 text-xs font-semibold text-bone transition-[translate,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-rim active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
+            className="rim-cta inline-grid h-9 overflow-hidden items-center rounded-full bg-rim px-4 text-xs font-semibold text-bone transition-[translate,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-[#bd2f2e] active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
           >
             <span data-cta={BASE_CTA} data-active="1" className="col-start-1 row-start-1 text-center">
               {BASE_CTA}
