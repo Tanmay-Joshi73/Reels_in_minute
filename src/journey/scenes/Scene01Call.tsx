@@ -86,7 +86,13 @@ export function Scene01Call() {
       const margin = (1 - STORY_FRAME_SCALE) * (1 - expansion) / 2;
       const insetX = viewportWidth * margin;
       const insetY = viewportHeight * margin;
-      frame.style.inset = `${lerp(centerY - startHeight / 2, insetY, open)}px ${lerp((viewportWidth - startWidth) / 2, insetX, open)}px ${lerp(viewportHeight - centerY - startHeight / 2, insetY, open)}px`;
+      // Translate + size from the top-left (not `inset`), so the frame never registers as layout shift.
+      const frameTop = lerp(centerY - startHeight / 2, insetY, open);
+      const frameSide = lerp((viewportWidth - startWidth) / 2, insetX, open);
+      const frameBottom = lerp(viewportHeight - centerY - startHeight / 2, insetY, open);
+      frame.style.width = `${viewportWidth - 2 * frameSide}px`;
+      frame.style.height = `${viewportHeight - frameTop - frameBottom}px`;
+      frame.style.transform = `translate3d(${frameSide}px, ${frameTop}px, 0)`;
       frame.style.setProperty("--frame-radius", `${lerp(34, STORY_FRAME_RADIUS * (1 - expansion), open)}px`);
       frame.style.setProperty("--frame-corner", `${lerp(14, 27, open)}px`);
       frame.style.setProperty("--frame-matte", String(lerp(0.82, 0.3, open)));

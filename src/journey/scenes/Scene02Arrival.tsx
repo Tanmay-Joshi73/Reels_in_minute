@@ -47,10 +47,20 @@ export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivEl
         const movingAspect = lerp(stage.width, width, dock) / lerp(stage.height, height, dock);
         const coverScale = Math.max(movingAspect / CROWD_ASPECT, CROWD_ASPECT / movingAspect);
         scene.style.setProperty("--arrival-zoom", String(lerp(zoom * coverScale, 1, fit)));
-        photo.style.inset = `${(top - stage.top) * dock}px ${(stage.right - left - width) * dock}px ${(stage.bottom - top - height) * dock}px ${(left - stage.left) * dock}px`;
+        // Moved with a translate and resized from the top-left corner: animating `inset` moved the
+        // box's layout position every frame, which counts as layout shift (CLS).
+        // Rects are visual (they include the story stage's scale); convert to the scene's own pixels.
+        const k = scene.offsetWidth / stage.width;
+        const x = (left - stage.left) * dock * k;
+        const y = (top - stage.top) * dock * k;
+        photo.style.width = `${scene.offsetWidth - x - (stage.right - left - width) * dock * k}px`;
+        photo.style.height = `${scene.offsetHeight - y - (stage.bottom - top - height) * dock * k}px`;
+        photo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       } else {
         scene.style.setProperty("--arrival-zoom", String(zoom));
-        photo.style.inset = "0";
+        photo.style.width = "";
+        photo.style.height = "";
+        photo.style.transform = "";
       }
       scene.style.setProperty("--arrival-copy", String(smooth(p, 0.116, 0.137) * (1 - smooth(p, 0.161, 0.182))));
     });
