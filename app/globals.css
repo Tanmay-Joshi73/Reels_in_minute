@@ -204,6 +204,19 @@ html.lenis body {
   transform: translateY(60%);
 }
 
+/* Magnetic controls (magnetic.ts): ease toward the pointer, press feedback, a glow on the CTA. */
+[data-magnetic]:active {
+  scale: 0.96;
+}
+.rim-cta {
+  background-image: radial-gradient(circle 46px at var(--mx, -200px) var(--my, -200px), rgb(255 255 255 / 0.16), transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-magnetic]:active {
+    scale: none;
+  }
+}
+
 /* Booking drawer (BookingDrawer.tsx): a native modal dialog docked to the right. */
 .rim-drawer {
   margin: 0 0 0 auto;

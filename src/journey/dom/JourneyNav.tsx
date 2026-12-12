@@ -11,6 +11,7 @@ import { SoundToggle } from "./SoundToggle";
 import { BookingDrawer, openBooking } from "./BookingDrawer";
 import { COLOUR_SCRIPT } from "../colourScript";
 import { upgradeOn } from "../upgrades";
+import { installMagnetic } from "./magnetic";
 
 const BASE_CTA = COLOUR_SCRIPT.call.cta;
 const CTA_LABELS = [...new Set(Object.values(COLOUR_SCRIPT).map((c) => c.cta))].filter((l) => l !== BASE_CTA);
@@ -32,6 +33,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
         journey.invalidate();
       };
       wide.addEventListener("change", onWide);
+      const uninstallMagnetic = installMagnetic();
       const unsubscribe = subscribe((p) => {
         if (header.current) header.current.dataset.solid = p > 0.94 ? "1" : "0";
         // Contextual CTA: the chapter's copy and glow (colourScript.ts). Every label sits in the same
@@ -50,6 +52,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
       });
       return () => {
         unsubscribe();
+        uninstallMagnetic();
         wide.removeEventListener("change", onWide);
       };
     }
@@ -116,6 +119,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
             {CHAPTERS.map((s) => (
               <li key={s.id}>
                 <a
+                  data-magnetic
                   data-story-chapter={s.index}
                   aria-current={s.index === 1 ? "step" : undefined}
                   href={`#${s.id}`}
@@ -135,6 +139,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
         <div className="flex items-center gap-3 sm:gap-4">
           <a
             href="#contact"
+            data-magnetic
             onClick={(e) => go(e, "contact", 1)}
             className="hidden font-mono text-[0.68rem] tracking-wider text-mute uppercase transition-colors hover:text-bone md:inline-block"
           >
@@ -149,7 +154,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
             href="#contact"
             onClick={onCta}
             data-magnetic
-            className="rim-cta inline-grid h-9 overflow-hidden items-center rounded-full bg-tally px-4 text-xs font-semibold text-bone transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-rim active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
+            className="rim-cta inline-grid h-9 overflow-hidden items-center rounded-full bg-tally px-4 text-xs font-semibold text-bone transition-[translate,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-rim active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
           >
             <span data-cta={BASE_CTA} data-active="1" className="col-start-1 row-start-1 text-center">
               {BASE_CTA}

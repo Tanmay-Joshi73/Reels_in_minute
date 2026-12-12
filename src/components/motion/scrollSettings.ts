@@ -6,6 +6,9 @@ export const FILM_GRAIN = { idleFps: 12, sleepFrom: 0.97 };
 // Nav jumps further than `maxTravelChapters` cut through a dark cover instead of fast-forwarding
 // the story (src/journey/dom/jumpCut.ts). Seconds; colour matches the page ink.
 export const JUMP_CUT = { maxTravelChapters: 1, fadeIn: 0.22, hold: 0.06, fadeOut: 0.45, colour: "#0e0e10" };
+// Magnetic controls (src/journey/dom/magnetic.ts): reach from the element's edge (px), how much of
+// the pointer's offset from its centre it follows, the most it moves (px), and the per-frame easing.
+export const MAGNETIC = { radius: 56, pull: 0.22, max: 7, ease: 0.18 };
 export const VELOCITY_SKEW_LIMIT = 6;
 export const VELOCITY_SETTLE_DURATION = 0.6;
 export const MOBILE_MOTION_STRENGTH = 0.5;
