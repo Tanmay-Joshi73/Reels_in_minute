@@ -5,35 +5,47 @@
  * BINARY_HOLE.run in timeline.ts maps the story scroll onto it). Nothing here depends on
  * wall-clock time, so scrolling backwards plays the whole fall in reverse.
  *
- *   0 ──decode──▶ 0.42                         imagery dissolves into 0s and 1s (centre first)
- *   0 ───────────fall───────────▶ 0.86         accelerating fall, roll, tunnel warp
- *     0.04 ─────────structure─────────▶ 0.9    girder tunnel lines the screen edges
- *   colour: red ▶ 0.33 cyan ▶ 0.66 green ▶ violet with the morph
- *                         0.74 ─morph─▶ 0.84   square modules → octagons, violet
- *                              0.8 swallow 0.88   binary is pulled into the centre
- *                                0.85 through 0.9 flash as we pass through
- *                                 0.87 emerge 0.95 the next frame zooms out of the centre
- *                                  0.89 rebuild 0.995 binary resolves into the finished frame
+ *   0 ──decode──▶ 0.42                           imagery dissolves into 0s and 1s (centre first)
+ *   0 ─────────────fall─────────────▶ 0.9        accelerating fall, tunnel warp
+ *   0.02 glints 0.14                             out of the dark: scattered lights first …
+ *     0.06 ─lattice─▶ 0.3                        … then the straight girder lattice fades in
+ *     0.04 ──────────structure──────────▶ 0.94   girder tunnel lines the screen edges
+ *   colour (colourStops): white ▶ red + teal ▶ vivid green + yellow ▶ pink + blue finale
+ *                         0.7 ──twist──▶ 0.9     the straight lattice starts to spiral, camera rolls
+ *                        0.7 ─polygon─▶ 0.86     core circle → hexagon, modules 4 → 6 sides,
+ *                                                beams thin into glass rods, a web of glass triangles
+ *                         0.72 ──rings──▶ 0.93   endless nested polygon layers inside the core
+ *                                 0.8 violet 0.88
+ *                                  0.84 swallow 0.92  binary is drawn into the polygon core
+ *                                    0.89 through 0.94 flash as we pass through
+ *                                     0.91 emerge 0.97 the next frame zooms out of the centre
+ *                                      0.92 rebuild 0.995 binary resolves into the finished frame
  */
 export const HOLE_STAGES = {
   decode: [0.0, 0.42],
-  fall: [0.0, 0.86],
+  fall: [0.0, 0.9],
   pull: [0.1, 0.4], // gravity (swirl + inward pull) ramps in; it lets go while passing through
-  shards: [0.14, 0.72], // glass panes flash in this window
-  fold: [0.22, 0.7], // spiral of mirrored copies in this window
-  structure: [0.04, 0.9],
-  morph: [0.74, 0.84],
-  swallow: [0.8, 0.88],
-  through: [0.85, 0.9],
-  emerge: [0.87, 0.95],
-  rebuild: [0.89, 0.995],
+  shards: [0.14, 0.6], // glass panes flash in this window
+  fold: [0.22, 0.62], // spiral of mirrored copies in this window
+  structure: [0.04, 0.94],
+  glints: [0.02, 0.14],
+  lattice: [0.06, 0.3],
+  twist: [0.7, 0.9],
+  polygon: [0.7, 0.86],
+  rings: [0.72, 0.93],
+  violet: [0.8, 0.88],
+  swallow: [0.84, 0.92],
+  through: [0.89, 0.94],
+  emerge: [0.91, 0.97],
+  rebuild: [0.92, 0.995],
 } as const;
 
 /** HUD status labels (shown while t is below `until`). */
 export const HOLE_PHASES = [
   { until: 0.16, label: "Decoding frame" },
   { until: 0.42, label: "Breaking into binary" },
-  { until: 0.74, label: "Event horizon" },
+  { until: 0.6, label: "Event horizon" },
+  { until: HOLE_STAGES.violet[0], label: "Deep field" },
   { until: HOLE_STAGES.emerge[0], label: "Crossing over" },
   { until: 0.97, label: "Rebuilding the cut" },
   { until: Infinity, label: "Cut ready" },
@@ -44,16 +56,16 @@ type RGB = readonly [number, number, number];
 export const HOLE_CONFIG = {
   colors: {
     /** Binary glyph tint by depth (black hole shader): outer → middle → deep, violet in the morph. */
-    outer: [1.0, 0.3, 0.44] as RGB,
-    middle: [0.36, 0.78, 1.0] as RGB,
-    deep: [0.58, 1.0, 0.72] as RGB,
-    violet: [0.68, 0.4, 1.0] as RGB,
-    flash: [0.95, 0.86, 1.0] as RGB,
+    outer: [1.0, 0.3, 0.32] as RGB, // red
+    middle: [0.2, 0.95, 0.85] as RGB, // teal
+    deep: [0.4, 1.0, 0.35] as RGB, // vivid green
+    violet: [1.0, 0.38, 0.82] as RGB, // the pink finale
+    flash: [1.0, 0.94, 1.0] as RGB,
     dissolveEdge: [1.0, 0.72, 0.55] as RGB,
   },
   fall: {
-    /** Camera roll (radians) reached by the end of the fall. */
-    roll: 0.6,
+    /** Camera roll (radians) reached by the end of the twist stage (none before it). */
+    roll: 0.9,
     /** Idle roll wobble (radians) so a paused scroll still breathes. */
     wobble: 0.04,
     /** How much the frame swells as we approach (perspective). */
@@ -64,7 +76,7 @@ export const HOLE_CONFIG = {
   /** Binary tunnel walls (in the black hole shader). 0 turns them off. */
   tunnel: { intensity: 0.45 },
   swallowZoom: 0.03,
-  flash: 1.3,
+  flash: 1.0,
   /** prefers-reduced-motion: multipliers for speed (travel, spin, roll) and intensity. */
   reducedMotion: { speed: 0.35, intensity: 0.6 },
 } as const;
@@ -93,10 +105,14 @@ export const STRUCTURE = {
   /** Radial depth of a frame (outer ring offset) and how far the outer architecture reaches. */
   frameDepth: 1.1,
   shellReach: 3.4,
-  /** Twist per module (radians): the tunnel spirals. */
-  twistPerModule: 0.07,
-  /** Polygon the square frames morph into (6 = hexagon, 8 = octagon). */
-  morphSides: 8,
+  /**
+   * Twist per module ahead of the camera (radians): almost none in the straight lattice,
+   * ramping to `twistFinale` over HOLE_STAGES.twist, so the tunnel ends in a spiral.
+   */
+  twistPerModule: 0.004,
+  twistFinale: 0.16,
+  /** Clear core (fraction of vh) while the lattice runs straight: it recedes to a vanishing point. */
+  latticeCore: 0.1,
 
   /** Travel through the fall, in modules, and its ease-in exponent (> 1 accelerates). */
   travel: 26,
@@ -113,61 +129,146 @@ export const STRUCTURE = {
   missingBeams: 0.1, // chance a ring segment is missing
   girders: 8, // depth girders to the next module
   braces: 4,
-  panels: 10,
-  greebles: 22,
-  glowCubes: 12,
+  panels: 8,
+  greebles: 18,
+  glowCubes: 6,
+  /** Depth girders at the lattice joints (per ring), so the walls read as cubic cells. */
+  latticeGirders: 8,
+  /** Clusters of small glowing cubes at the joints, and cubes per cluster (min–max). */
+  glintClusters: 7,
+  glintsPerCluster: [3, 6] as readonly [number, number],
+  /** Thin glass diagonals between modules; they fade in with the polygon stage. */
+  geodesic: 16,
+  /** Glass chords across each frame's corners: with the struts they make a web of triangles. */
+  webChords: 6,
 
   /** Beam cross-section (world units). */
   beamWidth: 0.2,
   beamDepth: 0.26,
+  /** Metal beams thin to this fraction of their width as the polygon stage completes. */
+  glassRodScale: 0.5,
 
   /** Drifting particles (points) through the tunnel and core. */
   particles: 700,
 
-  /** Emissive accent colour by t: red → cyan → green, then violet with the morph. */
-  stageColors: [
-    { at: 0.0, rgb: [1.0, 0.22, 0.38] as RGB },
-    { at: 0.26, rgb: [1.0, 0.28, 0.45] as RGB },
-    { at: 0.4, rgb: [0.25, 0.85, 1.0] as RGB },
-    { at: 0.58, rgb: [0.3, 0.9, 1.0] as RGB },
-    { at: 0.7, rgb: [0.45, 1.0, 0.72] as RGB },
-    { at: HOLE_STAGES.morph[0], rgb: [0.5, 1.0, 0.75] as RGB },
-    { at: HOLE_STAGES.morph[1], rgb: [0.72, 0.38, 1.0] as RGB },
-    { at: 1.0, rgb: [0.85, 0.45, 1.0] as RGB },
+  /**
+   * Emissive colours and bloom by t (eased between stops), after the reference: white/grey
+   * metal ▶ red with teal ▶ vivid green with yellow sparks ▶ pink with blue in the finale.
+   * `rgb` is the main accent; `rgb2` the second tone (about half the glint cubes, some strips).
+   */
+  colourStops: [
+    { at: 0.0, rgb: [0.86, 0.9, 1.0] as RGB, rgb2: [0.7, 0.8, 1.0] as RGB, bloom: 0.8 },
+    { at: 0.14, rgb: [0.9, 0.92, 1.0] as RGB, rgb2: [0.75, 0.85, 1.0] as RGB, bloom: 0.85 },
+    { at: 0.26, rgb: [1.0, 0.16, 0.2] as RGB, rgb2: [0.1, 0.95, 0.82] as RGB, bloom: 1 },
+    { at: 0.42, rgb: [1.0, 0.2, 0.24] as RGB, rgb2: [0.12, 1.0, 0.85] as RGB, bloom: 1 },
+    { at: 0.54, rgb: [0.25, 1.0, 0.35] as RGB, rgb2: [1.0, 0.92, 0.2] as RGB, bloom: 0.85 },
+    { at: 0.72, rgb: [0.3, 1.0, 0.45] as RGB, rgb2: [0.95, 1.0, 0.3] as RGB, bloom: 0.85 },
+    { at: HOLE_STAGES.violet[0], rgb: [0.9, 0.24, 0.62] as RGB, rgb2: [0.35, 0.6, 1.0] as RGB, bloom: 0.7 },
+    { at: 1.0, rgb: [1.0, 0.55, 0.9] as RGB, rgb2: [0.55, 0.72, 1.0] as RGB, bloom: 0.8 },
   ],
-  /** Secondary accent (a few cubes and strips) reads this far ahead in the stage colours. */
-  secondaryOffset: 0.3,
   /** Metal body base colour (kept dark) and how much the accent light reflects off it. */
-  metal: [0.035, 0.038, 0.048] as RGB,
+  metal: [0.06, 0.064, 0.078] as RGB,
   accentReflection: 0.55,
   /** Emissive gains. */
-  stripGain: 2.4,
+  stripGain: 1.1,
   edgeGain: 0.35,
-  glowGain: 2.6,
+  glowGain: 2.0,
   /** Fog density toward the far end. */
   fog: 0.045,
+
+  /* ── Realism ── */
+  /** Glow cubes light the beams around them in their own colour (0 = off). */
+  spill: 0.9,
+  /** Streaky, stretched-pixel surfaces on the beams (0 = clean metal). */
+  streak: 1,
+  /** Procedural coloured reflections (0 = off). */
+  env: 0.9,
+  /** Brightness of the thin glass rods and their edges. */
+  glassGain: 0.4,
 } as const;
+
+/**
+ * Coloured haze: the fog blends toward the stage colour instead of just darkening, so the whole
+ * space glows with it (strongest in the calm green stage). Amount by t, eased between stops.
+ */
+export const HAZE = [
+  { at: 0.0, amount: 0.0 },
+  { at: 0.2, amount: 0.03 },
+  { at: 0.42, amount: 0.1 },
+  { at: 0.56, amount: 0.2 }, // green: the space is lit green
+  { at: 0.72, amount: 0.18 },
+  { at: 0.86, amount: 0.24 }, // pink
+  { at: 1.0, amount: 0.1 },
+] as const;
 
 export const POST = {
-  bloom: { strength: 1.05, radius: 0.55, threshold: 0.42 },
+  bloom: { strength: 0.7, radius: 0.5, threshold: 0.55 },
   /** Chromatic aberration at the screen edges (fraction of the screen). */
-  aberration: 0.006,
+  aberration: 0.0035,
   vignette: 0.55,
   grain: 0.045,
+  /** Prismatic rainbow halo + stronger edge dispersion, ramps in while falling. */
+  dispersion: 0.55,
+  /** Anamorphic streaks off the brightest lights. */
+  flare: 0.6,
+  /** Radial zoom blur toward the core (scaled by fall and scroll velocity). */
+  motionBlur: 0.1,
+  /** Stage colour grade (tint in the shadows, subtle tint overall). */
+  grade: 0.55,
+  /** The big rainbow ring around the frame: radius and width (fraction of vh from the centre), strength. */
+  rainbow: { radius: 0.47, width: 0.1, strength: 1.3 },
+  /** White-out while passing through the centre (0–1 at its peak). */
+  whiteOut: 0.8,
 } as const;
 
-/** Quality tiers. The renderer steps down a tier if frames stay slow. */
+/** Quality tiers. The renderer steps down a tier if frames stay slow. Flags: 1 = on, 0 = off. */
 export const QUALITY = [
-  { name: "low", canvasScale: 0.5, detail: 0.45, particles: 0.35, bloomScale: 0.35 },
-  { name: "medium", canvasScale: 0.6, detail: 0.7, particles: 0.65, bloomScale: 0.5 },
-  { name: "high", canvasScale: 0.75, detail: 1, particles: 1, bloomScale: 0.5 },
+  { name: "low", canvasScale: 0.5, detail: 0.45, particles: 0.35, rings: 10, spill: 0, env: 0, flare: 0, blur: 0 },
+  { name: "medium", canvasScale: 0.6, detail: 0.7, particles: 0.65, rings: 14, spill: 1, env: 0, flare: 0, blur: 1 },
+  { name: "high", canvasScale: 0.75, detail: 1, particles: 1, rings: 18, spill: 1, env: 1, flare: 1, blur: 1 },
 ] as const;
 /** Step down a tier when the average frame time stays above this (ms). */
 export const SLOW_FRAME_MS = 24;
 
-/** Accent colour at t. Writes into `out`. */
-export function stageColor(t: number, out: [number, number, number]) {
-  const stops = STRUCTURE.stageColors;
+/**
+ * The polygon ending: the core turns from a circle into a polygon, the modules follow,
+ * and nested polygon rings repeat inside the core at a constant scale ratio
+ * (a never-ending, Droste-like zoom), pooled and recycled to the far end.
+ */
+export const POLYGON = {
+  /** Sides of the core and modules at the end of the polygon stage (from 4 for the modules). */
+  sides: 6,
+  /** Successive rings are this much smaller on screen. */
+  ringScaleRatio: 0.82,
+  /** Each ring turns a little further. */
+  twistPerRing: 0.09,
+  /** Pooled rings (max visible). Lower on weak GPUs via QUALITY.rings. */
+  maxVisibleRings: 18,
+  /** Rings passed per module travelled. */
+  ringsPerModule: 1.6,
+  /** World radius of a ring (screen size is set by the core radius). */
+  ringRadius: 2,
+  /** Rings fade out over this many layers at the far end. */
+  farFade: 5,
+  /** Glow at the far centre: a hot, stage-coloured light so it reads as endless, not a dead end. */
+  centreGlow: 0.5,
+} as const;
+
+/** Haze amount at t, eased between the HAZE stops. */
+export function hazeAt(t: number) {
+  const x = Math.min(1, Math.max(0, t));
+  let i = 1;
+  while (i < HAZE.length - 1 && x > HAZE[i].at) i++;
+  const a = HAZE[i - 1];
+  const b = HAZE[i];
+  const f0 = Math.min(1, Math.max(0, (x - a.at) / (b.at - a.at || 1)));
+  const f = f0 * f0 * (3 - 2 * f0);
+  return a.amount + (b.amount - a.amount) * f;
+}
+
+/** Accent colours (main and second tone) at t, eased between colour stops; returns the bloom multiplier. */
+export function stageColor(t: number, out: [number, number, number], out2?: [number, number, number]) {
+  const stops = STRUCTURE.colourStops;
   const x = Math.min(1, Math.max(0, t));
   let i = 1;
   while (i < stops.length - 1 && x > stops[i].at) i++;
@@ -175,6 +276,9 @@ export function stageColor(t: number, out: [number, number, number]) {
   const b = stops[i];
   const f0 = Math.min(1, Math.max(0, (x - a.at) / (b.at - a.at || 1)));
   const f = f0 * f0 * (3 - 2 * f0);
-  for (let k = 0; k < 3; k++) out[k] = a.rgb[k] + (b.rgb[k] - a.rgb[k]) * f;
-  return out;
+  for (let k = 0; k < 3; k++) {
+    out[k] = a.rgb[k] + (b.rgb[k] - a.rgb[k]) * f;
+    if (out2) out2[k] = a.rgb2[k] + (b.rgb2[k] - a.rgb2[k]) * f;
+  }
+  return a.bloom + (b.bloom - a.bloom) * f;
 }

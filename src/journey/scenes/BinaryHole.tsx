@@ -9,7 +9,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { BINARY_HOLE } from "../timeline";
-import { HOLE_CONFIG, HOLE_PHASES, HOLE_STAGES, POST, QUALITY, SLOW_FRAME_MS, STRUCTURE, stageColor } from "./binaryHoleConfig";
+import { HOLE_CONFIG, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
 import { createGirderTunnel } from "./girderTunnel";
 import "./BinaryHole.css";
 
@@ -24,14 +24,15 @@ import "./BinaryHole.css";
  *    into a spiral of copies, glass panes flash across it and space folds on itself,
  *    inside a tunnel of solid girders (girderTunnel.ts) that lines the screen edges and
  *    keeps a clear core, compressing and shifting red → cyan → green as we go deeper;
- * 3. crosses the event horizon: the square modules fold into violet octagons,
+ * 3. crosses the event horizon: the square modules fold into violet polygons,
  *    everything is swallowed by the centre, and we pass through it in a flash;
  * 4. the next frame zooms out of the centre still in binary, then rebuilds from the
  *    centre out into the finished, graded frame, which lifts into the Craft filmstrip.
- * The shader is the background of a small three.js scene; bloom, edge chromatic
- * aberration, vignette and grain run over both. Stage windows and tuning live in
- * binaryHoleConfig.ts. Everything is a function of
- * the paced story progress, so it plays in reverse too.
+ * The shader is the background of a small three.js scene. Over both run bloom and a last
+ * "lens" pass: edge dispersion with a prismatic halo, radial zoom blur, anamorphic streaks
+ * off the brightest lights, a stage colour grade, vignette and grain. Stage windows and
+ * tuning live in binaryHoleConfig.ts. Everything is a function of the paced story progress,
+ * so it plays in reverse too.
  */
 
 const VERTEX = `
@@ -69,6 +70,13 @@ uniform vec3 uColDeep;
 uniform vec3 uColViolet;
 uniform vec3 uColFlash;
 uniform vec3 uColEdge;
+// The core turns from a circle into a polygon (0 = circle, 1 = polygon of uCoreSides).
+uniform float uCoreShape;
+uniform float uCoreSides;
+uniform float uCoreAngle;
+uniform float uCentreGlow;
+uniform float uHaze;
+uniform vec3 uAccent;
 uniform float uVel;
 uniform sampler2D uImg;
 uniform sampler2D uGlyph;
@@ -83,7 +91,16 @@ float hash(vec2 p) {
 vec2 hash2(vec2 p) { return vec2(hash(p), hash(p + 19.19)); }
 mat2 rot(float a) { float c = cos(a); float s = sin(a); return mat2(c, -s, s, c); }
 
-// Depth gradient: outer red -> sky blue -> green, overtaken by violet in the morph.
+// Radius of h under the core's shape: a circle blending into a regular polygon (apothem metric),
+// so the dark core, its rings and the swallow mask all follow the same outline.
+float coreMetric(vec2 h) {
+  float r = length(h);
+  float seg = 2.0 * PI / uCoreSides;
+  float x = mod(atan(h.y, h.x) - uCoreAngle, seg) - seg * 0.5;
+  return mix(r, r * cos(x), uCoreShape);
+}
+
+// Depth gradient: outer red -> sky blue -> mint, overtaken by violet (uMorph) at the handoff.
 vec3 depthColour(float d) {
   vec3 c = d < 0.5 ? mix(uColOuter, uColMid, smoothstep(0.0, 0.5, d)) : mix(uColMid, uColDeep, smoothstep(0.5, 1.0, d));
   return mix(c, uColViolet, uMorph * (0.35 + 0.65 * clamp(d, 0.0, 1.0)));
@@ -212,17 +229,25 @@ void main() {
   // Event horizon: a dark core with a photon ring and an orbiting ring of binary.
   vec2 h = p - centre;
   float hr = length(h);
+  float hq = coreMetric(h);
   float hz = 0.075 * uCore;
-  col *= smoothstep(hz * 0.9, hz * 1.5, hr);
+  col *= smoothstep(hz * 0.9, hz * 1.5, hq);
+  // Light far down the axis: the centre continues, it is not a dead end. Deep in, it is a hot,
+  // stage-coloured point (white at its heart) with a wide haze around it.
+  col += uAccent * uCentreGlow * (exp(-hq / 0.05) * 0.5 + exp(-hq / 0.18) * 0.12 + exp(-hq / 0.35) * 0.05);
+  col += mix(uAccent, vec3(1.0), 0.65) * uCentreGlow * exp(-hq / 0.022) * 0.7;
+  // The coloured haze that fills the whole space (see HAZE in the config): a wide glow around the core.
+  col += uAccent * uHaze * 0.35 * exp(-hr / 0.65) * smoothstep(0.0, 0.1, hq);
   float ha = atan(h.y, h.x);
   vec2 pc = vec2(ha / (2.0 * PI) * 110.0 + uTime * 12.0 / (hr * 7.0 + 0.3), hr * 95.0);
   float pbit = step(0.5, hash(floor(pc) + floor(uTime * 7.0)));
   float pg = glyph(fract(pc), pbit) * step(0.35, hash(floor(pc) + 7.7));
   float ringR = hz * 2.3 + 0.015;
-  float ring = exp(-pow((hr - ringR) / (0.025 + 0.06 * uCore), 2.0)) * uCore;
-  vec3 ringCol = mix(vec3(1.0, 0.3, 0.24), uColViolet, uMorph);
+  float ring = exp(-pow((hq - ringR) / (0.025 + 0.06 * uCore), 2.0)) * uCore;
+  // The core's rings carry the stage colour (red at the entrance, mint deep in, violet at the end).
+  vec3 ringCol = mix(vec3(1.0, 0.3, 0.24), uAccent, 0.85);
   col += ring * (ringCol * pg * 1.8 + ringCol * 0.18);
-  col += mix(vec3(1.0, 0.35, 0.4), uColViolet, uMorph) * exp(-pow((hr - hz * 1.2) / 0.01, 2.0)) * uCore * 1.4;
+  col += mix(vec3(1.0, 0.35, 0.4), uAccent, 0.85) * exp(-pow((hq - hz * 1.2) / 0.01, 2.0)) * uCore * 1.4;
   // Binary rain falling in from the dark around the frame.
   col += vec3(0.95, 0.24, 0.3) * (1.0 - ins) * pg * pull * 0.3 * smoothstep(0.05, 0.7, hr);
 
@@ -239,7 +264,7 @@ void main() {
 
   // Swallowed: everything outside a shrinking radius is pulled into the centre.
   float R = 2.4 * uZoom;
-  col *= smoothstep(R, R * 0.4, hr);
+  col *= smoothstep(R, R * 0.4, hq);
   // Passing through the centre.
   col += uColFlash * uFlash * (exp(-hr / (0.015 + 0.22 * uFlash)) * 1.5 + 0.06);
 
@@ -267,7 +292,10 @@ function glyphCanvas() {
 
 const BITS = 1080 * 1920 * 24;
 
-/** Last pass: chromatic aberration toward the edges, vignette and film grain. */
+/**
+ * Last pass, the "lens": edge dispersion and a prismatic halo, radial zoom blur toward the core,
+ * anamorphic streaks off the brightest lights, a stage colour grade, vignette and film grain.
+ */
 const FINISH = {
   uniforms: {
     tDiffuse: { value: null },
@@ -276,6 +304,15 @@ const FINISH = {
     uGrain: { value: POST.grain },
     uTime: { value: 0 },
     uAspect: { value: 1 },
+    uDispersion: { value: 0 },
+    uFlare: { value: 0 },
+    uBlur: { value: 0 },
+    uGrade: { value: 0 },
+    uTint: { value: new THREE.Vector3(1, 1, 1) },
+    uRainbow: { value: 0 },
+    uRainbowR: { value: POST.rainbow.radius as number },
+    uRainbowW: { value: POST.rainbow.width as number },
+    uWhite: { value: 0 },
   },
   vertexShader: `
 varying vec2 vUv;
@@ -290,18 +327,80 @@ uniform float uVignette;
 uniform float uGrain;
 uniform float uTime;
 uniform float uAspect;
+uniform float uDispersion;
+uniform float uFlare;
+uniform float uBlur;
+uniform float uGrade;
+uniform vec3 uTint;
+uniform float uRainbow;
+uniform float uRainbowR;
+uniform float uRainbowW;
+uniform float uWhite;
 varying vec2 vUv;
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
 }
+vec3 sampleCA(vec2 uv, vec2 off) {
+  return vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b);
+}
 void main() {
   vec2 c = vUv - 0.5;
-  float r2 = dot(c * vec2(uAspect, 1.0), c * vec2(uAspect, 1.0));
-  vec2 off = c * uAberration * r2 * 4.0;
-  vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
-  col *= 1.0 - uVignette * smoothstep(0.15, 0.85, r2);
+  vec2 ca = c * vec2(uAspect, 1.0);
+  float r2 = dot(ca, ca);
+  float r = sqrt(r2);
+  // Edge dispersion: red and blue split further out, more so as we fall.
+  vec2 off = c * (uAberration * r2 * 4.0 + uDispersion * 0.03 * r2);
+  // The rainbow ring: a band around the frame that splits the image like a prism.
+  float rx = (r - uRainbowR) / uRainbowW;
+  float band = exp(-rx * rx);
+  off += c * band * uRainbow * 0.03;
+
+  vec3 col;
+  if (uBlur > 0.002) {
+    // Radial zoom blur toward the core.
+    col = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+      float k = float(i) / 7.0;
+      col += sampleCA(vUv - c * uBlur * k, off * (1.0 + k));
+    }
+    col *= 0.125;
+  } else {
+    col = sampleCA(vUv, off);
+  }
+
+  // Prismatic halo: a soft rainbow ring that glows over lit areas and faintly over dark ones.
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  float ring = exp(-pow((r - 0.55) / 0.2, 2.0));
+  vec3 spec = 0.5 + 0.5 * cos(6.2831 * (r * 2.2 + vec3(0.0, 0.33, 0.67)));
+  col += spec * ring * uDispersion * 0.5 * (0.04 + min(lum, 1.0));
+  // … and the ring's own spectrum, red outside to violet inside, visible even over the dark.
+  vec3 bow = 0.5 + 0.5 * cos(6.2831 * (clamp(rx * 0.35 + 0.5, 0.0, 1.0) * 0.8 + vec3(0.0, 0.33, 0.67)));
+  col += bow * band * uRainbow * (0.06 + 0.6 * min(lum, 1.0));
+
+  // Anamorphic streaks off the brightest lights.
+  if (uFlare > 0.001) {
+    vec3 st = vec3(0.0);
+    for (int j = -6; j <= 6; j++) {
+      float fj = float(j);
+      vec3 s = texture2D(tDiffuse, vUv + vec2(fj * 0.012, 0.0)).rgb;
+      float b = max(max(s.r, s.g), s.b);
+      s *= smoothstep(0.9, 1.8, b);
+      st += s * exp(-abs(fj) * 0.32);
+    }
+    col += st * uFlare * 0.09 * mix(vec3(1.0), uTint * 1.4, 0.5);
+  }
+
+  // Stage colour grade: a slight tint overall and a lift in the shadows.
+  float l2 = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col, col * (0.82 + uTint * 0.55), uGrade);
+  col += uTint * 0.018 * uGrade * (1.0 - smoothstep(0.0, 0.35, l2));
+
+  // White-out while passing through the centre.
+  col = mix(col, vec3(1.0, 0.95, 1.0), uWhite);
+
+  col *= 1.0 - uVignette * smoothstep(0.15, 0.85, r2) * (1.0 - uWhite);
   col += (hash(vUv * 917.0 + fract(uTime) * 61.0) - 0.5) * uGrain;
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }`,
@@ -368,9 +467,16 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       uColViolet: { value: vec3(colors.violet) },
       uColFlash: { value: vec3(colors.flash) },
       uColEdge: { value: vec3(colors.dissolveEdge) },
+      uCoreShape: { value: 0 },
+      uCoreSides: { value: POLYGON.sides as number },
+      uCoreAngle: { value: 0 },
+      uCentreGlow: { value: 0 },
+      uHaze: { value: 0 },
+      uAccent: { value: new THREE.Vector3() },
     };
     const bgGeometry = new THREE.BufferGeometry();
     bgGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
+    bgGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4); // 2D positions: skip three's computation
     const bgMaterial = new THREE.RawShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, depthTest: false, depthWrite: false });
     const background = new THREE.Mesh(bgGeometry, bgMaterial);
     background.frustumCulled = false;
@@ -381,7 +487,7 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     const tunnel = createGirderTunnel();
     scene.add(tunnel.group);
 
-    // ── Post: bloom, then aberration / vignette / grain ──
+    // ── Post: bloom, then the lens pass (dispersion / blur / streaks / grade / vignette / grain) ──
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), POST.bloom.strength, POST.bloom.radius, POST.bloom.threshold);
@@ -403,7 +509,7 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       camera.updateProjectionMatrix();
       uniforms.uRes.value.set(w, h);
       finish.uniforms.uAspect.value = w / h;
-      tunnel.setQuality(q.detail, q.particles);
+      tunnel.setQuality(q.detail, q.particles, q.rings, q.spill, q.env);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -428,8 +534,8 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     const accent: [number, number, number] = [0, 0, 0];
     const accent2: [number, number, number] = [0, 0, 0];
     const frame = {
-      time: 0, t: 0, travel: 0, morph: 0, visible: 0, roll: 0, warp: 0,
-      centreX: 0, centreY: 0, aspect: 1, pixelScale: 1, intensity: 1, accent, accent2,
+      time: 0, t: 0, travel: 0, polygon: 0, rings: 0, coreAngle: 0, coreDark: 0, visible: 0, glints: 0, lit: 0, twist: 0, roll: 0, warp: 0,
+      centreX: 0, centreY: 0, aspect: 1, pixelScale: 1, intensity: 1, haze: 0, accent, accent2,
     };
 
     const render = (now: number) => {
@@ -494,13 +600,24 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       const swallow = inStage(t, S.swallow);
       // Distance down the tunnel (modules): accelerating, a rush while swallowed, and a slow drift at rest.
       const travel = (STRUCTURE.travel * Math.pow(fall, STRUCTURE.accel) + STRUCTURE.drift * time * fall + STRUCTURE.swallowRush * swallow) * speed;
-      const roll = (F.roll * Math.pow(fall, 1.5) + F.wobble * Math.sin(time * 0.4) * fall) * speed * (1 - emerge);
+      // No camera roll for reduced motion.
+      // The lattice runs straight; it only starts to spiral (and the camera to roll) in the twist stage.
+      const twistStage = inStage(t, S.twist);
+      const roll = reduced ? 0 : (F.roll * Math.pow(twistStage, 1.5) + F.wobble * Math.sin(time * 0.4) * fall) * (1 - emerge);
       const pull = inStage(t, S.pull) * (1 - smooth(t, S.through[0], S.emerge[1]));
-      const morph = inStage(t, S.morph);
+      const violet = inStage(t, S.violet);
+      // The polygon ending: circle → hexagon core, 4 → 6 sided modules, nested rings inside.
+      const polygon = inStage(t, S.polygon);
+      const ringSpan = S.rings[1] - S.rings[0];
+      const ringsVis = windowed(t, S.rings[0], S.rings[1], ringSpan * 0.3, ringSpan * 0.12) * intensity;
+      const twist = travel * POLYGON.ringsPerModule * POLYGON.twistPerRing;
+      const halfSide = Math.PI / POLYGON.sides;
       // Swell while falling, shrink into the centre, then the next frame zooms back out of it.
       const swell = 1 + F.swell * Math.pow(fall, 1.4) * (1 - emerge);
       const zoom = swell * (emerge > 0 ? lerp(HOLE_CONFIG.swallowZoom, 1, easeOutCubic(emerge)) : lerp(1, HOLE_CONFIG.swallowZoom, swallow));
       const warp = F.warp * Math.sin(Math.PI * fall) * speed;
+      // Coloured haze fills the space; it thins out while we are swallowed and pass through.
+      const haze = hazeAt(t) * (1 - swallow * 0.7) * intensity;
 
       uniforms.uTime.value = time;
       uniforms.uVel.value = vel;
@@ -513,7 +630,12 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       uniforms.uTravel.value = travel * 0.25;
       uniforms.uRoll.value = roll;
       uniforms.uWarp.value = warp;
-      uniforms.uMorph.value = morph;
+      uniforms.uMorph.value = violet;
+      uniforms.uCoreShape.value = polygon;
+      // The shader turns its lookup with the roll, so the core's angle is the ring twist alone.
+      uniforms.uCoreAngle.value = twist - halfSide;
+      uniforms.uCentreGlow.value = POLYGON.centreGlow * ringsVis;
+      uniforms.uHaze.value = haze;
       uniforms.uZoom.value = zoom;
       uniforms.uCore.value = pull * (1 - through);
       uniforms.uFlash.value = bump(t, S.through[0], S.through[1]) * HOLE_CONFIG.flash * intensity;
@@ -522,21 +644,42 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       frame.time = time;
       frame.t = t;
       frame.travel = travel;
-      frame.morph = morph;
+      frame.polygon = polygon;
+      frame.rings = ringsVis;
+      frame.coreAngle = twist + roll - halfSide;
+      frame.coreDark = 2 * 0.075 * uniforms.uCore.value * 1.3;
       const span = S.structure[1] - S.structure[0];
-      frame.visible = windowed(t, S.structure[0], S.structure[1], span * 0.12, span * 0.08);
-      frame.roll = -roll; // the shader rotates its lookup, so on screen it turns the other way
+      const out = 1 - smooth(t, S.structure[1] - span * 0.08, S.structure[1]);
+      // Out of the dark: scattered glints first, then the lattice assembles and lights up.
+      frame.visible = windowed(t, S.structure[0], S.structure[1], span * 0.12, span * 0.08) * smooth(t, S.lattice[0], S.lattice[1]);
+      frame.glints = inStage(t, S.glints) * out;
+      frame.lit = 0.15 + 0.85 * inStage(t, S.lattice);
+      frame.twist = twistStage;
+      frame.roll = roll; // turns with the shader's image (its lookup rotates by -roll)
       frame.warp = warp;
       frame.centreX = (cx * 2 * vh) / vw;
       frame.centreY = cy * 2;
       frame.aspect = vw / vh;
       frame.pixelScale = pixelScale;
       frame.intensity = intensity;
-      stageColor(t, accent);
-      stageColor(t + STRUCTURE.secondaryOffset, accent2);
+      frame.haze = haze;
+      const stageBloom = stageColor(t, accent, accent2);
+      uniforms.uAccent.value.set(accent[0], accent[1], accent[2]);
       tunnel.update(frame);
 
-      bloom.strength = POST.bloom.strength * intensity;
+      // The lens pass: dispersion, flares, zoom blur and the stage grade.
+      const qf = QUALITY[tier];
+      const fallK = smooth(fall, 0.04, 0.4) * (1 - 0.6 * swallow);
+      finish.uniforms.uDispersion.value = POST.dispersion * fallK * intensity;
+      finish.uniforms.uFlare.value = POST.flare * qf.flare * smooth(t, 0.1, 0.35) * (1 - 0.5 * swallow) * intensity;
+      finish.uniforms.uBlur.value = reduced ? 0 : POST.motionBlur * qf.blur * (0.25 * fall + vel) * (1 - swallow);
+      finish.uniforms.uGrade.value = POST.grade * smooth(t, 0.05, 0.3);
+      finish.uniforms.uTint.value.set(accent[0], accent[1], accent[2]);
+      const whiteOut = bump(t, S.through[0], S.through[1]);
+      finish.uniforms.uRainbow.value = POST.rainbow.strength * smooth(t, 0.02, 0.2) * (1 - whiteOut) * intensity;
+      finish.uniforms.uWhite.value = POST.whiteOut * whiteOut * whiteOut * intensity;
+
+      bloom.strength = POST.bloom.strength * stageBloom * intensity;
       finish.uniforms.uTime.value = time;
       composer.render();
 
