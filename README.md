@@ -80,7 +80,6 @@ reels_in_minute/
 │       └── WhatsAppFloatingButton.tsx # Quick floating WhatsApp chat button
 ├── public/
 │   ├── images/
-│   │   ├── hero-phone-reel.png # Transparent phone mock reel extracted from PDF
 │   │   ├── team-stage-akurdi.jpg # Real team photo on stage at D Y Patil Akurdi
 │   │   ├── reddy-arts-media-history.jpg # Reddy Arts Media LLP film production history
 │   │   ├── partner-*.png       # 12 extracted partner logos with alpha transparency
