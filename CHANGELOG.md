@@ -54,9 +54,18 @@ These brief items existed before this work:
 - **DOM depth layers moving with the pointer.** These would add transforms to the copy layers that the velocity skew and reveals already animate. The 3D parallax already gives depth.
 - **A blur in the per-character heading reveal.** Animating `filter` per line on large headings costs paint every frame of the reveal. Line masks with blur-to-sharp body copy are already there.
 
+### Follow-ups (ae5b2a8, b46d4d7, bad4c56)
+
+- **Robustness.** Refresh mid-story, reverse scroll and back/forward from a case study already returned to the same moment. Resize did not: the story height is per tier, so going 1440 → 820 → 390 moved the story from Moment into Craft. It now keeps its place (p 0.2404 → 0.2403 → 0.2403).
+- **Accessibility, Lighthouse 92 → 100.** The red buttons (Book a shoot, Send, primary links, the case-studies menu button) were 4.19:1 and now use the brand red #a82827 (6.27:1). The footer credits went from 3.18:1 to about 6.9:1. `aria-current` no longer lands on `<html>`.
+- **Browsers.** Firefox and WebKit (Playwright builds, desktop 1440 and phone 390): the 3D story renders at every chapter, scrolling, the booking drawer (focus in, Escape out) all work, with 0 console errors. Screenshots match Chromium.
+- **Assets.** 51 unreferenced files (10.1 MB of PDF extraction leftovers and unused mockups) removed from `public/`. The 1080p masters from `scripts/build-assets.sh` stay.
+
 ### Known issues
 
-These carry over from the P0/P1 section below: mobile LCP under simulated throttling, 3 flashes/s on a fast scroll through the hole (at the limit), the Book a shoot pill contrast and the two pre-existing Lighthouse a11y flags. Not tested: Firefox, WebKit and real iOS/Android devices. There is no iOS tilt permission prompt, so tilt is silent there.
+- Mobile LCP under Lighthouse's simulated slow-4G throttling is above 2.5 s (2.7–2.8 s with devtools throttling, 1.1 s on desktop).
+- A fast scroll through the hole reaches 3 flashes/s, the WCAG limit, not over it.
+- Not tested on real iOS/Android hardware or real Safari (Playwright WebKit is close, but not identical). iOS needs a permission prompt for tilt, which was left out, so tilt is silent on iPhones.
 
 ## Audit fixes: P0 and P1 (2026-12-12)
 
