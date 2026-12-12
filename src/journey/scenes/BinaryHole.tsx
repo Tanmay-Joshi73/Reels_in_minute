@@ -9,7 +9,9 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { BINARY_HOLE } from "../timeline";
-import { HOLE_CONFIG, HOLE_MOUNT, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
+import { BULLET_TIME, HOLE_CONFIG, HOLE_MOUNT, HOLE_PHASES, HOLE_STAGES, HORIZON, LENS, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
+import { installHoleTouch } from "../dom/holeTouch";
+import { upgradeOn } from "../upgrades";
 import { createGirderTunnel } from "./girderTunnel";
 import "./BinaryHole.css";
 
@@ -566,6 +568,12 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
 
     const visibility = (progress: number) =>
       smooth(progress, BINARY_HOLE.fadeIn[0], BINARY_HOLE.fadeIn[1]) * (1 - smooth(progress, BINARY_HOLE.fadeOut[0], BINARY_HOLE.fadeOut[1]));
+    // Bullet time and the palette easter egg (holeTouch.ts); the hole keeps its own clock so it can slow.
+    const touch = installHoleTouch(() => visibility(p) > 0.05);
+    const pulseOn = upgradeOn("horizonPulse");
+    let clock = performance.now() / 1000;
+    let horizonStart = -1e9;
+    let lastPolygon = 0;
 
     const S = HOLE_STAGES;
     const F = HOLE_CONFIG.fall;
@@ -596,6 +604,7 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
       root.style.visibility = opacity > 0.001 ? "visible" : "hidden";
       if (opacity <= 0.001 || document.hidden) {
         previous = 0;
+        journey.timeScale = 1;
         return;
       }
       const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0;
@@ -605,7 +614,14 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
       const reduced = motionQuery.matches;
       const speed = reduced ? HOLE_CONFIG.reducedMotion.speed : 1;
       const intensity = reduced ? HOLE_CONFIG.reducedMotion.intensity : 1;
-      const time = frozen ? 2.5 : now / 1000;
+      // Bullet time: ease the story clock toward BULLET_TIME.scale while held.
+      const slowTarget = touch.held() && !frozen ? BULLET_TIME.scale : 1;
+      journey.timeScale += (slowTarget - journey.timeScale) * (1 - Math.exp(-BULLET_TIME.ease * dt));
+      if (Math.abs(journey.timeScale - slowTarget) < 0.002) journey.timeScale = slowTarget;
+      if (journey.timeScale !== 1) journey.invalidate();
+      const slow = (1 - journey.timeScale) / (1 - BULLET_TIME.scale);
+      clock += dt * journey.timeScale;
+      const time = frozen ? 2.5 : clock;
 
       // Slow GPU: drop a quality tier (once per second at most).
       if (!frozen && dt > 0 && tier > 0) {
@@ -661,6 +677,12 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
       const polygon = inStage(t, S.polygon);
       const ringSpan = S.rings[1] - S.rings[0];
       const ringsVis = windowed(t, S.rings[0], S.rings[1], ringSpan * 0.3, ringSpan * 0.12) * intensity;
+      // Event horizon: one timed swell of the core's glow as the polygon finishes forming.
+      if (pulseOn && !frozen && lastPolygon < 0.98 && polygon >= 0.98 && now - horizonStart > HORIZON.refractory * 1000) horizonStart = now;
+      lastPolygon = polygon;
+      const hs = (now - horizonStart) / 1000;
+      const hRaw = hs < 0 ? 0 : hs < HORIZON.attack ? hs / HORIZON.attack : Math.max(0, 1 - (hs - HORIZON.attack) / HORIZON.release);
+      const horizon = hRaw * hRaw * (3 - 2 * hRaw);
       const twist = travel * POLYGON.ringsPerModule * POLYGON.twistPerRing;
       const halfSide = Math.PI / POLYGON.sides;
       // Swell while falling, shrink into the centre, then the next frame zooms back out of it.
@@ -685,9 +707,9 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
       uniforms.uCoreShape.value = polygon;
       // The shader turns its lookup with the roll, so the core's angle is the ring twist alone.
       uniforms.uCoreAngle.value = twist - halfSide;
-      uniforms.uCentreGlow.value = POLYGON.centreGlow * ringsVis;
+      uniforms.uCentreGlow.value = POLYGON.centreGlow * ringsVis * (1 + HORIZON.pulse * horizon + BULLET_TIME.glow * slow);
       uniforms.uHaze.value = haze;
-      uniforms.uZoom.value = zoom;
+      uniforms.uZoom.value = zoom * (1 + HORIZON.zoom * horizon);
       uniforms.uCore.value = pull * (1 - through);
       // Pass-through flash: a timed envelope fired when the scroll crosses the window (at most once
       // per SAFETY.refractory), or a rate-limited level while the scroll is parked inside it.
@@ -730,15 +752,22 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
       frame.racing = racing;
       frame.haze = haze;
       const stageBloom = stageColor(t, accent, accent2);
+      if (journey.paletteFlip) {
+        for (let c = 0; c < 3; c++) {
+          const a = accent[c];
+          accent[c] = accent2[c];
+          accent2[c] = a;
+        }
+      }
       uniforms.uAccent.value.set(accent[0], accent[1], accent[2]);
       tunnel.update(frame);
 
       // The lens pass: dispersion, flares, zoom blur and the stage grade.
       const qf = QUALITY[tier];
       const fallK = smooth(fall, 0.04, 0.4) * (1 - 0.6 * swallow);
-      finish.uniforms.uDispersion.value = POST.dispersion * fallK * intensity;
+      finish.uniforms.uDispersion.value = POST.dispersion * fallK * intensity * lerp(LENS.calm, LENS.fast, vel);
       finish.uniforms.uFlare.value = POST.flare * qf.flare * smooth(t, 0.1, 0.35) * (1 - 0.5 * swallow) * intensity;
-      finish.uniforms.uBlur.value = reduced ? 0 : POST.motionBlur * qf.blur * (0.25 * fall + vel) * (1 - swallow);
+      finish.uniforms.uBlur.value = reduced ? 0 : POST.motionBlur * qf.blur * (0.25 * fall + vel) * (1 - swallow) + BULLET_TIME.blur * qf.blur * slow;
       finish.uniforms.uGrade.value = POST.grade * smooth(t, 0.05, 0.3);
       finish.uniforms.uTint.value.set(accent[0], accent[1], accent[2]);
       const whiteOut = passFlash;
@@ -776,6 +805,8 @@ function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVid
     document.addEventListener("visibilitychange", wake);
 
     return () => {
+      touch.dispose();
+      journey.timeScale = 1;
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       cancelAnimationFrame(raf);

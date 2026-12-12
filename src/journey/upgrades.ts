@@ -22,8 +22,6 @@ export const UPGRADES = {
   colourScript: { enabled: true, low: false, motion: false },
   /** E: a soft pulse when the black hole's polygon core forms. */
   horizonPulse: { enabled: true, low: true, motion: true },
-  /** E: an iris opens Drop out of the black hole's centre. */
-  irisWipe: { enabled: true, low: true, motion: true },
   /** B: press and hold during the fall to slow time. */
   bulletTime: { enabled: true, low: true, motion: true },
   /** B: type "rim" (or long-press the logo) to flip the binary palette. */

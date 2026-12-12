@@ -33,6 +33,10 @@ export const journey = {
   velocity: 0,
   /** Debug: viewport heights the scroll target is ahead of the story (set by SmoothScroll). */
   scrollLead: () => 0,
+  /** Story clock rate: 1 normally; bullet time in the black hole slows it (BULLET_TIME). */
+  timeScale: 1,
+  /** Easter egg: the black hole's two palette colours swapped. */
+  paletteFlip: false,
   /** performance.now() until which a nav jump may move p faster than the reading pace. */
   travelUntil: 0,
   /** Freeze video at a fixed time (deterministic screenshots). */

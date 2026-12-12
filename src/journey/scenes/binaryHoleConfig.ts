@@ -258,6 +258,22 @@ export const SAFETY = {
  */
 export const HOLE_MOUNT = { before: 0.05, after: 0.05, hysteresis: 0.01 } as const;
 
+/**
+ * Phase 4E/B (upgrades.ts flags horizonPulse, bulletTime, easterEgg).
+ *  - HORIZON: when the polygon core finishes forming, the centre glow swells once (timed, not
+ *    scroll-driven, at most once per `refractory` s) and the frame leans in by `zoom`. The glow sits in
+ *    the small core, so the whole-frame luminance change stays far below a flash.
+ *  - LENS: dispersion follows scroll speed (`calm` at rest, `fast` at full speed), like the zoom blur.
+ *  - BULLET_TIME: press and hold during the fall: the story and the hole's clock slow to `scale`
+ *    (eased at `ease` per second), the zoom blur and centre glow rise. Touch must hold still for
+ *    `touchHoldMs` first, so a scroll gesture never triggers it.
+ *  - EASTER_EGG: type `word`, or tap the hole `taps` times within `tapMs`, to swap the palette.
+ */
+export const HORIZON = { pulse: 1.2, zoom: 0.02, attack: 0.12, release: 0.9, refractory: 1.5 } as const;
+export const LENS = { calm: 0.75, fast: 1.6 } as const;
+export const BULLET_TIME = { scale: 0.18, ease: 5, touchHoldMs: 260, blur: 0.12, glow: 0.6 } as const;
+export const EASTER_EGG = { word: "rim", taps: 3, tapMs: 650 } as const;
+
 /** Quality tiers. The renderer steps down a tier if frames stay slow. Flags: 1 = on, 0 = off. */
 export const QUALITY = [
   { name: "low", canvasScale: 0.5, detail: 0.45, particles: 0.35, rings: 10, spill: 0, env: 0, flare: 0, blur: 0 },

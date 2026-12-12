@@ -58,9 +58,10 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       const from = pToScroll(journey.current);
       const to = pToScroll(journey.target);
       const gap = to - from;
-      const damped = THREE.MathUtils.damp(from, to, STORY_DAMPING, dt) - from;
+      const sdt = dt * journey.timeScale; // bullet time slows the story itself
+      const damped = THREE.MathUtils.damp(from, to, STORY_DAMPING, sdt) - from;
       const travelling = performance.now() < journey.travelUntil;
-      const limit = (travelling ? STORY_TRAVEL_SPEED : STORY_MAX_SPEED + Math.abs(gap) * STORY_CATCH_UP) * dt;
+      const limit = (travelling ? STORY_TRAVEL_SPEED : STORY_MAX_SPEED + Math.abs(gap) * STORY_CATCH_UP) * sdt;
       journey.current = scrollToP(from + Math.sign(damped) * Math.min(Math.abs(damped), limit));
       if (Math.abs(journey.current - journey.target) < 1e-5) journey.current = journey.target;
     }
