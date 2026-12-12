@@ -237,7 +237,7 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
       if (nowTitle.current && nowViews.current && shownTitle !== nowReel.title) {
         shownTitle = nowReel.title;
         nowTitle.current.textContent = nowReel.title;
-        nowViews.current.textContent = `${formatReelViews(nowReel.views)} views`;
+        nowViews.current.textContent = `${formatReelViews(nowReel.views)} sample views`;
         if (!frozen && !reduced) gsap.fromTo(nowTitle.current.parentElement, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out", overwrite: true });
       }
 
@@ -338,7 +338,7 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
           <div key={reelIndex} className="rim-proof-tile" ref={(element) => { cards.current[slot] = element; }}>
             <div className="rim-proof-anchor">
               <div className="rim-proof-screen" style={{ backgroundImage: `url("${reel.poster}")` }}>
-                <span className="rim-proof-card-caption">{reel.title} · {formatReelViews(reel.views)}</span>
+                <span className="rim-proof-card-caption">{reel.title} · {formatReelViews(reel.views)} sample</span>
               </div>
             </div>
           </div>
@@ -352,7 +352,7 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
           <span ref={counter}>0.0M+</span>
           <span>Views on these eight reels<br /><small>Sample figures</small></span>
         </div>
-        <p className="rim-proof-now"><span><i /><span ref={nowTitle}>{leadReel.title}</span> · <span ref={nowViews}>{formatReelViews(leadReel.views)} views</span></span></p>
+        <p className="rim-proof-now"><span><i /><span ref={nowTitle}>{leadReel.title}</span> · <span ref={nowViews}>{formatReelViews(leadReel.views)} sample views</span></span></p>
         {proofTestimonials.map((item) => (
           <blockquote className="rim-proof-quote" key={item.quote}>
             <p>“{item.quote}”</p>
