@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { allowTravel, goTo, journey, subscribe } from "../store";
+import { journey, subscribe } from "../store";
+import { jumpTo } from "./jumpCut";
 import { CHAPTERS } from "../timeline";
 import { setActiveChapter } from "../storyMotion";
 import { Logo } from "@/src/components/site/Logo";
-import { CHAPTER_SCROLL_DURATION } from "@/src/components/motion/scrollSettings";
 import { SoundToggle } from "./SoundToggle";
 
 /** Fixed minimal nav: logo, 7 chapter anchors, Skip story, Sound toggle, Book a shoot CTA, red progress bar, "01 / 07". */
@@ -53,15 +53,9 @@ export function JourneyNav({ animated }: { animated: boolean }) {
   const go = (event: React.MouseEvent, id: string, anchor: number) => {
     if (!animated || !journey.lenis || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (id === "contact") {
-      const contact = document.getElementById("contact");
-      if (contact) {
-        allowTravel();
-        journey.lenis.scrollTo(contact, { duration: CHAPTER_SCROLL_DURATION, offset: -40 });
-      }
-    } else {
-      goTo(anchor);
-    }
+    // Long jumps cut through a dark cover rather than fast-forwarding the story (jumpCut.ts).
+    if (id === "contact") void jumpTo(1, document.getElementById("contact"));
+    else void jumpTo(anchor);
     history.replaceState(null, "", `#${id}`);
   };
 
