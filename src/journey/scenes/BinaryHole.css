@@ -27,6 +27,16 @@
   color: rgba(255, 240, 236, 0.82);
 }
 
+/* A soft dark pool behind the HUD, so the bloom and girders never wash it out. */
+.rim-binary-hud::before {
+  content: "";
+  position: absolute;
+  inset: -34px -60px -30px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(3, 2, 5, 0.78), rgba(3, 2, 5, 0.45) 60%, transparent);
+  pointer-events: none;
+}
+
 .rim-binary-hud p {
   display: flex;
   justify-content: space-between;
