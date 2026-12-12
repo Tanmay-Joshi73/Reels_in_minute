@@ -48,3 +48,9 @@ next-env.d.ts
 *.deb
 *.zip
 /macbook-neo/
+
+# QA audit raw captures (kept locally; summaries, contact sheets and reports are committed)
+/qa/audit/*/flash/
+/qa/audit/*/*/[0-9]*.jpg
+/qa/audit/*/*/pacing-samples.json
+/qa/audit/*/lighthouse/*.html
