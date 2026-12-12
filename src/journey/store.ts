@@ -27,6 +27,8 @@ export const journey = {
   canvasReady: false,
   /** Lenis scroll velocity (px per frame), for the lens-breathing response. */
   velocity: 0,
+  /** Debug: viewport heights the scroll target is ahead of the story (set by SmoothScroll). */
+  scrollLead: () => 0,
   /** performance.now() until which a nav jump may move p faster than the reading pace. */
   travelUntil: 0,
   /** Freeze video at a fixed time (deterministic screenshots). */
