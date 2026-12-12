@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { journey, subscribe } from "../store";
 import { bump, clamp, ramp } from "../math";
+import { FILM_GRAIN } from "@/src/components/motion/scrollSettings";
 
 /**
  * Film light: one full-screen WebGL pass laid over every frame with screen blending,
@@ -167,6 +168,7 @@ export function FilmLight() {
     let previous = 0;
     const start = performance.now();
 
+    let sleeping = false;
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       // Grain only needs film frame rate; the light leak follows every frame.
@@ -177,8 +179,15 @@ export function FilmLight() {
       previous = now;
       const target = journey.freeze ? 0 : clamp(Math.abs(journey.velocity) / 45);
       vel += (target - vel) * (1 - Math.exp(-8 * dt));
-      if (cut.strength < 0.001 && vel < 0.01 && now - last < 1000 / 24) return;
+      const idle = cut.strength < 0.001 && vel < 0.01;
+      if (idle && now - last < 1000 / FILM_GRAIN.idleFps) return;
       last = now;
+      // A resting page past the story (contact form, footer) stops redrawing; scroll wakes it.
+      if (idle && p >= FILM_GRAIN.sleepFrom && !journey.freeze) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        sleeping = true;
+      }
       // The grain fades as the contact section takes over the page.
       const grain = 0.05 * (1 - 0.6 * ramp(p, 0.97, 1));
       gl.uniform1f(u.time, journey.freeze ? 0 : (now - start) / 1000);
@@ -190,8 +199,19 @@ export function FilmLight() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const unsubscribe = subscribe((progress) => { p = progress; });
+    const wake = () => {
+      if (!sleeping || document.hidden) return;
+      sleeping = false;
+      previous = 0;
+      raf = requestAnimationFrame(render);
+    };
+    const unsubscribe = subscribe((progress) => {
+      p = progress;
+      wake();
+    });
+    window.addEventListener("scroll", wake, { passive: true });
     const onVisibility = () => {
+      sleeping = false;
       cancelAnimationFrame(raf);
       raf = document.hidden ? 0 : requestAnimationFrame(render);
     };
@@ -202,6 +222,7 @@ export function FilmLight() {
       cancelAnimationFrame(raf);
       unsubscribe();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
