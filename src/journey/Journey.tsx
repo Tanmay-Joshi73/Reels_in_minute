@@ -28,6 +28,8 @@ import { Scene09EveryStage } from "./scenes/Scene09EveryStage";
 import { Loader, type LoaderHandle } from "./dom/Loader";
 import { SkipTarget } from "@/src/components/ui/SkipTarget";
 import { StaticJourney } from "./dom/StaticJourney";
+import { paletteAt } from "./colourScript";
+import { upgradeOn } from "./upgrades";
 
 const CanvasStage = dynamic(() => import("./stage/CanvasStage"), { ssr: false });
 // three.js and the post-processing chain stay out of the first bundle (scene 01 is plain DOM).
@@ -52,6 +54,10 @@ function hasWebGL() {
   }
 }
 
+
+// Colour script scratch (0-255), reused every frame.
+const GLOW = [0, 0, 0];
+const GRADE = [0, 0, 0];
 export function Journey() {
   const [mode, setMode] = useState<Mode>("pending");
   const [notice, setNotice] = useState<string | undefined>();
@@ -75,6 +81,7 @@ export function Journey() {
   const stageWrap = useRef<HTMLDivElement>(null);
   const storyStageRef = useRef<HTMLDivElement>(null);
   const afterglowRef = useRef<HTMLDivElement>(null);
+  const gradeRef = useRef<HTMLDivElement>(null);
   const loader = useRef<LoaderHandle>(null);
   const parts = useRef({ fonts: 0, video: 0, canvas: 0 });
 
@@ -210,6 +217,8 @@ export function Journey() {
     // - Hidden during the booking, arrival and laptop editor
     // - Fades in as the laptop hands off to the Craft workspace
     // - In Scene 10 (Your turn), dims and blurs into the backdrop
+    const colourScript = upgradeOn("colourScript");
+    let gradeKey = -1;
     const unsubFx = subscribe((p) => {
       if (storyStageRef.current) {
         const expansion = storyFrameExpansion(p);
@@ -217,6 +226,16 @@ export function Journey() {
         const radius = STORY_FRAME_RADIUS * (1 - expansion) / scale;
         storyStageRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         storyStageRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+      }
+      const grade = gradeRef.current;
+      if (grade && colourScript) {
+        paletteAt(p, GLOW, GRADE);
+        const key = ((GLOW[0] | 0) << 16) ^ ((GLOW[1] | 0) << 8) ^ (GLOW[2] | 0) ^ (((GRADE[0] | 0) * 7 + (GRADE[1] | 0) * 131 + (GRADE[2] | 0)) << 24);
+        if (key !== gradeKey) {
+          gradeKey = key;
+          grade.style.setProperty("--grade", `${GRADE[0] | 0} ${GRADE[1] | 0} ${GRADE[2] | 0}`);
+          grade.style.setProperty("--glow", `${GLOW[0] | 0} ${GLOW[1] | 0} ${GLOW[2] | 0}`);
+        }
       }
       const glow = afterglowRef.current;
       if (glow) {
@@ -343,6 +362,7 @@ export function Journey() {
         <Scene07Drop wallLead={rippleLead} deliveryPose={deliveryPose} video={dropReel} wallVideo={rippleReel} />
         <Scene08Ripple wallLead={rippleLead} leadVideo={rippleReel} dropVideo={dropReel} scroll={proofScroll} />
         <Scene09EveryStage />
+        <div ref={gradeRef} className="rim-grade" aria-hidden />
       </div>
 
       {mode === "3d" && <Scene06FilmTransfer card={transferCard} screen={comparisonScreen} />}

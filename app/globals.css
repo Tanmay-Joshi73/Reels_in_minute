@@ -263,6 +263,20 @@ html.lenis body {
   }
 }
 
+/* Colour script grade (Journey.tsx, colourScript.ts): the frame's edges sink into the chapter's
+   grade colour, with a faint wash of its glow. Above the scenes, below the nav and film light. */
+.rim-grade {
+  --grade: 14 14 16;
+  --glow: 255 90 95;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 50% 45%, transparent 62%, rgb(var(--grade) / 0.55) 100%),
+    radial-gradient(70% 55% at 50% 100%, rgb(var(--glow) / 0.05), transparent 70%);
+}
+
 /* Craft afterglow (Journey.tsx, CRAFT_AFTERGLOW): the black hole's finale pink + blue, lingering. */
 .rim-craft-afterglow {
   position: fixed;

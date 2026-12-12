@@ -19,7 +19,7 @@ export const UPGRADES = {
   /** B: magnetic pull, pointer-following glow and press feedback on the main controls. */
   magnetic: { enabled: true, low: false, motion: true },
   /** A: one colour script across the chapters (vignette and 3D background grade). */
-  colourScript: { enabled: true, low: true, motion: false },
+  colourScript: { enabled: true, low: false, motion: false },
   /** E: a soft pulse when the black hole's polygon core forms. */
   horizonPulse: { enabled: true, low: true, motion: true },
   /** E: an iris opens Drop out of the black hole's centre. */

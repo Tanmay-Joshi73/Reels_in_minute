@@ -13,6 +13,8 @@ import { Rig } from "./Rig";
 import { Beam, Floor, Lights, Props } from "./Studio";
 import { HeroScreen } from "./HeroScreen";
 import { Phone } from "./Phone";
+import { paletteAt } from "../colourScript";
+import { upgradeOn } from "../upgrades";
 
 type Props = {
   comparisonScreen: RefObject<ScreenQuad | null>;
@@ -89,11 +91,33 @@ export default function CanvasStage({ comparisonScreen, deliveryPose, tier, font
       <HeroScreen comparisonScreen={comparisonScreen} video={video} fonts={fonts} />
       <Phone fonts={fonts} deliveryPose={deliveryPose} video={video} />
       <VideoGate video={video} />
+      <Grade />
       <RenderGate />
       <FirstFrame onReady={onReady} />
       {debug ? <DebugProbe video={video} /> : null}
     </Canvas>
   );
+}
+
+const GLOW = [0, 0, 0];
+const GRADE = [0, 0, 0];
+
+/** Colour script: the background and fog take the chapter's grade colour (colourScript.ts). */
+function Grade() {
+  const scene = useThree((s) => s.scene);
+  const last = useRef(-1);
+  const on = useRef(upgradeOn("colourScript"));
+  useFrame(() => {
+    if (!on.current) return;
+    paletteAt(journey.current, GLOW, GRADE);
+    const key = ((GRADE[0] | 0) << 16) | ((GRADE[1] | 0) << 8) | (GRADE[2] | 0);
+    if (key === last.current) return;
+    last.current = key;
+    const bg = scene.background;
+    if (bg instanceof THREE.Color) bg.setRGB(GRADE[0] / 255, GRADE[1] / 255, GRADE[2] / 255, THREE.SRGBColorSpace);
+    if (scene.fog) scene.fog.color.setRGB(GRADE[0] / 255, GRADE[1] / 255, GRADE[2] / 255, THREE.SRGBColorSpace);
+  }, -1);
+  return null;
 }
 
 /** Play the clip only while the stage is actually visible (it is hidden for most of the story). */
