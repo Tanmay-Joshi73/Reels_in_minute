@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -424,10 +424,13 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     check(journey.current);
     return subscribe(check);
   }, []);
-  return near ? <BinaryHoleStage videoRef={videoRef} /> : null;
+  // A lost GPU context hides the hole; once the browser restores it, remount with a fresh renderer.
+  const [generation, setGeneration] = useState(0);
+  const onRestored = useCallback(() => setGeneration((g) => g + 1), []);
+  return near ? <BinaryHoleStage key={generation} videoRef={videoRef} onRestored={onRestored} /> : null;
 }
 
-function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
+function BinaryHoleStage({ videoRef, onRestored }: { videoRef: RefObject<HTMLVideoElement | null>; onRestored: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const bitsRef = useRef<HTMLSpanElement>(null);
@@ -574,8 +577,20 @@ function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | 
       centreX: 0, centreY: 0, aspect: 1, pixelScale: 1, intensity: 1, haze: 0, accent, accent2,
     };
 
+    let lost = false;
+    const onLost = (event: Event) => {
+      event.preventDefault(); // allows the browser to restore the context
+      lost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      root.style.visibility = "hidden";
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
     const render = (now: number) => {
       raf = 0;
+      if (lost) return;
       const opacity = visibility(p);
       root.style.opacity = String(opacity);
       root.style.visibility = opacity > 0.001 ? "visible" : "hidden";
@@ -748,7 +763,7 @@ function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | 
       raf = requestAnimationFrame(render);
     };
     const wake = () => {
-      if (!raf) raf = requestAnimationFrame(render);
+      if (!raf && !lost) raf = requestAnimationFrame(render);
     };
     // Compile the tunnel and background shaders in parallel (KHR_parallel_shader_compile where
     // available) as soon as the hole mounts, well before the dive reaches it.
@@ -761,6 +776,8 @@ function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | 
     document.addEventListener("visibilitychange", wake);
 
     return () => {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       cancelAnimationFrame(raf);
       unsubscribe();
       window.removeEventListener("resize", resize);
@@ -779,7 +796,7 @@ function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | 
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [videoRef]);
+  }, [videoRef, onRestored]);
 
   return (
     <div ref={rootRef} className="rim-binary-hole" aria-hidden="true">
