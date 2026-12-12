@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { numbers, services, site, whatsappLink, work } from "@/src/content/siteContent";
 import { EnquiryForm } from "@/src/components/home/EnquiryForm";
+import { EndState } from "@/src/journey/dom/EndState";
 
 /** Scene 10: the journey hands off to normal document flow here. */
 export function Scene10Contact() {
@@ -29,6 +30,7 @@ export function Scene10Contact() {
         <p className="reveal-field mt-6 max-w-2xl text-lg leading-relaxed text-bone/70">
           Tell us the date. We&apos;ll have it on the feed that night.
         </p>
+        <EndState />
 
         {/* Since 2003 heritage band */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-ink-2/80 px-5 py-4">
@@ -43,7 +45,7 @@ export function Scene10Contact() {
         </div>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-line bg-ink-2 p-6 sm:p-10 lg:col-span-8">
+          <div className="rim-focus-light rounded-xl border border-line bg-ink-2 p-6 sm:p-10 lg:col-span-8">
             <EnquiryForm />
           </div>
 

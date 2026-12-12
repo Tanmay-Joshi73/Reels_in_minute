@@ -28,7 +28,7 @@ type State =
  * no backend; the brief is assembled into a pre-filled WhatsApp message
  * (primary) or an email draft (secondary). Required: name, phone, event.
  */
-export function EnquiryForm() {
+export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -128,10 +128,11 @@ export function EnquiryForm() {
   const pending = state.kind === "pending";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby="form-note">
-      <TextField name="name" label="Your name" required autoComplete="name" error={errors.name} onBlur={onBlur} />
-      <TextField name="phone" label="Phone" type="tel" required autoComplete="tel" inputMode="tel" error={errors.phone} onBlur={onBlur} />
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby={`${idPrefix}form-note`}>
+      <TextField prefix={idPrefix} name="name" label="Your name" required autoComplete="name" error={errors.name} onBlur={onBlur} />
+      <TextField prefix={idPrefix} name="phone" label="Phone" type="tel" required autoComplete="tel" inputMode="tel" error={errors.phone} onBlur={onBlur} />
       <TextField
+        prefix={idPrefix}
         name="event"
         label="Event or organisation"
         required
@@ -140,8 +141,8 @@ export function EnquiryForm() {
         onBlur={onBlur}
         wide
       />
-      <TextField name="date" label="Date" type="date" className="[color-scheme:dark]" />
-      <TextField name="venue" label="Venue or city" placeholder="Pune" />
+      <TextField prefix={idPrefix} name="date" label="Date" type="date" className="[color-scheme:dark]" />
+      <TextField prefix={idPrefix} name="venue" label="Venue or city" placeholder="Pune" />
       <label className="reveal-field block">
         <span className={labelCls}>Type of reel</span>
         <select name="type" defaultValue={enquiryTypes[0]} className={`${field} border-line-strong`}>
@@ -199,7 +200,7 @@ export function EnquiryForm() {
           Send by email
         </button>
       </div>
-      <p id="form-note" className="text-xs text-mute sm:col-span-2">
+      <p id={`${idPrefix}form-note`} className="text-xs text-mute sm:col-span-2">
         * Required. Nothing is sent until you press send in WhatsApp or your email app.
       </p>
     </form>
@@ -209,6 +210,7 @@ export function EnquiryForm() {
 function TextField({
   name,
   label,
+  prefix = "",
   required,
   error,
   wide,
@@ -218,13 +220,14 @@ function TextField({
 }: {
   name: string;
   label: string;
+  prefix?: string;
   required?: boolean;
   error?: string;
   wide?: boolean;
   className?: string;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onBlur">) {
-  const id = `f-${name}`;
+  const id = `${prefix}f-${name}`;
   return (
     <div className={`reveal-field ${wide ? "sm:col-span-2" : ""}`}>
       <label htmlFor={id} className={labelCls}>
