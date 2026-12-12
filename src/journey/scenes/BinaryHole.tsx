@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -9,7 +9,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { BINARY_HOLE } from "../timeline";
-import { HOLE_CONFIG, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
+import { HOLE_CONFIG, HOLE_MOUNT, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
 import { createGirderTunnel } from "./girderTunnel";
 import "./BinaryHole.css";
 
@@ -406,21 +406,44 @@ void main() {
 }`,
 };
 
+/** Mounts the black hole (and its renderer) only near its window in the story; see HOLE_MOUNT. */
 export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const start = BINARY_HOLE.zoom[0] - HOLE_MOUNT.before;
+    const end = BINARY_HOLE.fadeOut[1] + HOLE_MOUNT.after;
+    let current = false;
+    const check = (p: number) => {
+      const pad = current ? HOLE_MOUNT.hysteresis : 0;
+      const next = p > start - pad && p < end + pad;
+      if (next !== current) {
+        current = next;
+        setNear(next);
+      }
+    };
+    check(journey.current);
+    return subscribe(check);
+  }, []);
+  return near ? <BinaryHoleStage videoRef={videoRef} /> : null;
+}
+
+function BinaryHoleStage({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const bitsRef = useRef<HTMLSpanElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
-    const canvas = canvasRef.current;
-    if (!root || !canvas) return;
+    if (!root) return;
+    // A fresh canvas per mount: the old one's context is force-lost on unmount, so it can't be reused.
+    const canvas = document.createElement("canvas");
+    root.prepend(canvas);
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: true, stencil: false, powerPreference: "high-performance" });
     } catch {
+      canvas.remove();
       return;
     }
     // The shader's colours go to the screen as they are (no tone mapping or sRGB encode).
@@ -727,6 +750,9 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     const wake = () => {
       if (!raf) raf = requestAnimationFrame(render);
     };
+    // Compile the tunnel and background shaders in parallel (KHR_parallel_shader_compile where
+    // available) as soon as the hole mounts, well before the dive reaches it.
+    renderer.compileAsync(scene, camera).catch(() => {});
 
     const unsubscribe = subscribe((progress) => {
       p = progress;
@@ -749,12 +775,14 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       finish.dispose();
       composer.dispose();
       renderer.dispose();
+      // Release the GPU context now rather than whenever the canvas is garbage-collected.
+      renderer.forceContextLoss();
+      canvas.remove();
     };
   }, [videoRef]);
 
   return (
     <div ref={rootRef} className="rim-binary-hole" aria-hidden="true">
-      <canvas ref={canvasRef} />
       <div className="rim-binary-hud">
         <p>
           <span ref={statusRef}>Decoding frame</span>

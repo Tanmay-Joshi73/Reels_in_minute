@@ -49,16 +49,23 @@ class ChassisFallback extends Component<{ children: ReactNode }, { failed: boole
   }
 }
 
+/** Progress band (master p) in which the laptop model's canvas exists: the editor, through the dive. */
+const CHASSIS_MOUNT = [0.105, 0.39] as const;
+
 export function LaptopChassis() {
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const showModel = useCallback(() => setReady(true), []);
-  useEffect(() => {
-    if (mounted) return;
-    return subscribe((p) => {
-      if (p >= 0.115 && p < 0.39) setMounted(true);
-    });
-  }, [mounted]);
+  // Mounted only around the editor scenes; unmounting releases its WebGL context (the model stays cached).
+  useEffect(
+    () =>
+      subscribe((p) => {
+        const next = p >= CHASSIS_MOUNT[0] && p < CHASSIS_MOUNT[1];
+        setMounted((was) => (was === next ? was : next));
+        if (!next) setReady(false);
+      }),
+    [],
+  );
 
   return (
     <div className="rim-editor-model" data-loaded={ready} aria-hidden="true">

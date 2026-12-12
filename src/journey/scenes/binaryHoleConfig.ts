@@ -250,6 +250,14 @@ export const SAFETY = {
   fastBloom: 0.5,
 } as const;
 
+/**
+ * The black hole has its own WebGL renderer. It exists only near its window: mounted this far (in
+ * master p) before BINARY_HOLE.zoom starts, unmounted (renderer and context released) once p
+ * leaves the band widened by `hysteresis`. Mounting also starts compiling its shaders off the main
+ * thread, so the dive does not hitch.
+ */
+export const HOLE_MOUNT = { before: 0.05, after: 0.05, hysteresis: 0.01 } as const;
+
 /** Quality tiers. The renderer steps down a tier if frames stay slow. Flags: 1 = on, 0 = off. */
 export const QUALITY = [
   { name: "low", canvasScale: 0.5, detail: 0.45, particles: 0.35, rings: 10, spill: 0, env: 0, flare: 0, blur: 0 },
