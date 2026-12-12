@@ -9,6 +9,18 @@ export const STORY_FRAME_RADIUS = 16;
 
 export const storyFrameExpansion = (p: number) => smooth(p, 0.151, 0.181);
 
+/**
+ * Opacity of the 3D stage (the R3F canvas) at p: hidden through the booking, arrival and laptop
+ * editor, in for the Craft workspace, out while the phone is handed over, dimmed at the end.
+ * The canvas skips rendering (and the clip pauses) whenever this is ~0.
+ */
+export function stageOpacity(p: number) {
+  const enter = smooth(p, 0.419, 0.54);
+  const dim = smooth(p, 0.9, 0.995);
+  return enter * (1 - 0.8 * dim) * (1 - windowed(p, PHONE_TO_HAND_START, 0.88, 0.011, 0.016));
+}
+export const STAGE_HIDDEN = 0.002;
+
 export const EDIT_HANDOFF_START = 0.349;
 export const EDIT_HANDOFF_END = 0.427;
 const TRANSFORM_START = 0.54;

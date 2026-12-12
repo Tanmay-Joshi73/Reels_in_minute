@@ -6,7 +6,7 @@ import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three";
 import { journey, type Tier } from "../store";
 import type { DeliveryPhonePose, ScreenQuad } from "../screenQuad";
-import { sceneAt } from "../timeline";
+import { sceneAt, STAGE_HIDDEN, stageOpacity } from "../timeline";
 import { createVideo, type VideoHandle } from "../video";
 import type { Fonts } from "../ui/panels";
 import { Rig } from "./Rig";
@@ -87,18 +87,36 @@ export default function CanvasStage({ comparisonScreen, deliveryPose, tier, font
       <HeroScreen comparisonScreen={comparisonScreen} video={video} fonts={fonts} />
       <Phone fonts={fonts} deliveryPose={deliveryPose} video={video} />
       <VideoGate video={video} />
+      <RenderGate />
       <FirstFrame onReady={onReady} />
       {debug ? <DebugProbe video={video} /> : null}
     </Canvas>
   );
 }
 
-/** Play the clip only while it is on screen (scenes 01–04). */
+/** Play the clip only while the stage is actually visible (it is hidden for most of the story). */
 function VideoGate({ video }: { video: VideoHandle | null }) {
   useFrame(() => {
     if (!video) return;
-    video.setActive(journey.current < 0.97 && !document.hidden);
+    video.setActive(journey.current < 0.97 && !document.hidden && stageOpacity(journey.current) > STAGE_HIDDEN);
   });
+  return null;
+}
+
+/**
+ * Takes over rendering (priority 1 runs after the Rig and every scene update): the frame loop keeps
+ * running, because the Rig drives the whole story's progress, but the scene is only drawn while the
+ * stage is visible. Everything is compiled once up front so the stage never hitches when it appears.
+ */
+function RenderGate() {
+  const compiled = useRef(false);
+  useFrame(({ gl, scene, camera }) => {
+    if (!compiled.current) {
+      compiled.current = true;
+      gl.compile(scene, camera);
+    }
+    if (stageOpacity(journey.current) > STAGE_HIDDEN || !journey.canvasReady) gl.render(scene, camera);
+  }, 1);
   return null;
 }
 

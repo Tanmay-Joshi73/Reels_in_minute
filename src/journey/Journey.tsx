@@ -8,8 +8,8 @@ import { useLenis, useReducedMotion } from "@/src/components/motion/SmoothScroll
 import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrollSettings";
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
-import { smooth, windowed } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, PHONE_TO_HAND_START, RIPPLE_LOGOS_START, SCENES, scrollToP, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { smooth } from "./math";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { RimClock } from "./dom/RimClock";
@@ -202,7 +202,6 @@ export function Journey() {
     // - Fades in as the laptop hands off to the Craft workspace
     // - In Scene 10 (Your turn), dims and blurs into the backdrop
     const unsubFx = subscribe((p) => {
-      const enter = smooth(p, 0.419, 0.54);
       if (storyStageRef.current) {
         const expansion = storyFrameExpansion(p);
         const scale = STORY_FRAME_SCALE + (1 - STORY_FRAME_SCALE) * expansion;
@@ -212,9 +211,8 @@ export function Journey() {
       }
       const el = stageWrap.current;
       if (!el) return;
-      const dim = smooth(p, 0.9, 0.995);
-      const blur = 14 * dim;
-      el.style.opacity = String(enter * (1 - 0.8 * dim) * (1 - windowed(p, PHONE_TO_HAND_START, 0.88, 0.011, 0.016)));
+      const blur = 14 * smooth(p, 0.9, 0.995);
+      el.style.opacity = String(stageOpacity(p));
       el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     });
 
