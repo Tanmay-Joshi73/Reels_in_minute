@@ -9,7 +9,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { BINARY_HOLE } from "../timeline";
-import { HOLE_CONFIG, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
+import { HOLE_CONFIG, HOLE_PHASES, HOLE_STAGES, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
 import { createGirderTunnel } from "./girderTunnel";
 import "./BinaryHole.css";
 
@@ -523,6 +523,19 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     let raf = 0;
     let previous = 0;
     let vel = 0;
+    // Photosensitivity guard state (see SAFETY in binaryHoleConfig.ts).
+    let lastTravel = 0;
+    let tunnelSpeed = 0;
+    let envStart = -1e9;
+    let parked = 0;
+    let lastPass = 0;
+    const envelope = (now: number) => {
+      const s = (now - envStart) / 1000;
+      if (s < 0) return 0;
+      if (s < SAFETY.attack) return s / SAFETY.attack;
+      if (s < SAFETY.attack + SAFETY.hold) return 1;
+      return Math.max(0, 1 - (s - SAFETY.attack - SAFETY.hold) / SAFETY.release);
+    };
     let shown = "";
 
     const visibility = (progress: number) =>
@@ -534,7 +547,7 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
     const accent: [number, number, number] = [0, 0, 0];
     const accent2: [number, number, number] = [0, 0, 0];
     const frame = {
-      time: 0, t: 0, travel: 0, polygon: 0, rings: 0, coreAngle: 0, coreDark: 0, visible: 0, glints: 0, lit: 0, twist: 0, roll: 0, warp: 0,
+      time: 0, t: 0, travel: 0, polygon: 0, rings: 0, coreAngle: 0, coreDark: 0, visible: 0, glints: 0, lit: 0, twist: 0, racing: 0, roll: 0, warp: 0,
       centreX: 0, centreY: 0, aspect: 1, pixelScale: 1, intensity: 1, haze: 0, accent, accent2,
     };
 
@@ -638,7 +651,21 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       uniforms.uHaze.value = haze;
       uniforms.uZoom.value = zoom;
       uniforms.uCore.value = pull * (1 - through);
-      uniforms.uFlash.value = bump(t, S.through[0], S.through[1]) * HOLE_CONFIG.flash * intensity;
+      // Pass-through flash: a timed envelope fired when the scroll crosses the window (at most once
+      // per SAFETY.refractory), or a rate-limited level while the scroll is parked inside it.
+      const travelling = performance.now() < journey.travelUntil;
+      const pass = travelling ? 0 : bump(t, S.through[0], S.through[1]);
+      if (frozen || dt === 0) parked = pass;
+      else parked += clamp(pass - parked, -SAFETY.flashFall * dt, SAFETY.flashRise * dt);
+      if (!frozen && !travelling && pass > 0.35 && lastPass <= 0.35 && now - envStart > SAFETY.refractory * 1000) envStart = now;
+      lastPass = pass;
+      const passFlash = Math.max(parked, travelling ? 0 : envelope(now));
+      uniforms.uFlash.value = passFlash * HOLE_CONFIG.flash * intensity;
+      // How fast the tunnel is racing (modules per second): near pieces dim and bloom eases off.
+      const rawSpeed = dt > 0 && !frozen ? Math.abs(travel - lastTravel) / dt : 0;
+      lastTravel = travel;
+      tunnelSpeed += (rawSpeed - tunnelSpeed) * (1 - Math.exp(-8 * dt));
+      const racing = frozen ? 0 : smooth(tunnelSpeed, SAFETY.speedCalm, SAFETY.speedFast);
       uniforms.uTunnel.value = HOLE_CONFIG.tunnel.intensity * smooth(fall, 0, 0.25) * (1 - swallow) * intensity;
 
       frame.time = time;
@@ -662,6 +689,7 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       frame.aspect = vw / vh;
       frame.pixelScale = pixelScale;
       frame.intensity = intensity;
+      frame.racing = racing;
       frame.haze = haze;
       const stageBloom = stageColor(t, accent, accent2);
       uniforms.uAccent.value.set(accent[0], accent[1], accent[2]);
@@ -675,11 +703,11 @@ export function BinaryHole({ videoRef }: { videoRef: RefObject<HTMLVideoElement 
       finish.uniforms.uBlur.value = reduced ? 0 : POST.motionBlur * qf.blur * (0.25 * fall + vel) * (1 - swallow);
       finish.uniforms.uGrade.value = POST.grade * smooth(t, 0.05, 0.3);
       finish.uniforms.uTint.value.set(accent[0], accent[1], accent[2]);
-      const whiteOut = bump(t, S.through[0], S.through[1]);
+      const whiteOut = passFlash;
       finish.uniforms.uRainbow.value = POST.rainbow.strength * smooth(t, 0.02, 0.2) * (1 - whiteOut) * intensity;
       finish.uniforms.uWhite.value = POST.whiteOut * whiteOut * whiteOut * intensity;
 
-      bloom.strength = POST.bloom.strength * stageBloom * intensity;
+      bloom.strength = POST.bloom.strength * stageBloom * intensity * lerp(1, SAFETY.fastBloom, racing);
       finish.uniforms.uTime.value = time;
       composer.render();
 

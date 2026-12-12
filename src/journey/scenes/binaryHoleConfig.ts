@@ -217,8 +217,37 @@ export const POST = {
   grade: 0.55,
   /** The big rainbow ring around the frame: radius and width (fraction of vh from the centre), strength. */
   rainbow: { radius: 0.47, width: 0.1, strength: 1.3 },
-  /** White-out while passing through the centre (0–1 at its peak). */
-  whiteOut: 0.8,
+  /** White-out while passing through the centre (0–1 at its peak). Kept below full white (SAFETY). */
+  whiteOut: 0.6,
+} as const;
+
+/**
+ * Photosensitivity guard (WCAG 2.3.1: no more than 3 flashes in any second, whatever the scroll does).
+ * Measured with scripts/flash-check.mjs + scripts/flash-analyse.py.
+ *  - The pass-through white-out and flash play as a timed envelope once the scroll crosses them,
+ *    at most once per `refractory` seconds, so a fast scroll or a scrub cannot strobe them.
+ *    Parking the scroll inside the window still shows them (rate-limited by flashRise / flashFall).
+ *  - When the tunnel races (fast scroll), pieces close to the camera dim and the bloom eases off, so
+ *    big bright lights whipping past cannot pulse the whole frame.
+ *  - During nav travel (Book a shoot, Skip story, chapter jumps) the flashes are held at 0.
+ */
+export const SAFETY = {
+  /** Envelope (seconds): attack, hold, release; and the minimum gap before it can fire again. */
+  attack: 0.14,
+  hold: 0.08,
+  release: 0.5,
+  refractory: 1.2,
+  /** Rate limit (full scale per second) when the scroll is parked inside the window. */
+  flashRise: 2.2,
+  flashFall: 1.6,
+  /** Tunnel speed (modules per second) where the near-camera dimming starts and is full. */
+  speedCalm: 5,
+  speedFast: 16,
+  /** Distance (world units) over which pieces in front of the camera dim at full speed, and how much. */
+  nearFade: 4.5,
+  nearDim: 0.85,
+  /** Bloom kept at full speed (fraction). */
+  fastBloom: 0.5,
 } as const;
 
 /** Quality tiers. The renderer steps down a tier if frames stay slow. Flags: 1 = on, 0 = off. */

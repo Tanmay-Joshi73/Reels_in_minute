@@ -32,7 +32,7 @@
  * Three draw calls: the modules, the rings and the particles. No per-frame allocations.
  */
 import * as THREE from "three";
-import { HOLE_STAGES, POLYGON, STRUCTURE } from "./binaryHoleConfig";
+import { HOLE_STAGES, POLYGON, SAFETY, STRUCTURE } from "./binaryHoleConfig";
 
 const BOX_VERTEX = `
 #define PI 3.14159265
@@ -215,6 +215,9 @@ uniform float uStreak;
 uniform float uEnv;
 uniform float uGlass;
 uniform float uLit;
+uniform float uRacing;
+uniform float uNearFade;
+uniform float uNearDim;
 
 varying vec3 vNormal;
 varying vec3 vView;
@@ -370,6 +373,8 @@ void main() {
   float f = exp(-vDepth * uFog);
   col = col * f + uAccent * uHaze * (1.0 - f);
   col *= uIntensity * smoothstep(0.0, 0.35, vKeep);
+  // Photosensitivity guard: while the tunnel races, pieces close to the camera dim.
+  col *= 1.0 - uRacing * uNearDim * (1.0 - smoothstep(0.3, uNearFade, vDepth));
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -628,6 +633,8 @@ export type TunnelFrame = {
   lit: number;
   /** 0 → 1: the straight lattice starts to spiral (STRUCTURE.twistPerModule → twistFinale). */
   twist: number;
+  /** 0 → 1: how fast the tunnel is racing (SAFETY.speedCalm → speedFast); near pieces dim. */
+  racing: number;
   accent: [number, number, number];
   accent2: [number, number, number];
 };
@@ -653,6 +660,9 @@ export function createGirderTunnel() {
     uVis: { value: 0 },
     uGlints: { value: 0 },
     uLit: { value: 1 },
+    uRacing: { value: 0 },
+    uNearFade: { value: SAFETY.nearFade as number },
+    uNearDim: { value: SAFETY.nearDim as number },
     uCentre: { value: centre },
     uAccent: { value: accent },
     uAccent2: { value: accent2 },
@@ -812,6 +822,7 @@ export function createGirderTunnel() {
       shared.uRoll.value = f.roll;
       shared.uVis.value = f.visible;
       shared.uGlints.value = f.glints;
+      shared.uRacing.value = f.racing;
       shared.uLit.value = f.lit;
       centre.set(f.centreX, f.centreY);
       accent.set(...f.accent);

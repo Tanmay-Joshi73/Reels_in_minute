@@ -171,6 +171,8 @@ export function FilmLight() {
       raf = requestAnimationFrame(render);
       // Grain only needs film frame rate; the light leak follows every frame.
       const cut = cutAt(p);
+      // Photosensitivity guard: no light-leak cuts while a nav jump races through the story.
+      if (performance.now() < journey.travelUntil) cut.strength = 0;
       const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0;
       previous = now;
       const target = journey.freeze ? 0 : clamp(Math.abs(journey.velocity) / 45);
