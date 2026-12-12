@@ -17,6 +17,10 @@ export const journey = {
   /** Snap current to target on the next frame (used by ?p= and anchor jumps on load). */
   snap: false,
   tier: "desktop" as Tier,
+  /** Quality tier for Phase 4 upgrades: low on phones or once the stage's frame rate declined. */
+  quality: "high" as "high" | "low",
+  /** Set when the stage's PerformanceMonitor declined (sticky for the visit). */
+  declined: false,
   /** Manual divider position in scene 03 (null = follow scroll). */
   splitOverride: null as number | null,
   splitWeight: 0,

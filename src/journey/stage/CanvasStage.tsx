@@ -68,6 +68,8 @@ export default function CanvasStage({ comparisonScreen, deliveryPose, tier, font
 
       <PerformanceMonitor
         onDecline={() => {
+          journey.declined = true;
+          journey.quality = "low";
           setDpr(1);
           setReflect(false);
         }}

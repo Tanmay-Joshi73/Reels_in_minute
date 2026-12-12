@@ -106,6 +106,7 @@ export function Journey() {
     }
     const t = detectTier();
     journey.tier = t;
+    journey.quality = t === "mobile" ? "low" : "high";
     setTier(t);
     setMode("3d");
 
@@ -250,6 +251,7 @@ export function Journey() {
       const t = detectTier();
       if (t !== journey.tier) {
         journey.tier = t;
+        journey.quality = t === "mobile" || journey.declined ? "low" : "high";
         setTier(t);
       }
       ScrollTrigger.refresh();
