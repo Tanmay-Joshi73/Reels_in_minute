@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { stagePanels } from "@/src/content/siteContent";
 import { ramp, windowed } from "../math";
 import { subscribe } from "../store";
+import { whenPageLoaded } from "../media";
 
 export function Scene09EveryStage() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -13,6 +14,16 @@ export function Scene09EveryStage() {
 
   // The panel clips decode only while the scene is on screen (they used to autoplay from page load).
   const playing = useRef(false);
+  // Posters are set after the page has loaded (six images nobody sees until p 0.865).
+  useEffect(
+    () =>
+      whenPageLoaded(() => {
+        rootRef.current?.querySelectorAll<HTMLVideoElement>("video[data-poster]").forEach((v) => {
+          v.poster = v.dataset.poster ?? "";
+        });
+      }),
+    [],
+  );
   useEffect(() => subscribe((p) => {
     if (rootRef.current) {
       const vis = windowed(p, 0.865, 0.975, 0.012, 0.012);
@@ -65,7 +76,7 @@ export function Scene09EveryStage() {
                 loop
                 playsInline
                 preload="none"
-                poster={panel.poster}
+                data-poster={panel.poster}
               >
                 <source src={panel.video} type="video/mp4" />
               </video>

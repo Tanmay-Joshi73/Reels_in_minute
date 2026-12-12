@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import dynamic from "next/dynamic";
 import { AudioLines, Clapperboard, Film, Scissors, Type } from "lucide-react";
 import { ramp, smooth, windowed } from "../math";
 import { subscribe } from "../store";
+import { useDeferredPreload } from "../media";
 import { BINARY_HOLE, EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
-import { LaptopChassis } from "./MomentLaptopChassis";
+
+// The laptop model (R3F + drei) loads after hydration; its poster stands in meanwhile.
+const LaptopChassis = dynamic(() => import("./MomentLaptopChassis").then((m) => m.LaptopChassis), {
+  ssr: false,
+  loading: () => <div className="rim-editor-model" data-loaded="false" aria-hidden="true" />,
+});
 import "./Scene03Moment.css";
 
 const TRACKS = [
@@ -25,6 +32,8 @@ export function Scene03Moment({ monitorRef, videoRef }: {
   const layoutRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
+
+  useDeferredPreload(videoRef, "auto");
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -153,7 +162,7 @@ export function Scene03Moment({ monitorRef, videoRef }: {
 
               <div ref={monitorRef} className="rim-editor-monitor">
                 <div className="rim-editor-preview">
-                  <video ref={videoRef} poster="/media/raw.jpg" preload="auto" muted playsInline aria-hidden="true">
+                  <video ref={videoRef} poster="/media/raw.jpg" preload="none" muted playsInline aria-hidden="true">
                     <source src="/media/raw-720.mp4" type="video/mp4" />
                     <source src="/media/raw-720.webm" type="video/webm" />
                   </video>

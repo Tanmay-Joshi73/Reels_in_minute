@@ -106,15 +106,10 @@ function VideoGate({ video }: { video: VideoHandle | null }) {
 /**
  * Takes over rendering (priority 1 runs after the Rig and every scene update): the frame loop keeps
  * running, because the Rig drives the whole story's progress, but the scene is only drawn while the
- * stage is visible. Everything is compiled once up front so the stage never hitches when it appears.
+ * stage is visible. The first frame is always drawn, which compiles the stage's shaders.
  */
 function RenderGate() {
-  const compiled = useRef(false);
   useFrame(({ gl, scene, camera }) => {
-    if (!compiled.current) {
-      compiled.current = true;
-      gl.compile(scene, camera);
-    }
     if (stageOpacity(journey.current) > STAGE_HIDDEN || !journey.canvasReady) gl.render(scene, camera);
   }, 1);
   return null;

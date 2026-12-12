@@ -29,7 +29,11 @@ export function pickSource(tier: Tier) {
 export function createVideo(tier: Tier): VideoHandle {
   const { src } = pickSource(tier);
   const el = document.createElement("video");
-  el.src = src;
+  // The clip is first seen at p 0.42: start downloading it only after the page has loaded, so it
+  // does not compete with scene 01's images on a slow connection.
+  const attach = () => {
+    if (!disposed && !el.src) el.src = src;
+  };
   el.muted = true;
   el.loop = true;
   el.playsInline = true;
@@ -46,6 +50,8 @@ export function createVideo(tier: Tier): VideoHandle {
   let active = false;
   let rvfc = 0;
   let disposed = false;
+  if (document.readyState === "complete") attach();
+  else window.addEventListener("load", attach, { once: true });
 
   // Render a canvas frame only when the video produces a new frame.
   const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
@@ -61,7 +67,7 @@ export function createVideo(tier: Tier): VideoHandle {
     if (el.readyState >= 2) done();
     el.addEventListener("loadeddata", done, { once: true });
     el.addEventListener("error", done, { once: true });
-    setTimeout(done, 8000);
+    setTimeout(done, 12000);
   });
 
   el.addEventListener("seeked", () => journey.invalidate());
@@ -88,6 +94,7 @@ export function createVideo(tier: Tier): VideoHandle {
 
   const dispose = () => {
     disposed = true;
+    window.removeEventListener("load", attach);
     setActive(false);
     texture.dispose();
     el.removeAttribute("src");

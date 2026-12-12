@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, Heart, MessageCircle, Send } from "lucide-react";
 import { easeOutBack, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
+import { useDeferredPreload } from "../media";
 import { projectiveTransform, type DeliveryPhonePose, type ScreenQuad } from "../screenQuad";
 import { DROP_DELIVERED, DROP_TO_RIPPLE_END, PHONE_TO_HAND_END, PHONE_TO_HAND_START } from "../timeline";
 import "./Scene07Drop.css";
@@ -47,6 +48,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
   const phone = useRef<HTMLDivElement>(null);
   const steps = useRef<(HTMLLIElement | null)[]>([]);
   const counts = useRef<(HTMLSpanElement | null)[]>([]);
+  useDeferredPreload(video, "metadata");
 
   useEffect(() => {
     const frame = scene.current;
@@ -191,7 +193,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
         </div>
         <div ref={phone} className="rim-drop-handset">
           <div className="rim-drop-display">
-            <video ref={video} muted playsInline loop preload="metadata" poster="/media/edited.jpg" aria-label="Finished vertical reel">
+            <video ref={video} muted playsInline loop preload="none" poster="/media/edited.jpg" aria-label="Finished vertical reel">
               <source src="/media/edited-720.mp4" type="video/mp4" />
               <source src="/media/edited-720.webm" type="video/webm" />
             </video>

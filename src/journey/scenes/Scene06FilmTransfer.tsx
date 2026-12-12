@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { lerp, smooth } from "../math";
 import { projectiveTransform, type ScreenQuad } from "../screenQuad";
 import { journey, subscribe } from "../store";
+import { useDeferredPreload } from "../media";
 import { FILM_TRANSFER_END, FILM_TRANSFER_LAND, FILM_TRANSFER_START, pToScroll } from "../timeline";
 import "./Scene06FilmTransfer.css";
 
@@ -22,6 +23,8 @@ export function Scene06FilmTransfer({ card, screen }: {
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+
+  useDeferredPreload(video, "metadata");
 
   useEffect(() => {
     const tile = frame.current;
@@ -91,7 +94,7 @@ export function Scene06FilmTransfer({ card, screen }: {
 
   return (
     <div ref={frame} className="rim-film-transfer" aria-hidden="true">
-      <video ref={video} poster="/media/filmstrip/lights.webp" muted loop playsInline preload="metadata">
+      <video ref={video} poster="/media/filmstrip/lights.webp" muted loop playsInline preload="none">
         <source src="/media/filmstrip/lights-transfer.webm" type="video/webm" />
         <source src="/media/filmstrip/lights-transfer.mp4" type="video/mp4" />
       </video>

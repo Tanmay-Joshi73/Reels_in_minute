@@ -15,7 +15,6 @@ import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
 import { RimClock } from "./dom/RimClock";
 import { FilmLight } from "./dom/FilmLight";
-import { BinaryHole } from "./scenes/BinaryHole";
 import { Scene01Call } from "./scenes/Scene01Call";
 import { Scene02Arrival } from "./scenes/Scene02Arrival";
 import { Scene03Moment } from "./scenes/Scene03Moment";
@@ -31,6 +30,8 @@ import { SkipTarget } from "@/src/components/ui/SkipTarget";
 import { StaticJourney } from "./dom/StaticJourney";
 
 const CanvasStage = dynamic(() => import("./stage/CanvasStage"), { ssr: false });
+// three.js and the post-processing chain stay out of the first bundle (scene 01 is plain DOM).
+const BinaryHole = dynamic(() => import("./scenes/BinaryHole").then((m) => m.BinaryHole), { ssr: false });
 
 type Mode = "pending" | "3d" | "static";
 
@@ -78,8 +79,10 @@ export function Journey() {
 
   const report = useCallback(() => {
     const { fonts: f, video, canvas } = parts.current;
-    loader.current?.set(f * 0.2 + video * 0.45 + canvas * 0.35);
-    if (f && video && canvas) {
+    loader.current?.set(f * 0.6 + video * 0.2 + canvas * 0.2);
+    // Scene 01 is plain DOM: reveal it as soon as the fonts are in. The 3D stage is hidden until
+    // p 0.42, so its canvas and clip keep loading behind the story (they used to hold the loader).
+    if (f) {
       loader.current?.done();
       startIntro();
     }
