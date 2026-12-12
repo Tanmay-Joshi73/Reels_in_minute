@@ -12,6 +12,11 @@ export const Loader = forwardRef<LoaderHandle>(function Loader(_, ref) {
   const sweep = useRef<HTMLDivElement>(null);
   const shown = useRef(0);
   const finished = useRef(false);
+  const inerted = useRef<Element[]>([]);
+  const release = () => {
+    for (const el of inerted.current) el.removeAttribute("inert");
+    inerted.current = [];
+  };
 
   useEffect(() => {
     try {
@@ -22,6 +27,18 @@ export const Loader = forwardRef<LoaderHandle>(function Loader(_, ref) {
     } catch {
       // ignore storage errors
     }
+    // While the loader covers the page, nothing behind it can take focus or be read out.
+    if (!finished.current && root.current) {
+      for (let node: Element = root.current; node.parentElement && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling !== node && !sibling.hasAttribute("inert") && sibling.tagName !== "SCRIPT") {
+            sibling.setAttribute("inert", "");
+            inerted.current.push(sibling);
+          }
+        }
+      }
+    }
+    return release;
   }, []);
 
   useImperativeHandle(ref, () => ({
@@ -34,6 +51,7 @@ export const Loader = forwardRef<LoaderHandle>(function Loader(_, ref) {
     done() {
       if (finished.current) return;
       finished.current = true;
+      release();
       this.set(1);
       try {
         sessionStorage.setItem("rim_visited", "1");
@@ -60,8 +78,13 @@ export const Loader = forwardRef<LoaderHandle>(function Loader(_, ref) {
       ref={root}
       role="status"
       aria-label="Loading"
+      data-rim-loader
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-ink transition-opacity duration-600"
     >
+      {/* Without JavaScript the loader would never finish: don't show it at all. */}
+      <noscript>
+        <style>{"[data-rim-loader]{display:none!important}"}</style>
+      </noscript>
       {/* Stage light sweep across on 100% */}
       <div
         ref={sweep}
@@ -74,11 +97,11 @@ export const Loader = forwardRef<LoaderHandle>(function Loader(_, ref) {
             <span aria-hidden className="rec-dot size-2 rounded-full bg-tally" />
             REELS IN MINUTES
           </span>
-          <span ref={pct} className="font-mono text-sm font-bold text-bone tabular-nums">
+          <span ref={pct} aria-hidden className="font-mono text-sm font-bold text-bone tabular-nums">
             000
           </span>
         </div>
-        <div className="mt-4 h-[2px] w-full bg-white/10">
+        <div aria-hidden className="mt-4 h-[2px] w-full bg-white/10">
           <div
             ref={bar}
             className="h-[2px] w-full origin-left bg-tally transition-transform duration-300"
