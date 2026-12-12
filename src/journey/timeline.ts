@@ -54,6 +54,14 @@ export const DROP_TO_RIPPLE_END = 0.784;
 export const PROOF_FOCUS_START = DROP_TO_RIPPLE_END;
 export const PROOF_FOCUS_END = 0.832;
 export const RIPPLE_LOGOS_START = 0.862; // the strip rises in as the stats leave
+/**
+ * The logo strip is fixed and moved by story progress (it used to scroll with the page, which on
+ * shorter mobile scroll distances left it over the header and the Every stage heading).
+ * `at`: its top edge at RIPPLE_LOGOS_START, as a fraction of the viewport height.
+ * `travel`: viewport heights it rises per unit of scroll distance (the desktop scroll rate).
+ * `safeTop`: px under the header where it has fully faded out; it fades over `fade` px below that.
+ */
+export const RIPPLE_LOGOS = { at: 0.72, travel: 29.3, safeTop: 64, fade: 140 } as const;
 
 export type SceneId =
   | "call"

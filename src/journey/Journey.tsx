@@ -9,7 +9,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, RIPPLE_LOGOS, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -158,7 +158,6 @@ export function Journey() {
         onUpdate: (self) => setTarget(scrollToP(self.progress)),
         onRefresh: (self) => {
           journey.range = [self.start, self.end];
-          if (rippleLogos.current) rippleLogos.current.style.top = `${progressToScroll(RIPPLE_LOGOS_START) - self.start + window.innerHeight * 0.72}px`;
           setTarget(scrollToP(self.progress));
           setActiveChapter(chapterAt(scrollToP(self.progress)).index);
         },
@@ -213,6 +212,18 @@ export function Journey() {
         const radius = STORY_FRAME_RADIUS * (1 - expansion) / scale;
         storyStageRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         storyStageRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+      }
+      const logos = rippleLogos.current;
+      if (logos) {
+        const vh = window.innerHeight;
+        const top = vh * (RIPPLE_LOGOS.at - (pToScroll(p) - pToScroll(RIPPLE_LOGOS_START)) * RIPPLE_LOGOS.travel);
+        const fade = smooth(top, RIPPLE_LOGOS.safeTop, RIPPLE_LOGOS.safeTop + RIPPLE_LOGOS.fade);
+        const onScreen = top < vh && fade > 0.001;
+        logos.style.visibility = onScreen ? "visible" : "hidden";
+        if (onScreen) {
+          logos.style.transform = `translate3d(0, ${top.toFixed(1)}px, 0)`;
+          logos.style.opacity = fade.toFixed(3);
+        }
       }
       const el = stageWrap.current;
       if (!el) return;
@@ -350,7 +361,7 @@ export function Journey() {
           </div>
         )}
         {mode === "3d" && (
-          <div ref={rippleLogos} className="absolute inset-x-0 top-full z-[26]">
+          <div ref={rippleLogos} className="fixed inset-x-0 top-0 z-[26]" style={{ visibility: "hidden" }}>
             <RippleLogoMarquee />
           </div>
         )}
