@@ -12,6 +12,7 @@ import { smooth } from "./math";
 import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
+import { StageBoundary } from "./dom/StageBoundary";
 import { RimClock } from "./dom/RimClock";
 import { FilmLight } from "./dom/FilmLight";
 import { BinaryHole } from "./scenes/BinaryHole";
@@ -253,6 +254,10 @@ export function Journey() {
     setNotice("The 3D view stopped (the graphics context was lost), so here is the same story as a simple page.");
     setMode("static");
   }, []);
+  const onCrash = useCallback(() => {
+    setNotice("The 3D view hit an error, so here is the same story as a simple page.");
+    setMode("static");
+  }, []);
 
   if (mode === "static") {
     return (
@@ -290,7 +295,9 @@ export function Journey() {
           aria-hidden
         >
           {mode === "3d" && fonts ? (
-            <CanvasStage comparisonScreen={comparisonScreen} deliveryPose={deliveryPose} tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
+            <StageBoundary onError={onCrash}>
+              <CanvasStage comparisonScreen={comparisonScreen} deliveryPose={deliveryPose} tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
+            </StageBoundary>
           ) : (
             <div className="h-full w-full bg-ink" />
           )}
@@ -298,7 +305,11 @@ export function Journey() {
         </div>
 
         <Scene03Moment monitorRef={editorMonitor} videoRef={editorVideo} />
-        {mode === "3d" && <BinaryHole videoRef={editorVideo} />}
+        {mode === "3d" && (
+          <StageBoundary>
+            <BinaryHole videoRef={editorVideo} />
+          </StageBoundary>
+        )}
         <Scene02Arrival monitorRef={editorMonitor} />
         <Scene06Transform />
         <Scene07Drop wallLead={rippleLead} deliveryPose={deliveryPose} video={dropReel} wallVideo={rippleReel} />
