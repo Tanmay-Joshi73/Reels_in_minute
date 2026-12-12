@@ -1,0 +1,4547 @@
+{
+ "base": "http://localhost:3001",
+ "tag": "phase4",
+ "when": "2026-12-12T13:25:54.495Z",
+ "viewports": {
+  "390": {
+   "gl": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+   "loaderMs": 1184,
+   "points": [
+    {
+     "p": 0,
+     "chapter": "call",
+     "file": "390/0_0000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 60.09615384615385,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.09,
+     "chapter": "arrive",
+     "file": "390/0_0900.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 9.14169629253428,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.1,
+     "chapter": "arrive",
+     "file": "390/0_1000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5943889681412777,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.18,
+     "chapter": "moment",
+     "file": "390/0_1800.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5751754285052013,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.2,
+     "chapter": "moment",
+     "file": "390/0_2000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 1.2064909211536492,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3,
+     "chapter": "craft",
+     "file": "390/0_3000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5658989304505443,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3375,
+     "chapter": "craft",
+     "file": "390/0_3375.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5918560606081485,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.349,
+     "chapter": "craft",
+     "file": "390/0_3490.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.3612586250494786,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.4,
+     "chapter": "craft",
+     "file": "390/0_4000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.36050326255471976,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.427,
+     "chapter": "craft",
+     "file": "390/0_4270.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5721478430011685,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.5,
+     "chapter": "craft",
+     "file": "390/0_5000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5743825387708213,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.54,
+     "chapter": "craft",
+     "file": "390/0_5400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5884429798757661,
+     "calls": 46,
+     "tris": 1802,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.6,
+     "chapter": "craft",
+     "file": "390/0_6000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5875440658049353,
+     "calls": 4,
+     "tris": 1298,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.64,
+     "chapter": "drop",
+     "file": "390/0_6400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5869577977333161,
+     "calls": 5,
+     "tris": 1300,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.7,
+     "chapter": "drop",
+     "file": "390/0_7000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5831923951726874,
+     "calls": 28,
+     "tris": 6264,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.76,
+     "chapter": "proof",
+     "file": "390/0_7600.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5948132286451506,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.8,
+     "chapter": "proof",
+     "file": "390/0_8000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6008893161895723,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.87,
+     "chapter": "proof",
+     "file": "390/0_8700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5821738371067503,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 1,
+     "videos": 9
+    },
+    {
+     "p": 0.9,
+     "chapter": "proof",
+     "file": "390/0_9000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5941417622239408,
+     "calls": 25,
+     "tris": 4968,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 1,
+     "videos": 9
+    },
+    {
+     "p": 0.97,
+     "chapter": "book",
+     "file": "390/0_9700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6002400960384153,
+     "calls": 2,
+     "tris": 4,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 1,
+     "videos": 9
+    },
+    {
+     "p": 1,
+     "chapter": "book",
+     "file": "390/1_0000.jpg",
+     "book": 2,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book",
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5879586077150472,
+     "calls": 2,
+     "tris": 4,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    }
+   ],
+   "console": [
+    "requestfailed: http://localhost:3001/media/edited-720.mp4 net::ERR_ABORTED",
+    "requestfailed: http://localhost:3001/media/filmstrip/lights-transfer.mp4 net::ERR_ABORTED",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+   ],
+   "requests": [
+    {
+     "url": "/?debug",
+     "status": 200,
+     "type": "document",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 44
+    },
+    {
+     "url": "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 35
+    },
+    {
+     "url": "/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 31
+    },
+    {
+     "url": "/_next/static/media/f930139f24b0a17f-s.p.2w0lnotpt__ns.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 36
+    },
+    {
+     "url": "/_next/static/chunks/0m75d-ruzixqz.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1-r7h097kakpg.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/media/raw.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 56
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 66
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 45
+    },
+    {
+     "url": "/_next/image?url=%2Fassets%2Fpdf-images%2Fimg-033.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 72
+    },
+    {
+     "url": "/media/edited.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 63
+    },
+    {
+     "url": "/models/rim-titanium-phone.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 3
+    },
+    {
+     "url": "/models/rim-macbook-neo-poster.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/static/chunks/1w_o-wp4pu480.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2z0imuwwu6c7s.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/29im9a_q_u_l3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1uekvqchc0xw4.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1vhg5kdptxsl8.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/21xp-vfyxxlvy.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/3bjuyxrwqpul_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1dwsg4i4r4g8r.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0r1py9-srqer9.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1zl_nw-nmhmfz.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/media/raw-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1827
+    },
+    {
+     "url": "/images/reels/industrial-plant-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 22
+    },
+    {
+     "url": "/images/reels/corporate-launch-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 23
+    },
+    {
+     "url": "/images/reels/college-fest-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 25
+    },
+    {
+     "url": "/images/reels/garba-night-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 50
+    },
+    {
+     "url": "/media/edited-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1972
+    },
+    {
+     "url": "/images/reels/wedding-ceremony-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/images/reels/pune-metro-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 39
+    },
+    {
+     "url": "/_next/static/chunks/2gcpdwcbegvi_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fdrop-hand.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 51
+    },
+    {
+     "url": "/_next/static/chunks/2_zxp14hrgmkv.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=96&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 2
+    },
+    {
+     "url": "/_next/static/chunks/2owm2yq98wypu.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/?debug&_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2xwynuigz4u3l.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/media/filmstrip/lights.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 15
+    },
+    {
+     "url": "/_next/static/chunks/05_64dglm3nv1.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2fs02xy0lh8dr.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fstage.webp&w=256&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Freaction.webp&w=256&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fcrowd.webp&w=256&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 9
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Flights.webp&w=256&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 7
+    },
+    {
+     "url": "/_next/static/chunks/0bljw527xt_f3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-honda-bigwing.png&w=2048&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pune-metro.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 10
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-tedx.png&w=1200&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-maharashtra-police.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-complex.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-incubation.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/media/filmstrip/lights-transfer.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 206
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-ramaastra.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/media/journey-mobile.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 2447
+    },
+    {
+     "url": "/models/rim-titanium-phone.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pravin-patil.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-iconic-events.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 7
+    },
+    {
+     "url": "/models/rim-macbook-neo.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dream-story.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "blob:/e448e7a5-45ba-4541-9224-00c0a8220a6a",
+     "status": 200,
+     "type": "fetch",
+     "kb": 142
+    },
+    {
+     "url": "blob:/5f715604-3c11-4f57-8d75-9280b1d819c6",
+     "status": 200,
+     "type": "fetch",
+     "kb": 59
+    },
+    {
+     "url": "blob:/89d71ec6-a963-4f14-8ed5-b9caa33fdd7b",
+     "status": 200,
+     "type": "fetch",
+     "kb": 103
+    },
+    {
+     "url": "blob:/6b6952a9-64d6-44c1-8b0d-6abe782cba83",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-sivru-fab.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 9
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-stanvee.png&w=3840&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    },
+    {
+     "url": "/media/filmstrip/crowd.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/reaction.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/stage.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/journey.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 88
+    },
+    {
+     "url": "/media/edited.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 33
+    },
+    {
+     "url": "/media/raw.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 30
+    },
+    {
+     "url": "/media/journey-mobile.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 59
+    },
+    {
+     "url": "/videos/industrial-plant.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 158
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reddy-arts.png&w=2048&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    },
+    {
+     "url": "/case-studies/pune-metro?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/pune-metro?_rsc=-2ae6DUnzEqEyzqn",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    }
+   ],
+   "vitals": {
+    "lcp": 6100,
+    "cls": 0.0478,
+    "shifts": [
+     {
+      "t": 1603,
+      "v": 0.0387,
+      "nodes": [
+       "pointer-events-none fixed right-3 bottom-3 z-50 rounded-md b"
+      ]
+     },
+     {
+      "t": 6082,
+      "v": 0.0003,
+      "nodes": [
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 7821,
+      "v": 0.0061,
+      "nodes": [
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 11248,
+      "v": 0.0012,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 font-mono text-[0.62rem] tracking-[0.14",
+       "rim-editor-playhead"
+      ]
+     },
+     {
+      "t": 12935,
+      "v": 0.0003,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 15704,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 15728,
+      "v": 0,
+      "nodes": [
+       "SPAN"
+      ]
+     },
+     {
+      "t": 18479,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 23666,
+      "v": 0.0002,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 27147,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 28786,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 30467,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     }
+    ],
+    "longTasks": 11,
+    "longest": 159,
+    "heap": 19
+   },
+   "pacing": {
+    "down": {
+     "call": {
+      "frames": 62,
+      "worst": 16.8,
+      "maxJump": 0.0019,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 1,
+      "slowPct": 0
+     },
+     "arrive": {
+      "frames": 47,
+      "worst": 16.8,
+      "maxJump": 0.0031,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 0.8,
+      "slowPct": 0
+     },
+     "moment": {
+      "frames": 59,
+      "worst": 66.7,
+      "maxJump": 0.0061,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 1,
+      "slowPct": 3
+     },
+     "craft": {
+      "frames": 164,
+      "worst": 316.7,
+      "maxJump": 0.0493,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 3.5,
+      "slowPct": 4
+     },
+     "drop": {
+      "frames": 58,
+      "worst": 16.8,
+      "maxJump": 0.0025,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 1,
+      "slowPct": 0
+     },
+     "proof": {
+      "frames": 174,
+      "worst": 16.8,
+      "maxJump": 0.0023,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 2.9,
+      "slowPct": 0
+     },
+     "book": {
+      "frames": 144,
+      "worst": 16.8,
+      "maxJump": 0.0015,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 2.4,
+      "slowPct": 0
+     }
+    },
+    "up": {
+     "book": {
+      "frames": 59,
+      "worst": 16.8,
+      "maxJump": 0.0015,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 1,
+      "slowPct": 0
+     },
+     "proof": {
+      "frames": 387,
+      "worst": 16.8,
+      "maxJump": 0.0402,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 6.4,
+      "slowPct": 0
+     },
+     "drop": {
+      "frames": 262,
+      "worst": 16.8,
+      "maxJump": 0.3152,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 4.4,
+      "slowPct": 0
+     },
+     "craft": {
+      "frames": 374,
+      "worst": 300,
+      "maxJump": 0.0402,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 6.7,
+      "slowPct": 1
+     },
+     "moment": {
+      "frames": 347,
+      "worst": 150,
+      "maxJump": 0.0103,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 6,
+      "slowPct": 1
+     },
+     "arrive": {
+      "frames": 544,
+      "worst": 150.1,
+      "maxJump": 0.0102,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 9.5,
+      "slowPct": 1
+     },
+     "call": {
+      "frames": 584,
+      "worst": 16.8,
+      "maxJump": 0.7892,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 9.7,
+      "slowPct": 0
+     }
+    },
+    "flicks": [
+     {
+      "chapter": "call",
+      "from": 0.005,
+      "to": 0.0848,
+      "skippedInto": "call"
+     },
+     {
+      "chapter": "arrive",
+      "from": 0.095,
+      "to": 0.1747,
+      "skippedInto": "arrive"
+     },
+     {
+      "chapter": "moment",
+      "from": 0.185,
+      "to": 0.2648,
+      "skippedInto": "moment"
+     },
+     {
+      "chapter": "craft",
+      "from": 0.305,
+      "to": 0.3298,
+      "skippedInto": "craft"
+     },
+     {
+      "chapter": "drop",
+      "from": 0.645,
+      "to": 0.7248,
+      "skippedInto": "drop"
+     },
+     {
+      "chapter": "proof",
+      "from": 0.765,
+      "to": 0.7992,
+      "skippedInto": "proof"
+     }
+    ],
+    "keyboard": [
+     [
+      "PageDown",
+      0.0533
+     ],
+     [
+      "PageDown",
+      0.0967
+     ],
+     [
+      "Space",
+      0.1399
+     ],
+     [
+      "ArrowDown",
+      0.1428
+     ],
+     [
+      "End",
+      0.2295
+     ],
+     [
+      "Home",
+      0.1459
+     ]
+    ]
+   }
+  },
+  "820": {
+   "gl": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+   "loaderMs": 1026,
+   "points": [
+    {
+     "p": 0,
+     "chapter": "call",
+     "file": "820/0_0000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 59.985003748839326,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.09,
+     "chapter": "arrive",
+     "file": "820/0_0900.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 6.834191988240223,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.1,
+     "chapter": "arrive",
+     "file": "820/0_1000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5662514156285391,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.18,
+     "chapter": "moment",
+     "file": "820/0_1800.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.561545372864718,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.2,
+     "chapter": "moment",
+     "file": "820/0_2000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 1.1590843233845263,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3,
+     "chapter": "craft",
+     "file": "820/0_3000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5796429399504934,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3375,
+     "chapter": "craft",
+     "file": "820/0_3375.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5870611717720446,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.349,
+     "chapter": "craft",
+     "file": "820/0_3490.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.36360991927918895,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.4,
+     "chapter": "craft",
+     "file": "820/0_4000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.36097173591249554,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.427,
+     "chapter": "craft",
+     "file": "820/0_4270.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5730987449142381,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.5,
+     "chapter": "craft",
+     "file": "820/0_5000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5831923951726874,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.54,
+     "chapter": "craft",
+     "file": "820/0_5400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5712327202097274,
+     "calls": 46,
+     "tris": 1802,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.6,
+     "chapter": "craft",
+     "file": "820/0_6000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5821060597245866,
+     "calls": 4,
+     "tris": 1298,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.64,
+     "chapter": "drop",
+     "file": "820/0_6400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5883391186669686,
+     "calls": 5,
+     "tris": 1300,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.7,
+     "chapter": "drop",
+     "file": "820/0_7000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5763356578866585,
+     "calls": 28,
+     "tris": 6264,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.76,
+     "chapter": "proof",
+     "file": "820/0_7600.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5663797009510398,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.8,
+     "chapter": "proof",
+     "file": "820/0_8000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5772005772005772,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.87,
+     "chapter": "proof",
+     "file": "820/0_8700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5747456750392875,
+     "calls": 0,
+     "tris": 0,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 2,
+     "videos": 9
+    },
+    {
+     "p": 0.9,
+     "chapter": "proof",
+     "file": "820/0_9000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5523031039429896,
+     "calls": 25,
+     "tris": 4968,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 0.97,
+     "chapter": "book",
+     "file": "820/0_9700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5664117813650524,
+     "calls": 2,
+     "tris": 4,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 2,
+     "videos": 9
+    },
+    {
+     "p": 1,
+     "chapter": "book",
+     "file": "820/1_0000.jpg",
+     "book": 2,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book",
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5658989304529303,
+     "calls": 2,
+     "tris": 4,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    }
+   ],
+   "console": [
+    "requestfailed: http://localhost:3001/media/edited-720.mp4 net::ERR_ABORTED",
+    "requestfailed: http://localhost:3001/media/filmstrip/lights-transfer.mp4 net::ERR_ABORTED",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "requestfailed: http://localhost:3001/videos/college-fest.mp4 net::ERR_ABORTED",
+    "requestfailed: http://localhost:3001/videos/garba-night.mp4 net::ERR_ABORTED"
+   ],
+   "requests": [
+    {
+     "url": "/?debug",
+     "status": 200,
+     "type": "document",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 44
+    },
+    {
+     "url": "/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 31
+    },
+    {
+     "url": "/_next/static/media/f930139f24b0a17f-s.p.2w0lnotpt__ns.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 36
+    },
+    {
+     "url": "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 35
+    },
+    {
+     "url": "/_next/static/chunks/0m75d-ruzixqz.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/static/chunks/1-r7h097kakpg.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 57
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=1200&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 112
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 208
+    },
+    {
+     "url": "/media/raw.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 56
+    },
+    {
+     "url": "/_next/image?url=%2Fassets%2Fpdf-images%2Fimg-033.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 276
+    },
+    {
+     "url": "/media/edited.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 63
+    },
+    {
+     "url": "/models/rim-titanium-phone.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 3
+    },
+    {
+     "url": "/models/rim-macbook-neo-poster.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/static/chunks/1w_o-wp4pu480.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fdrop-hand.webp&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 66
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=96&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 2
+    },
+    {
+     "url": "/_next/static/chunks/2z0imuwwu6c7s.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1uekvqchc0xw4.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/21xp-vfyxxlvy.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1vhg5kdptxsl8.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1dwsg4i4r4g8r.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/29im9a_q_u_l3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0r1py9-srqer9.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/3bjuyxrwqpul_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1zl_nw-nmhmfz.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/media/raw-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1827
+    },
+    {
+     "url": "/media/edited-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1972
+    },
+    {
+     "url": "/images/reels/industrial-plant-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 22
+    },
+    {
+     "url": "/images/reels/corporate-launch-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 23
+    },
+    {
+     "url": "/images/reels/college-fest-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 25
+    },
+    {
+     "url": "/images/reels/garba-night-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 50
+    },
+    {
+     "url": "/images/reels/wedding-ceremony-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/images/reels/pune-metro-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 39
+    },
+    {
+     "url": "/_next/static/chunks/2gcpdwcbegvi_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2_zxp14hrgmkv.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2owm2yq98wypu.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/?debug&_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/05_64dglm3nv1.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2xwynuigz4u3l.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/media/filmstrip/lights.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 15
+    },
+    {
+     "url": "/_next/static/chunks/2fs02xy0lh8dr.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0bljw527xt_f3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fstage.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fcrowd.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Freaction.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Flights.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 12
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-honda-bigwing.png&w=2048&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pune-metro.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 10
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-tedx.png&w=1200&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-maharashtra-police.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-incubation.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-complex.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/media/filmstrip/lights-transfer.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 206
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-ramaastra.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-iconic-events.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 7
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pravin-patil.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dream-story.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/media/journey.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 3942
+    },
+    {
+     "url": "/models/rim-titanium-phone.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-sivru-fab.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 9
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-stanvee.png&w=3840&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    },
+    {
+     "url": "/models/rim-macbook-neo.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "blob:/1c2cbe61-8114-4646-ac46-43a860879c95",
+     "status": 200,
+     "type": "fetch",
+     "kb": 142
+    },
+    {
+     "url": "blob:/04294f21-8518-43ab-8883-c56d109e6dab",
+     "status": 200,
+     "type": "fetch",
+     "kb": 59
+    },
+    {
+     "url": "blob:/899ffde5-0694-4108-aada-3c56b5f00ee6",
+     "status": 200,
+     "type": "fetch",
+     "kb": 103
+    },
+    {
+     "url": "blob:/c1fbfaf3-fa13-44d0-b534-f9ac9a216885",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/media/edited.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 33
+    },
+    {
+     "url": "/media/filmstrip/crowd.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/reaction.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/stage.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/journey-mobile.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 59
+    },
+    {
+     "url": "/media/journey.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 88
+    },
+    {
+     "url": "/media/raw.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 30
+    },
+    {
+     "url": "/videos/industrial-plant.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 158
+    },
+    {
+     "url": "/videos/corporate-launch.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 101
+    },
+    {
+     "url": "/videos/college-fest.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 293
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 274
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 18
+    },
+    {
+     "url": "/videos/college-fest.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 5
+    },
+    {
+     "url": "/videos/college-fest.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 229
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 210
+    },
+    {
+     "url": "/case-studies/sivru-fab-navratri-2026?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/dy-patil-akurdi?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/sivru-fab-navratri-2026?_rsc=-2ae6DUnzEqEyzqn",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/videos/pune-metro.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 132
+    },
+    {
+     "url": "/videos/wedding-ceremony.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 150
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fqr%2Finstagram-qr.png&w=828&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reddy-arts.png&w=2048&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    }
+   ],
+   "vitals": {
+    "lcp": 6060,
+    "cls": 0.0094,
+    "shifts": [
+     {
+      "t": 1137,
+      "v": 0.0067,
+      "nodes": [
+       "pointer-events-none fixed right-3 bottom-3 z-50 rounded-md b"
+      ]
+     },
+     {
+      "t": 6025,
+      "v": 0.0001,
+      "nodes": [
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 7806,
+      "v": 0.002,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 11257,
+      "v": 0.0003,
+      "nodes": [
+       "rim-editor-playhead"
+      ]
+     },
+     {
+      "t": 12960,
+      "v": 0.0001,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 15711,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 15724,
+      "v": 0.0001,
+      "nodes": [
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 18481,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 23691,
+      "v": 0.0001,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 27143,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 28844,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 30609,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     }
+    ],
+    "longTasks": 5,
+    "longest": 79,
+    "heap": 19
+   }
+  },
+  "1440": {
+   "gl": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+   "loaderMs": 1071,
+   "points": [
+    {
+     "p": 0,
+     "chapter": "call",
+     "file": "1440/0_0000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 60.024009603841534,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.09,
+     "chapter": "arrive",
+     "file": "1440/0_0900.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 7.886435331230284,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.1,
+     "chapter": "arrive",
+     "file": "1440/0_1000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5943183168900003,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.18,
+     "chapter": "moment",
+     "file": "1440/0_1800.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5708414202544247,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.2,
+     "chapter": "moment",
+     "file": "1440/0_2000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 1.196386911525055,
+     "calls": 26,
+     "tris": 1643,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3,
+     "chapter": "craft",
+     "file": "1440/0_3000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5678591709256104,
+     "calls": 25,
+     "tris": 1611,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3375,
+     "chapter": "craft",
+     "file": "1440/0_3375.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6056935190793459,
+     "calls": 16,
+     "tris": 1359,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.349,
+     "chapter": "craft",
+     "file": "1440/0_3490.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.36818851251840945,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.4,
+     "chapter": "craft",
+     "file": "1440/0_4000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.3697267719161655,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.427,
+     "chapter": "craft",
+     "file": "1440/0_4270.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5961251862891207,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.5,
+     "chapter": "craft",
+     "file": "1440/0_5000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5844193793461102,
+     "calls": 8,
+     "tris": 1301,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.54,
+     "chapter": "craft",
+     "file": "1440/0_5400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5905976848560358,
+     "calls": 12,
+     "tris": 2599,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.6,
+     "chapter": "craft",
+     "file": "1440/0_6000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5886854653574096,
+     "calls": 12,
+     "tris": 2599,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.64,
+     "chapter": "drop",
+     "file": "1440/0_6400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5886161633977819,
+     "calls": 14,
+     "tris": 2603,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.7,
+     "chapter": "drop",
+     "file": "1440/0_7000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5802146794313896,
+     "calls": 43,
+     "tris": 7493,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.76,
+     "chapter": "proof",
+     "file": "1440/0_7600.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6092731371484895,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.8,
+     "chapter": "proof",
+     "file": "1440/0_8000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5957700327673519,
+     "calls": 8,
+     "tris": 21,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.87,
+     "chapter": "proof",
+     "file": "1440/0_8700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6019020103532544,
+     "calls": 14,
+     "tris": 1355,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 0.9,
+     "chapter": "proof",
+     "file": "1440/0_9000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5473154178748751,
+     "calls": 41,
+     "tris": 6327,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 0.97,
+     "chapter": "book",
+     "file": "1440/0_9700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5665080444132742,
+     "calls": 8,
+     "tris": 11,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 1,
+     "chapter": "book",
+     "file": "1440/1_0000.jpg",
+     "book": 2,
+     "whatsapp": 2,
+     "hits": [
+      "nav×book",
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5997720866081614,
+     "calls": 8,
+     "tris": 11,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    }
+   ],
+   "console": [
+    "requestfailed: http://localhost:3001/media/edited-720.mp4 net::ERR_ABORTED",
+    "requestfailed: http://localhost:3001/media/filmstrip/lights-transfer.mp4 net::ERR_ABORTED",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "requestfailed: http://localhost:3001/videos/garba-night.mp4 net::ERR_ABORTED"
+   ],
+   "requests": [
+    {
+     "url": "/?debug",
+     "status": 200,
+     "type": "document",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 44
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/static/chunks/1-r7h097kakpg.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0m75d-ruzixqz.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 31
+    },
+    {
+     "url": "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 35
+    },
+    {
+     "url": "/_next/static/media/f930139f24b0a17f-s.p.2w0lnotpt__ns.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 36
+    },
+    {
+     "url": "/media/raw.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 56
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 20
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 45
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 208
+    },
+    {
+     "url": "/_next/image?url=%2Fassets%2Fpdf-images%2Fimg-033.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 276
+    },
+    {
+     "url": "/media/edited.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 63
+    },
+    {
+     "url": "/models/rim-titanium-phone.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 3
+    },
+    {
+     "url": "/models/rim-macbook-neo-poster.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fdrop-hand.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 51
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=48&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 1
+    },
+    {
+     "url": "/_next/static/chunks/1w_o-wp4pu480.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2z0imuwwu6c7s.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1uekvqchc0xw4.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/29im9a_q_u_l3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0r1py9-srqer9.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/3bjuyxrwqpul_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1vhg5kdptxsl8.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/21xp-vfyxxlvy.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1dwsg4i4r4g8r.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1zl_nw-nmhmfz.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/media/raw-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1827
+    },
+    {
+     "url": "/media/edited-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1972
+    },
+    {
+     "url": "/images/reels/industrial-plant-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 22
+    },
+    {
+     "url": "/images/reels/corporate-launch-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 23
+    },
+    {
+     "url": "/images/reels/college-fest-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 25
+    },
+    {
+     "url": "/images/reels/garba-night-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 50
+    },
+    {
+     "url": "/images/reels/wedding-ceremony-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/images/reels/pune-metro-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 39
+    },
+    {
+     "url": "/_next/static/chunks/2gcpdwcbegvi_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2_zxp14hrgmkv.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2owm2yq98wypu.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/?debug&_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/dy-patil-akurdi?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/dy-patil-akurdi?_rsc=-2ae6DUnzEqEyzqn",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2xwynuigz4u3l.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/media/filmstrip/lights.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 15
+    },
+    {
+     "url": "/_next/static/chunks/05_64dglm3nv1.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2fs02xy0lh8dr.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fstage.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/static/chunks/0bljw527xt_f3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fcrowd.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Freaction.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Flights.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 12
+    },
+    {
+     "url": "/media/filmstrip/lights-transfer.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 206
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-honda-bigwing.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pune-metro.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 10
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-maharashtra-police.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-tedx.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-complex.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-incubation.png&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-ramaastra.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pravin-patil.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-iconic-events.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 7
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dream-story.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-sivru-fab.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 9
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-stanvee.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    },
+    {
+     "url": "/media/journey.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 3942
+    },
+    {
+     "url": "/models/rim-titanium-phone.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/models/rim-macbook-neo.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "blob:/d5573339-fca5-4f97-af84-eb713405caf2",
+     "status": 200,
+     "type": "fetch",
+     "kb": 142
+    },
+    {
+     "url": "blob:/32eded7d-fa63-4f34-a79d-4e54c5bc8013",
+     "status": 200,
+     "type": "fetch",
+     "kb": 59
+    },
+    {
+     "url": "blob:/e9e2149b-a329-44f9-9c8d-385bd48c6a29",
+     "status": 200,
+     "type": "fetch",
+     "kb": 103
+    },
+    {
+     "url": "blob:/bf3738d4-67a9-44d0-9aeb-5ceaf1f1bfb5",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/media/edited.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 33
+    },
+    {
+     "url": "/media/filmstrip/crowd.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/reaction.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/stage.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/journey.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 88
+    },
+    {
+     "url": "/media/raw.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 30
+    },
+    {
+     "url": "/media/journey-mobile.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 59
+    },
+    {
+     "url": "/videos/industrial-plant.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 158
+    },
+    {
+     "url": "/videos/college-fest.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 293
+    },
+    {
+     "url": "/videos/corporate-launch.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 101
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 274
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 18
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 210
+    },
+    {
+     "url": "/videos/wedding-ceremony.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 150
+    },
+    {
+     "url": "/videos/pune-metro.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 132
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fqr%2Finstagram-qr.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reddy-arts.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    }
+   ],
+   "vitals": {
+    "lcp": 5976,
+    "cls": 0.01,
+    "shifts": [
+     {
+      "t": 760,
+      "v": 0.0046,
+      "nodes": [
+       "rim-call-copy",
+       "display text-bone rim-call-title"
+      ]
+     },
+     {
+      "t": 1541,
+      "v": 0.0041,
+      "nodes": [
+       "pointer-events-none fixed right-3 bottom-3 z-50 rounded-md b"
+      ]
+     },
+     {
+      "t": 5955,
+      "v": 0,
+      "nodes": [
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 7707,
+      "v": 0.0008,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 11141,
+      "v": 0.0004,
+      "nodes": [
+       "rim-editor-playhead"
+      ]
+     },
+     {
+      "t": 12790,
+      "v": 0.0001,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 15506,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 15521,
+      "v": 0,
+      "nodes": [
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 18211,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 23293,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 26700,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 28414,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     }
+    ],
+    "longTasks": 6,
+    "longest": 114,
+    "heap": 20
+   },
+   "pacing": {
+    "down": {
+     "call": {
+      "frames": 128,
+      "worst": 16.8,
+      "maxJump": 0.0009,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 2.1,
+      "slowPct": 0
+     },
+     "arrive": {
+      "frames": 102,
+      "worst": 33.3,
+      "maxJump": 0.0017,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 1.7,
+      "slowPct": 1
+     },
+     "moment": {
+      "frames": 157,
+      "worst": 33.3,
+      "maxJump": 0.0021,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 2.6,
+      "slowPct": 1
+     },
+     "craft": {
+      "frames": 485,
+      "worst": 33.4,
+      "maxJump": 0.0121,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 8.1,
+      "slowPct": 0
+     },
+     "drop": {
+      "frames": 164,
+      "worst": 16.8,
+      "maxJump": 0.0014,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 2.7,
+      "slowPct": 0
+     },
+     "proof": {
+      "frames": 483,
+      "worst": 16.8,
+      "maxJump": 0.0009,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 8,
+      "slowPct": 0
+     },
+     "book": {
+      "frames": 201,
+      "worst": 16.8,
+      "maxJump": 0.0008,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 3.3,
+      "slowPct": 0
+     }
+    },
+    "up": {
+     "book": {
+      "frames": 141,
+      "worst": 16.8,
+      "maxJump": 0.0008,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 2.3,
+      "slowPct": 0
+     },
+     "proof": {
+      "frames": 705,
+      "worst": 33.5,
+      "maxJump": 0.032,
+      "fps": 60,
+      "p95ms": 33.3,
+      "seconds": 12.7,
+      "slowPct": 8
+     },
+     "drop": {
+      "frames": 426,
+      "worst": 33.3,
+      "maxJump": 0.3134,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 7.1,
+      "slowPct": 0
+     },
+     "craft": {
+      "frames": 753,
+      "worst": 33.4,
+      "maxJump": 0.032,
+      "fps": 60,
+      "p95ms": 16.7,
+      "seconds": 12.6,
+      "slowPct": 0
+     },
+     "moment": {
+      "frames": 476,
+      "worst": 50,
+      "maxJump": 0.002,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 8.1,
+      "slowPct": 1
+     },
+     "arrive": {
+      "frames": 605,
+      "worst": 100,
+      "maxJump": 0.0196,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 10.2,
+      "slowPct": 0
+     },
+     "call": {
+      "frames": 799,
+      "worst": 33.4,
+      "maxJump": 0.7913,
+      "fps": 60,
+      "p95ms": 16.8,
+      "seconds": 13.3,
+      "slowPct": 0
+     }
+    },
+    "flicks": [
+     {
+      "chapter": "call",
+      "from": 0.005,
+      "to": 0.0754,
+      "skippedInto": "call"
+     },
+     {
+      "chapter": "arrive",
+      "from": 0.095,
+      "to": 0.183,
+      "skippedInto": "moment"
+     },
+     {
+      "chapter": "moment",
+      "from": 0.185,
+      "to": 0.273,
+      "skippedInto": "moment"
+     },
+     {
+      "chapter": "craft",
+      "from": 0.305,
+      "to": 0.3316,
+      "skippedInto": "craft"
+     },
+     {
+      "chapter": "drop",
+      "from": 0.645,
+      "to": 0.733,
+      "skippedInto": "drop"
+     },
+     {
+      "chapter": "proof",
+      "from": 0.765,
+      "to": 0.8013,
+      "skippedInto": "proof"
+     }
+    ],
+    "keyboard": [
+     [
+      "PageDown",
+      0.0415
+     ],
+     [
+      "PageDown",
+      0.073
+     ],
+     [
+      "Space",
+      0.1046
+     ],
+     [
+      "ArrowDown",
+      0.1064
+     ],
+     [
+      "End",
+      0.171
+     ],
+     [
+      "Home",
+      0.1089
+     ]
+    ]
+   }
+  },
+  "1920": {
+   "gl": "ANGLE (Intel, Vulkan 1.4.318 (Intel(R) Graphics (RPL-P) (0x0000A7A8)), Intel open-source Mesa driver)",
+   "loaderMs": 1043,
+   "points": [
+    {
+     "p": 0,
+     "chapter": "call",
+     "file": "1920/0_0000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 60.038424591953564,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.09,
+     "chapter": "arrive",
+     "file": "1920/0_0900.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 5.447809980383462,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.1,
+     "chapter": "arrive",
+     "file": "1920/0_1000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.600492403772167,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.18,
+     "chapter": "moment",
+     "file": "1920/0_1800.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5766347595423144,
+     "calls": 14,
+     "tris": 287,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.2,
+     "chapter": "moment",
+     "file": "1920/0_2000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 1.1839223346969328,
+     "calls": 26,
+     "tris": 1643,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3,
+     "chapter": "craft",
+     "file": "1920/0_3000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5775339301183945,
+     "calls": 25,
+     "tris": 1611,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.3375,
+     "chapter": "craft",
+     "file": "1920/0_3375.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.6009615384615384,
+     "calls": 16,
+     "tris": 1359,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.349,
+     "chapter": "craft",
+     "file": "1920/0_3490.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.3634645440341232,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 5,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.4,
+     "chapter": "craft",
+     "file": "1920/0_4000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.3655638822884299,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 4,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.427,
+     "chapter": "craft",
+     "file": "1920/0_4270.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5895878780727088,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.5,
+     "chapter": "craft",
+     "file": "1920/0_5000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5706134094151213,
+     "calls": 8,
+     "tris": 1301,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.54,
+     "chapter": "craft",
+     "file": "1920/0_5400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5888934691709101,
+     "calls": 12,
+     "tris": 2599,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.6,
+     "chapter": "craft",
+     "file": "1920/0_6000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5883391186669686,
+     "calls": 12,
+     "tris": 2599,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.64,
+     "chapter": "drop",
+     "file": "1920/0_6400.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5758046870516348,
+     "calls": 14,
+     "tris": 2603,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.7,
+     "chapter": "drop",
+     "file": "1920/0_7000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5780680964222564,
+     "calls": 43,
+     "tris": 7493,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.76,
+     "chapter": "proof",
+     "file": "1920/0_7600.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5924521594860293,
+     "calls": 7,
+     "tris": 9,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.8,
+     "chapter": "proof",
+     "file": "1920/0_8000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5879240402145194,
+     "calls": 8,
+     "tris": 21,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    },
+    {
+     "p": 0.87,
+     "chapter": "proof",
+     "file": "1920/0_8700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5869233478118026,
+     "calls": 14,
+     "tris": 1355,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 0.9,
+     "chapter": "proof",
+     "file": "1920/0_9000.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5425641582112699,
+     "calls": 41,
+     "tris": 6327,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 0.97,
+     "chapter": "book",
+     "file": "1920/0_9700.jpg",
+     "book": 1,
+     "whatsapp": 1,
+     "hits": [
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5783355502857777,
+     "calls": 8,
+     "tris": 11,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 3,
+     "videos": 9
+    },
+    {
+     "p": 1,
+     "chapter": "book",
+     "file": "1920/1_0000.jpg",
+     "book": 2,
+     "whatsapp": 2,
+     "hits": [
+      "nav×book",
+      "nav×book"
+     ],
+     "overflowX": 0,
+     "fps": 0.5759705103113552,
+     "calls": 8,
+     "tris": 11,
+     "title": "Reels in Minutes · Instant event reels in Pune",
+     "canvases": 3,
+     "videosPlaying": 0,
+     "videos": 9
+    }
+   ],
+   "console": [
+    "requestfailed: http://localhost:3001/media/edited-720.mp4 net::ERR_ABORTED",
+    "requestfailed: http://localhost:3001/media/filmstrip/lights-transfer.mp4 net::ERR_ABORTED",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "requestfailed: http://localhost:3001/videos/garba-night.mp4 net::ERR_ABORTED"
+   ],
+   "requests": [
+    {
+     "url": "/?debug",
+     "status": 200,
+     "type": "document",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 31
+    },
+    {
+     "url": "/_next/static/media/f930139f24b0a17f-s.p.2w0lnotpt__ns.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 36
+    },
+    {
+     "url": "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 35
+    },
+    {
+     "url": "/_next/static/media/4a0b7dd978568ff2-s.p.3fofz6dws3mg0.woff2",
+     "status": 200,
+     "type": "font",
+     "kb": 44
+    },
+    {
+     "url": "/_next/static/chunks/1-r7h097kakpg.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0m75d-ruzixqz.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 20
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 45
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fteam-stage-akurdi.jpg&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 208
+    },
+    {
+     "url": "/media/raw.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 56
+    },
+    {
+     "url": "/_next/image?url=%2Fassets%2Fpdf-images%2Fimg-033.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 276
+    },
+    {
+     "url": "/media/edited.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 63
+    },
+    {
+     "url": "/models/rim-titanium-phone.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 3
+    },
+    {
+     "url": "/models/rim-macbook-neo-poster.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 8
+    },
+    {
+     "url": "/_next/static/chunks/1w_o-wp4pu480.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2z0imuwwu6c7s.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fdrop-hand.webp&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 51
+    },
+    {
+     "url": "/_next/static/chunks/29im9a_q_u_l3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0r1py9-srqer9.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reels-in-minutes.png&w=48&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 1
+    },
+    {
+     "url": "/_next/static/chunks/1uekvqchc0xw4.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1vhg5kdptxsl8.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/21xp-vfyxxlvy.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/3bjuyxrwqpul_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1dwsg4i4r4g8r.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/1zl_nw-nmhmfz.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/media/raw-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1827
+    },
+    {
+     "url": "/media/edited-720.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 1972
+    },
+    {
+     "url": "/images/reels/industrial-plant-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 22
+    },
+    {
+     "url": "/images/reels/corporate-launch-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 23
+    },
+    {
+     "url": "/images/reels/college-fest-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 25
+    },
+    {
+     "url": "/images/reels/garba-night-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 50
+    },
+    {
+     "url": "/images/reels/wedding-ceremony-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/images/reels/pune-metro-poster.jpg",
+     "status": 200,
+     "type": "image",
+     "kb": 39
+    },
+    {
+     "url": "/_next/static/chunks/2gcpdwcbegvi_.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2_zxp14hrgmkv.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2owm2yq98wypu.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/?debug&_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/case-studies/dy-patil-akurdi?_rsc=5CB68i4pnAekjehf",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/05_64dglm3nv1.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/2xwynuigz4u3l.css",
+     "status": 200,
+     "type": "stylesheet",
+     "kb": 0
+    },
+    {
+     "url": "/media/filmstrip/lights.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 15
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fstage.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Fcrowd.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/case-studies/dy-patil-akurdi?_rsc=-2ae6DUnzEqEyzqn",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Freaction.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fmedia%2Ffilmstrip%2Flights.webp&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 12
+    },
+    {
+     "url": "/_next/static/chunks/2fs02xy0lh8dr.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/_next/static/chunks/0bljw527xt_f3.js",
+     "status": 200,
+     "type": "script",
+     "kb": 0
+    },
+    {
+     "url": "/media/filmstrip/lights-transfer.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 206
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pune-metro.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 10
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-maharashtra-police.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-tedx.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-honda-bigwing.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-complex.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dypatil-incubation.png&w=384&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 29
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-ramaastra.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 16
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-sivru-fab.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 9
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-stanvee.png&w=1920&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-dream-story.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 13
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-iconic-events.png&w=750&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 7
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fpartner-pravin-patil.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 14
+    },
+    {
+     "url": "/media/journey.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 3942
+    },
+    {
+     "url": "/models/rim-titanium-phone.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/models/rim-macbook-neo.glb",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "blob:/1cd922b7-df7d-4057-b442-568e2673f9d3",
+     "status": 200,
+     "type": "fetch",
+     "kb": 142
+    },
+    {
+     "url": "blob:/ff35c4a0-daa5-420f-a477-e4b8af262e43",
+     "status": 200,
+     "type": "fetch",
+     "kb": 59
+    },
+    {
+     "url": "blob:/8f9b9932-68c9-475e-976a-15b82e8df2c4",
+     "status": 200,
+     "type": "fetch",
+     "kb": 103
+    },
+    {
+     "url": "blob:/387dffe5-26d4-457e-a8c8-fedbf0b4253d",
+     "status": 200,
+     "type": "fetch",
+     "kb": 0
+    },
+    {
+     "url": "/media/edited.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 33
+    },
+    {
+     "url": "/media/filmstrip/crowd.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/reaction.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/filmstrip/stage.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 18
+    },
+    {
+     "url": "/media/journey.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 88
+    },
+    {
+     "url": "/media/raw.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 30
+    },
+    {
+     "url": "/media/journey-mobile.webp",
+     "status": 200,
+     "type": "image",
+     "kb": 59
+    },
+    {
+     "url": "/videos/industrial-plant.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 158
+    },
+    {
+     "url": "/videos/corporate-launch.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 101
+    },
+    {
+     "url": "/videos/college-fest.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 293
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 274
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 18
+    },
+    {
+     "url": "/videos/garba-night.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 210
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Fqr%2Finstagram-qr.png&w=640&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 4
+    },
+    {
+     "url": "/videos/wedding-ceremony.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 150
+    },
+    {
+     "url": "/videos/pune-metro.mp4",
+     "status": 206,
+     "type": "media",
+     "kb": 132
+    },
+    {
+     "url": "/_next/image?url=%2Fimages%2Flogo-reddy-arts.png&w=1080&q=75",
+     "status": 200,
+     "type": "image",
+     "kb": 43
+    }
+   ],
+   "vitals": {
+    "lcp": 5940,
+    "cls": 0.0082,
+    "shifts": [
+     {
+      "t": 434,
+      "v": 0.0053,
+      "nodes": [
+       "rim-call-copy",
+       "display text-bone rim-call-title"
+      ]
+     },
+     {
+      "t": 1194,
+      "v": 0.0019,
+      "nodes": [
+       "pointer-events-none fixed right-3 bottom-3 z-50 rounded-md b"
+      ]
+     },
+     {
+      "t": 5926,
+      "v": 0,
+      "nodes": [
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 7661,
+      "v": 0.0007,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "SPAN",
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 11083,
+      "v": 0.0002,
+      "nodes": [
+       "rim-editor-playhead"
+      ]
+     },
+     {
+      "t": 12745,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 15497,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 15511,
+      "v": 0,
+      "nodes": [
+       "SPAN",
+       "SPAN"
+      ]
+     },
+     {
+      "t": 18232,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px"
+      ]
+     },
+     {
+      "t": 23379,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 26833,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     },
+     {
+      "t": 28546,
+      "v": 0,
+      "nodes": [
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -top-px -r",
+       "jsx-bd4ee10df82f7ee8 pointer-events-none absolute -bottom-px",
+       "jsx-bd4ee10df82f7ee8 absolute inset-y-0 -left-full w-1/2 ani"
+      ]
+     }
+    ],
+    "longTasks": 5,
+    "longest": 82,
+    "heap": 20
+   }
+  }
+ }
+}

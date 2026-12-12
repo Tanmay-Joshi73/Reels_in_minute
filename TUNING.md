@@ -52,3 +52,69 @@ Every config value added during the audit fixes (P0 and P1), where it lives, wha
 | Name | Value | Use |
 |---|---|---|
 | `--color-tally-text` | `#ff5a5f` | Tally red for text on dark backgrounds (6.3:1 on ink). `--color-tally` (`#e0262c`, 4.1:1) stays for fills, dots, rings and focus outlines. Do not use `text-tally` for small text. |
+
+## Phase 4 upgrades — `src/journey/upgrades.ts`
+
+Every upgrade has one switch in `UPGRADES`. `enabled: false` turns it off. `low: false` turns it off on the low quality tier: phones, or any device once the 3D stage's frame rate declined (`journey.quality`). `motion: true` turns it off under `prefers-reduced-motion`. That's a backstop, since reduced motion already gets the static story.
+
+| Flag | Default (low tier) | What it does |
+|---|---|---|
+| `sound` | on (on) | Procedural sound bed once the visitor turns sound on. Sound stays off by default. |
+| `contextualCta` | on (on) | The header button takes each chapter's copy and glow. |
+| `bookingDrawer` | on (on) | Book a shoot opens the form in a drawer instead of jumping to the end. |
+| `endState` | on (on) | Replay / See the work / Book after the story. |
+| `magnetic` | on (off) | Magnetic pull, pointer glow and press feedback on the header controls. |
+| `colourScript` | on (off) | Per-chapter grade on the frame edges and the 3D background. |
+| `horizonPulse` | on (on) | One soft core swell as the black hole's polygon forms. |
+| `bulletTime` | on (on) | Press and hold during the fall to slow time. |
+| `easterEgg` | on (on) | Type `rim` or triple-tap the black hole to swap its palette. |
+| `shortcuts` | on (on) | Alt+↓ / Alt+↑ jump between chapters. |
+| `tilt` | on (on) | Device tilt steers the parallax on touch devices. |
+| `idleLife` | on (off) | The 3D stage keeps breathing at a low frame rate while the scroll rests. |
+
+### Sound — `src/journey/soundConfig.ts`
+
+| Name | Default | What it does | Safe range |
+|---|---|---|---|
+| `SOUND.volume` / `maxGain` | `0.6` / `0.12` | Default slider position, and the gain at full volume. | `maxGain` `0.05`–`0.2`. Above that, the compressor starts pumping. |
+| `SOUND.fadeIn` / `fadeOut` / `duck` | `0.8` / `0.45` / `0.25` s | Fade on toggle, and the duck when the tab is hidden. | `0.2`–`1.5` s. Keep above 0.1 s or toggling clicks. |
+| `SOUND.follow` | `0.35` s | How fast the mix follows the story. | `0.15`–`0.8`. |
+| `SOUND.beat` | `0.5` s | Thump interval (120 BPM). | `0.4`–`0.75`. |
+| `SOUND.drone` | 55 Hz, filter 180→900 Hz | Drone pitch and how far its filter opens with depth. | `hz` `40`–`80`; `filterTo` ≤ `1500`. |
+| `SOUND.ticks` | 0→22 /s, level `0.18` | Bit ticks while the frame decodes, rate by scroll speed. | `max` ≤ `30`; level `0.05`–`0.3`. |
+| `SOUND.riser` | 300→2600 Hz, `0.5` | Band-pass sweep through the fall. | `to` ≤ `4000`. |
+| `SOUND.whooshLevel` / `chimeLevel` | `0.9` / `0.35` | One-shots at the pass-through and at Book. | `0.2`–`1`. |
+| `SOUND_MIX` | per chapter | Crowd / beat / drone level at each story point (linear between stops). | `0`–`1` each. |
+
+### Colour script — `src/journey/colourScript.ts`
+
+| Name | Default | What it does | Safe range |
+|---|---|---|---|
+| `COLOUR_SCRIPT[chapter].glow` | per chapter | Accent: CTA glow and the faint wash at the bottom of the frame. | Any hue; keep it saturated and light. |
+| `COLOUR_SCRIPT[chapter].grade` | near-black tints | Edge grade and 3D background/fog. | Keep each channel ≤ `0x20`: lighter grades lift the blacks and cut text contrast. |
+| `COLOUR_SCRIPT[chapter].cta` | copy | Header button label (phones always show "Book a shoot"). | ≤ 20 characters, or the button grows for every chapter. |
+| `COLOUR_BLEND` | `0.012` | Progress either side of a chapter start over which colours blend. | `0.005`–`0.03`. |
+
+### Controls — `src/components/motion/scrollSettings.ts`
+
+| Name | Default | What it does | Safe range |
+|---|---|---|---|
+| `MAGNETIC.radius` | `56` px | Reach from the control's edge. | `30`–`90`. |
+| `MAGNETIC.pull` / `max` | `0.22` / `7` px | Share of the pointer offset followed, and the cap. | `pull` `0.1`–`0.35`; `max` ≤ `10` (more and it reads as broken layout). |
+| `MAGNETIC.ease` | `0.18` | Per-frame easing toward the target. | `0.1`–`0.3`. |
+| `IDLE_LIFE.fps` | `20` | Frame rate of the resting 3D stage. | `12`–`30`. Each frame costs a full stage render. |
+| `IDLE_LIFE.breathe` | `0.025` | Camera breath amplitude (world units). | `0`–`0.05`. |
+| `TILT.range` / `strength` | `22°` / `0.8` | Tilt for full parallax, and its strength. | `range` `15`–`35`; `strength` `0.3`–`1`. |
+
+### Black hole — `src/journey/scenes/binaryHoleConfig.ts`
+
+| Name | Default | What it does | Safe range |
+|---|---|---|---|
+| `HORIZON.pulse` / `zoom` | `1.2` / `0.02` | Extra core glow, and the lean-in, at the horizon pulse. | `pulse` ≤ `2`; `zoom` ≤ `0.04`. Re-run the flash check if raised. |
+| `HORIZON.attack` / `release` / `refractory` | `0.12` / `0.9` / `1.5` s | Envelope of the pulse, and the minimum gap between pulses. | Keep `attack` ≥ `0.1` and `refractory` ≥ `1`. |
+| `LENS.calm` / `fast` | `0.75` / `1.6` | Dispersion at rest and at full scroll speed. | `calm` `0.5`–`1`; `fast` ≤ `2`. |
+| `BULLET_TIME.scale` | `0.18` | Story and black hole clock while held. | `0.1`–`0.5`. |
+| `BULLET_TIME.ease` | `5` /s | How fast it slows and recovers. | `2`–`8`. |
+| `BULLET_TIME.touchHoldMs` | `260` | Touch must hold still this long before slowing, so scrolling never triggers it. | `200`–`500`. |
+| `BULLET_TIME.blur` / `glow` | `0.12` / `0.6` | Extra zoom blur and core glow at full slow-down. | `blur` ≤ `0.2`; `glow` ≤ `1`. |
+| `EASTER_EGG.word` / `taps` / `tapMs` | `rim` / `3` / `650` ms | The typed word, or taps within a window, that swap the palette. | `word` 3+ letters (no single-key shortcuts). |

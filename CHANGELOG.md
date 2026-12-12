@@ -1,5 +1,63 @@
 # Changelog
 
+## Phase 4: cinematic and interactive upgrades (2026-12-12)
+
+Every upgrade has a switch in `src/journey/upgrades.ts`, says whether it runs on the low quality tier (phones, or once the 3D stage's frame rate declines) and whether it is a motion effect (off under reduced motion, which already gets the static story). Tunables are in `TUNING.md`. Evidence is in `qa/audit/phase4`.
+
+### Measured: after the P1 fixes → after Phase 4
+
+| Metric | After P1 | After Phase 4 |
+|---|---|---|
+| Lighthouse mobile (simulated), interleaved A/B on the same machine | 56–69, TBT 380–630 ms | **68–69, TBT 450–470 ms** |
+| Lighthouse mobile script time (A/B) | ~1,800 ms | ~1,850 ms (+3 %) |
+| Lighthouse desktop, Perf / LCP / TBT | 98 / 1.0 s / 0 ms | 98 / 1.1 s / 10 ms |
+| Lighthouse A11y / BP / SEO | 92 / 100 / 100 | 92 / 100 / 100 |
+| CLS across the sweep, 1920 / 1440 / 820 / 390 | 0.008 / 0.010 / 0.009 / 0.048 | 0.008 / 0.010 / 0.009 / 0.048 |
+| Slow frames (> 20 ms) per chapter, 1440 / 390 | 0 % / 0–3 % | 0–1 % / 0–4 % |
+| One flick from a chapter start stays in that chapter | 6 of 6 | 6 of 6 (one run at 1440 overshot Arrive by 0.003; rerun 6 of 6) |
+| Worst flash rate: hole fast scroll / scrub / nav jumps | 3 / 2 / 0 | 3 / 2 / 0 |
+| Header width while the CTA copy changes | — | constant (157 px desktop, 102 px phone) |
+
+The P1 Lighthouse figures in the section below (74–75) came from a quieter moment on the test machine. Interleaving the old and new builds is the fair comparison, and it shows Phase 4 costs about 3 % more script time at load and nothing in score.
+
+### What was added
+
+- **C. Sound** (cb095f7). This is a procedural bed with no downloads, loaded on the first click. It has three layers mixed per chapter: a crowd wash, a 120 BPM thump and a drone that deepens into the fall. It also adds a riser through the fall, bit ticks tied to scroll speed while the frame decodes, a whoosh at the pass-through and a chime at Book. It fades on toggle, ducks and suspends while the tab is hidden, uses ramps only and has a master volume slider. One audio graph is reused, which fixes audit #27, where each toggle stacked a new noise source. Sound stays off by default.
+- **F. Conversion** (aa38c90). The header CTA takes each chapter's copy and glow, with a fixed width so nothing moves. Book a shoot opens a native modal drawer with the form, without leaving the story: focus moves into it and comes back, Escape closes it, and the scroll pauses. After the story there are three options: replay, see the work, book. The form card lights up softly while a field has focus.
+- **B. Magnetic controls** (e9d05a2). Header links, Skip story, the CTA and the end-state buttons lean toward the pointer. The CTA carries a glow that follows the pointer, and every magnetic control presses in. Mouse only, high tier only.
+- **A. Colour script** (3d00f85). There is one palette per chapter. It grades the frame edges and the 3D background and fog, and blends across each boundary. High tier only, since it costs about 1–2 points of slow frames.
+- **E. Craft polish, with two B touch moments** (30d1eac):
+  - an event-horizon pulse when the polygon core forms;
+  - dispersion that follows scroll speed (calm at rest);
+  - bullet time: press and hold during the fall to slow the story and the hole to 0.18×; on touch it needs a still hold, so scrolling never triggers it;
+  - an easter egg: type `rim` or triple-tap to swap the hole's palette, announced to screen readers.
+- **B / D. Shortcuts, tilt and idle life** (c10b12b). Alt+↓ / Alt+↑ jump between chapters. A modifier is required, per WCAG 2.1.4. Device tilt steers the parallax on touch devices. The resting 3D stage keeps breathing at 20 fps, on the high tier only. This also fixes a bug that change exposed: drei's PerformanceMonitor read those deliberate low-rate frames as a slow GPU and dropped quality for the rest of the visit.
+
+### Already in place before Phase 4 (kept as is)
+
+These brief items existed before this work:
+
+- pointer parallax and a handheld camera drift;
+- lens breathing with scroll speed;
+- zoom blur that follows scroll speed;
+- masked heading line reveals with blur-to-sharp body copy, driven by progress and reversible;
+- a short opening sequence behind a real loading state;
+- film grain and vignette;
+- the static reduced-motion story.
+
+### Chosen not to do, and why
+
+- **Iris-wipe into Drop.** Craft → Drop is already a continuous 3D camera move, so there is no hard cut to replace. Clipping the DOM layer was invisible, and clipping the 3D stage made visible content pop. It was built, measured and removed.
+- **Per-scene beat curves and soft snap to beats.** Both change how the scroll paces the story, and you chose the original scroll speed. The scroll lead cap (P1 #1) already stops one gesture skipping a scene.
+- **HUD scene scrubber with hover previews.** The chapter nav with dark-cover jumps and the new shortcuts covers jumping. Preview thumbnails would mean seven more images or videos on load.
+- **Proof reel hover-to-scrub.** Mobile Proof was the tightest frame budget (P1 #11). Scrubbing would decode reels on hover.
+- **DOM depth layers moving with the pointer.** These would add transforms to the copy layers that the velocity skew and reveals already animate. The 3D parallax already gives depth.
+- **A blur in the per-character heading reveal.** Animating `filter` per line on large headings costs paint every frame of the reveal. Line masks with blur-to-sharp body copy are already there.
+
+### Known issues
+
+These carry over from the P0/P1 section below: mobile LCP under simulated throttling, 3 flashes/s on a fast scroll through the hole (at the limit), the Book a shoot pill contrast and the two pre-existing Lighthouse a11y flags. Not tested: Firefox, WebKit and real iOS/Android devices. There is no iOS tilt permission prompt, so tilt is silent there.
+
 ## Audit fixes: P0 and P1 (2026-12-12)
 
 The audit's findings are in `AUDIT.md`. Each fix below is one commit, and its message carries the before/after measurement. Tunables added along the way are documented in `TUNING.md`.
