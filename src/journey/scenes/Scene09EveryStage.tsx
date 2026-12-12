@@ -11,11 +11,18 @@ export function Scene09EveryStage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
+  // The panel clips decode only while the scene is on screen (they used to autoplay from page load).
+  const playing = useRef(false);
   useEffect(() => subscribe((p) => {
     if (rootRef.current) {
       const vis = windowed(p, 0.865, 0.975, 0.012, 0.012);
       rootRef.current.style.opacity = String(vis);
       rootRef.current.style.visibility = vis < 0.005 ? "hidden" : "visible";
+      const shouldPlay = vis >= 0.005;
+      if (shouldPlay !== playing.current) {
+        playing.current = shouldPlay;
+        rootRef.current.querySelectorAll("video").forEach((v) => (shouldPlay ? v.play().catch(() => {}) : v.pause()));
+      }
     }
     if (trackRef.current && window.innerWidth >= 768) {
       const hx = ramp(p, 0.875, 0.962);
@@ -54,7 +61,6 @@ export function Scene09EveryStage() {
             >
               <video
                 className="absolute inset-0 h-full w-full object-cover opacity-55"
-                autoPlay
                 muted
                 loop
                 playsInline
