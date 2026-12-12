@@ -70,6 +70,8 @@ export default function CanvasStage({ comparisonScreen, deliveryPose, tier, font
 
       <PerformanceMonitor
         onDecline={() => {
+          // Idle-life frames run at a deliberately low rate; that is not a slow GPU.
+          if (performance.now() - journey.lastIdleFrame < 3000) return;
           journey.declined = true;
           journey.quality = "low";
           setDpr(1);
@@ -154,6 +156,7 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
 
 function DebugProbe({ video }: { video: VideoHandle | null }) {
   const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
   const stats = useRef({ frames: 0, last: 0, fps: 0, calls: 0, tris: 0 });
   useFrame(() => {
     const s = stats.current;
@@ -184,6 +187,7 @@ function DebugProbe({ video }: { video: VideoHandle | null }) {
           fps: s.fps,
           calls: s.calls,
           tris: s.tris,
+          camera: [camera.position.x, camera.position.y, camera.position.z],
           video: v ? { readyState: v.readyState, paused: v.paused, time: v.currentTime, src: v.currentSrc } : null,
         };
       }

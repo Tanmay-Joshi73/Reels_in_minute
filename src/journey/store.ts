@@ -33,6 +33,9 @@ export const journey = {
   velocity: 0,
   /** Debug: viewport heights the scroll target is ahead of the story (set by SmoothScroll). */
   scrollLead: () => 0,
+  /** performance.now() of the last idle-life frame (Rig.tsx); the stage's quality monitor ignores
+   *  declines measured around them, since they run at a deliberately low rate. */
+  lastIdleFrame: -1e9,
   /** Story clock rate: 1 normally; bullet time in the black hole slows it (BULLET_TIME). */
   timeScale: 1,
   /** Easter egg: the black hole's two palette colours swapped. */

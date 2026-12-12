@@ -9,6 +9,11 @@ export const JUMP_CUT = { maxTravelChapters: 1, fadeIn: 0.22, hold: 0.06, fadeOu
 // Magnetic controls (src/journey/dom/magnetic.ts): reach from the element's edge (px), how much of
 // the pointer's offset from its centre it follows, the most it moves (px), and the per-frame easing.
 export const MAGNETIC = { radius: 56, pull: 0.22, max: 7, ease: 0.18 };
+// Idle life (Rig.tsx): while the scroll rests and the 3D stage is visible it still renders at `fps`,
+// so the handheld drift, dust and a slow camera breath (`breathe`, world units) keep moving.
+export const IDLE_LIFE = { fps: 20, breathe: 0.025 };
+// Device tilt (Rig.tsx) on touch devices: degrees of tilt for full parallax, and its strength (0-1).
+export const TILT = { range: 22, strength: 0.8 };
 export const VELOCITY_SKEW_LIMIT = 6;
 export const VELOCITY_SETTLE_DURATION = 0.6;
 export const MOBILE_MOTION_STRENGTH = 0.5;

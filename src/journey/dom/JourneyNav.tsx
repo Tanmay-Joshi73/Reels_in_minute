@@ -34,6 +34,19 @@ export function JourneyNav({ animated }: { animated: boolean }) {
       };
       wide.addEventListener("change", onWide);
       const uninstallMagnetic = installMagnetic();
+      // Chapter shortcuts: Alt+ArrowDown / Alt+ArrowUp (with a modifier, so they never fire while
+      // typing or with speech input; WCAG 2.1.4). Same jumps as the chapter links.
+      const onKey = (e: KeyboardEvent) => {
+        if (!upgradeOn("shortcuts") || !e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+        if ((e.target as Element | null)?.closest?.("input, textarea, select, [contenteditable='true'], dialog")) return;
+        const index = CHAPTERS.findIndex((c) => c.id === chapterAt(journey.current).id);
+        const next = CHAPTERS[Math.max(0, Math.min(CHAPTERS.length - 1, index + (e.key === "ArrowDown" ? 1 : -1)))];
+        if (next.index - 1 === index) return;
+        e.preventDefault();
+        if (next.id === "contact") void jumpTo(1, document.getElementById("contact"));
+        else void jumpTo(next.anchor);
+      };
+      window.addEventListener("keydown", onKey);
       const unsubscribe = subscribe((p) => {
         if (header.current) header.current.dataset.solid = p > 0.94 ? "1" : "0";
         // Contextual CTA: the chapter's copy and glow (colourScript.ts). Every label sits in the same
@@ -53,6 +66,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
       return () => {
         unsubscribe();
         uninstallMagnetic();
+        window.removeEventListener("keydown", onKey);
         wide.removeEventListener("change", onWide);
       };
     }
@@ -115,7 +129,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
         <Logo priority />
 
         <nav aria-label="Story chapters" className="hidden xl:block">
-          <ol className="flex items-center gap-5 text-[0.82rem] text-bone/65">
+          <ol aria-keyshortcuts="Alt+ArrowDown Alt+ArrowUp" className="flex items-center gap-5 text-[0.82rem] text-bone/65">
             {CHAPTERS.map((s) => (
               <li key={s.id}>
                 <a

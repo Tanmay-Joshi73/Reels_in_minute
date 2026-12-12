@@ -7,7 +7,9 @@ import { journey, emit } from "../store";
 import { sampleCamera } from "../camera";
 import { copyWeight, pToScroll, scrollToP, stageP } from "../timeline";
 import { drift } from "../math";
-import { STORY_CATCH_UP, STORY_DAMPING, STORY_MAX_SPEED, STORY_TRAVEL_SPEED } from "@/src/components/motion/scrollSettings";
+import { IDLE_LIFE, STORY_CATCH_UP, STORY_DAMPING, STORY_MAX_SPEED, STORY_TRAVEL_SPEED, TILT } from "@/src/components/motion/scrollSettings";
+import { STAGE_HIDDEN, stageOpacity } from "../timeline";
+import { upgradeOn } from "../upgrades";
 
 /**
  * Drives the whole journey: damps p, moves the camera along the keyframed path
@@ -25,6 +27,8 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
   const firstFrame = useRef(true);
   const frame = useRef(0);
   const breath = useRef(0);
+  const idle = useRef(false);
+  const idleTimer = useRef(0);
 
   useEffect(() => {
     journey.invalidate = () => invalidate();
@@ -35,8 +39,24 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       invalidate();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    // Device tilt steers the same parallax on touch devices (no permission prompt: where the browser
+    // requires one, e.g. iOS, there are simply no events). Relative to the first reading.
+    let base: [number, number] | null = null;
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.beta === null || e.gamma === null) return;
+      base ??= [e.beta, e.gamma];
+      const k = TILT.strength / TILT.range;
+      pointer.current.x = THREE.MathUtils.clamp((e.gamma - base[1]) * k, -1, 1);
+      pointer.current.y = THREE.MathUtils.clamp((e.beta - base[0]) * k, -1, 1);
+      invalidate();
+    };
+    const tilt = upgradeOn("tilt") && window.matchMedia("(pointer: coarse)").matches;
+    if (tilt) window.addEventListener("deviceorientation", onTilt);
+    idle.current = upgradeOn("idleLife");
     invalidate();
     return () => {
+      window.clearTimeout(idleTimer.current);
+      window.removeEventListener("deviceorientation", onTilt);
       window.removeEventListener("pointermove", onMove);
       journey.invalidate = () => {};
     };
@@ -44,6 +64,7 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 20);
+    let busy = false; // something in the Rig still moving this frame
 
     // 1. Damp progress.
     const snapping = journey.snap || firstFrame.current;
@@ -66,13 +87,14 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       if (Math.abs(journey.current - journey.target) < 1e-5) journey.current = journey.target;
     }
     const p = journey.current;
-    if (Math.abs(p - journey.target) > 1e-5) invalidate();
+    if (Math.abs(p - journey.target) > 1e-5) { invalidate(); busy = true; }
 
     // Divider override decays back to the scroll-driven value after a drag.
     if (!journey.dragging && journey.splitWeight > 0) {
       journey.splitWeight = THREE.MathUtils.damp(journey.splitWeight, 0, 3, dt);
       if (journey.splitWeight < 0.002) journey.splitWeight = 0;
       invalidate();
+      busy = true;
     }
 
     // 2. Camera (uses internal stageP so 3D scenes 03-07 align with the 10-scene timeline).
@@ -82,14 +104,15 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
     const pt = pointer.current;
     pt.cx = THREE.MathUtils.damp(pt.cx, pt.x, 3, dt);
     pt.cy = THREE.MathUtils.damp(pt.cy, pt.y, 3, dt);
-    if (Math.abs(pt.cx - pt.x) > 1e-3 || Math.abs(pt.cy - pt.y) > 1e-3) invalidate();
+    if (Math.abs(pt.cx - pt.x) > 1e-3 || Math.abs(pt.cy - pt.y) > 1e-3) { invalidate(); busy = true; }
 
     const t = state.clock.elapsedTime;
     const amp = reducedDrift || journey.freeze ? 0 : 0.015;
+    const breathe = idle.current && !reducedDrift && !journey.freeze ? Math.sin(t * 0.55) * IDLE_LIFE.breathe : 0;
     camera.position.set(
       pos.current.x + drift(t * 0.9, 1) * amp + pt.cx * 0.05,
-      pos.current.y + drift(t * 0.9, 7) * amp - pt.cy * 0.035,
-      pos.current.z,
+      pos.current.y + drift(t * 0.9, 7) * amp - pt.cy * 0.035 + breathe * 0.4,
+      pos.current.z + breathe,
     );
     camera.lookAt(look.current.x + drift(t * 0.7, 3) * amp * 0.5, look.current.y, look.current.z);
     // Framing offset: when scene copy is on screen and the viewport is not wide
@@ -98,7 +121,7 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
     // window. The camera path itself is unchanged.
     const want = copyWeight(p);
     frame.current = snapping ? want : THREE.MathUtils.damp(frame.current, want, 4, dt);
-    if (Math.abs(frame.current - want) > 1e-3) invalidate();
+    if (Math.abs(frame.current - want) > 1e-3) { invalidate(); busy = true; }
     const W = size.width;
     const H = size.height;
     let dx = 0;
@@ -114,7 +137,7 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
     const speed = journey.freeze ? 0 : Math.min(1, Math.abs(journey.velocity) / 60);
     breath.current = THREE.MathUtils.damp(breath.current, speed, 3.5, dt);
     journey.velocity = THREE.MathUtils.damp(journey.velocity, 0, 6, dt);
-    if (breath.current > 1e-3) invalidate();
+    if (breath.current > 1e-3) { invalidate(); busy = true; }
     const newFov = fov / zoom + 1.6 * breath.current;
     if (dx !== 0 || dy !== 0) camera.setViewOffset(W, H, dx * W, dy * H, W, H);
     else if (camera.view?.enabled) camera.clearViewOffset();
@@ -129,6 +152,15 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       emit(p);
     }
     firstFrame.current = false;
+
+    // Idle life: keep a low frame rate while the stage is visible and nothing else asks for frames.
+    if (!busy && idle.current && journey.quality === "high" && !journey.freeze && !document.hidden && !idleTimer.current && stageOpacity(p) > STAGE_HIDDEN) {
+      idleTimer.current = window.setTimeout(() => {
+        idleTimer.current = 0;
+        journey.lastIdleFrame = performance.now();
+        invalidate();
+      }, 1000 / IDLE_LIFE.fps);
+    }
   }, -2);
 
   return null;
