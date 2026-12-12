@@ -10,6 +10,7 @@
   --color-bone: #f2f2f5; /* soft white */
   --color-mute: #9a9aa5; /* muted silver */
   --color-tally: #e0262c; /* RIM live red: active timer, focus moments, glow */
+  --color-tally-text: #ff5a5f; /* tally for text on dark: 6.3:1 on ink (tally itself is 4.1:1, below AA for small text) */
   --color-rim: #a82827; /* RIM brand red */
 
   --font-display: var(--font-montserrat), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
@@ -80,7 +81,7 @@ html.lenis body {
 
 /* Emphasis inside a heading: accent colour, same family. */
 @utility accent {
-  color: var(--color-tally);
+  color: var(--color-tally-text);
 }
 
 /* ───────────────────────── Motion ───────────────────────── */

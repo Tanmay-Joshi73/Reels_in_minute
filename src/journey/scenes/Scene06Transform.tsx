@@ -55,7 +55,7 @@ export function Scene06Transform() {
   return (
     <div className="pointer-events-none fixed inset-0 z-10">
       <SceneCaption id="copy-transform" className="top-[30vh]" visibility={COPY_VIS.transform}>
-        <p className="eyebrow text-tally">06 · The transform</p>
+        <p className="eyebrow text-tally-text">06 · The transform</p>
         <h2 data-scroll-velocity data-scroll-reveal="0.552" className="display mt-4 text-[clamp(2.1rem,4.4vw,4.1rem)] text-balance">
           Same moment. Completely different story.
         </h2>
@@ -69,7 +69,7 @@ export function Scene06Transform() {
         <span className="eyebrow absolute top-[11vh] right-[calc(50%+min(28vh,26vw))] text-right text-mute">
           Raw clip
         </span>
-        <span className="eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] text-tally">
+        <span className="eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] text-tally-text">
           Finished reel
         </span>
       </div>

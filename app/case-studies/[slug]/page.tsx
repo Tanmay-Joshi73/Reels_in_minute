@@ -52,7 +52,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
         <header className="mt-12 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="anim-intro eyebrow flex items-center gap-3 text-tally">
+            <p className="anim-intro eyebrow flex items-center gap-3 text-tally-text">
               <span aria-hidden className="size-1.5 rounded-full bg-tally" />
               {item.tag}
             </p>
@@ -96,7 +96,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         <Container className="grid gap-12 py-20 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="display text-[clamp(2rem,4.5vw,3.75rem)] text-balance">
-              Planning something <span className="accent text-tally">similar?</span>
+              Planning something <span className="accent text-tally-text">similar?</span>
             </h2>
             <p className="mt-5 max-w-lg leading-relaxed text-mute">
               Send us the event, the dates and how many reels you need, and we will send you a plan and a quote.
@@ -120,7 +120,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
             <span className="eyebrow text-mute">Next case</span>
             <span className="flex items-end justify-between gap-6">
               <span>
-                <span className="eyebrow block text-tally">{next.tag}</span>
+                <span className="eyebrow block text-tally-text">{next.tag}</span>
                 <span className="mt-2 block text-2xl font-medium tracking-tight">{next.title}</span>
               </span>
               <ArrowUpRight className="size-6 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

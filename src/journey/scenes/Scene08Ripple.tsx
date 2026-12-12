@@ -39,7 +39,7 @@ export function Scene08Ripple(props: ProofWallProps) {
     <section ref={root} aria-labelledby="ripple-title" className="rim-ripple">
       <ProofWall {...props} />
       <div ref={stats} className="rim-ripple-proof">
-        <p className="eyebrow text-tally">08 · The ripple</p>
+        <p className="eyebrow text-tally-text">08 · The ripple</p>
         <h2 id="ripple-title" data-scroll-velocity data-scroll-reveal="0.842" className="display">Shared while it still matters.</h2>
         <p>{rippleProof.note}</p>
         <dl>

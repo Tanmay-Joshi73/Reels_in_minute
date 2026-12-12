@@ -109,14 +109,14 @@ export function EnquiryForm() {
         </p>
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           {state.channel === "whatsapp" ? (
-            <a href={state.mailHref} className="underline decoration-line-strong underline-offset-4 hover:text-tally">
+            <a href={state.mailHref} className="underline decoration-line-strong underline-offset-4 hover:text-tally-text">
               Send by email instead
             </a>
           ) : null}
           <button
             type="button"
             onClick={() => setState({ kind: "idle" })}
-            className="underline decoration-line-strong underline-offset-4 hover:text-tally"
+            className="underline decoration-line-strong underline-offset-4 hover:text-tally-text"
           >
             Edit the brief
           </button>
@@ -165,14 +165,14 @@ export function EnquiryForm() {
 
       {state.kind === "blocked" ? (
         <div role="alert" className="flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm sm:col-span-2">
-          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally" />
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally-text" />
           <p className="leading-relaxed">
             Your browser blocked WhatsApp from opening.{" "}
-            <a href={state.waHref} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4 hover:text-tally">
+            <a href={state.waHref} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4 hover:text-tally-text">
               Open WhatsApp with your brief
             </a>{" "}
             or{" "}
-            <a href={state.mailHref} className="font-medium underline underline-offset-4 hover:text-tally">
+            <a href={state.mailHref} className="font-medium underline underline-offset-4 hover:text-tally-text">
               send it by email
             </a>
             .
@@ -242,7 +242,7 @@ function TextField({
         {...rest}
       />
       {error ? (
-        <p id={`${id}-err`} className="mt-1.5 text-sm text-tally">
+        <p id={`${id}-err`} className="mt-1.5 text-sm text-tally-text">
           {error}
         </p>
       ) : null}

@@ -167,7 +167,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
       <div className="rim-drop-room" aria-hidden="true" />
 
       <div className="rim-drop-copy">
-        <p className="eyebrow text-tally">07 · The drop</p>
+        <p className="eyebrow text-tally-text">07 · The drop</p>
         <h2 id="drop-title" data-scroll-velocity data-scroll-reveal="0.655" className="display">
           Your reel is live before you leave.
         </h2>

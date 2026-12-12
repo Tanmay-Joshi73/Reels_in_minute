@@ -69,7 +69,7 @@ export function Header() {
                     onClick={() => setOpen(false)}
                     className="flex items-baseline gap-4 border-b border-line py-4 text-3xl font-medium tracking-tight"
                   >
-                    <span className="font-mono text-xs text-tally">0{i + 1}</span>
+                    <span className="font-mono text-xs text-tally-text">0{i + 1}</span>
                     {item.label}
                   </Link>
                 </li>

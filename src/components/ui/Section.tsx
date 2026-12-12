@@ -20,7 +20,7 @@ export function SectionHeader({ index, label, title, intro, tone = "dark", class
   return (
     <header className={`reveal grid gap-8 lg:grid-cols-12 lg:gap-12 ${className}`}>
       <p className={`eyebrow flex items-center gap-3 lg:col-span-3 lg:pt-3 ${muted}`}>
-        <span className="text-tally">{index}</span>
+        <span className="text-tally-text">{index}</span>
         <span aria-hidden className="h-px w-8 bg-current opacity-40" />
         {label}
       </p>

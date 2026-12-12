@@ -15,7 +15,7 @@ export function Scene10Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative z-20 bg-gradient-to-b from-transparent via-ink/90 to-ink pt-[14vh] pb-24">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
-        <p className="eyebrow text-tally">10 · Your turn · 00:00</p>
+        <p className="eyebrow text-tally-text">10 · Your turn · 00:00</p>
         <h2 data-scroll-velocity data-scroll-reveal="" id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)]">
           <span className="line-mask">
             <span className="line-1">Your moment</span>
@@ -57,7 +57,7 @@ export function Scene10Contact() {
                     className="group flex flex-col gap-1 px-6 py-5 transition-colors hover:bg-white/[0.03]"
                   >
                     <span className="eyebrow text-mute">{c.label}</span>
-                    <span className="text-lg font-medium break-all transition-colors group-hover:text-tally">{c.value}</span>
+                    <span className="text-lg font-medium break-all transition-colors group-hover:text-tally-text">{c.value}</span>
                   </a>
                 </li>
               ))}
@@ -110,10 +110,10 @@ export function Scene10Contact() {
               <li key={w.slug}>
                 <Link
                   href={`/case-studies/${w.slug}`}
-                  className="group flex items-baseline justify-between gap-6 py-4 transition-colors hover:text-tally"
+                  className="group flex items-baseline justify-between gap-6 py-4 transition-colors hover:text-tally-text"
                 >
                   <span className="text-lg font-medium">{w.title}</span>
-                  <span className="eyebrow shrink-0 text-mute group-hover:text-tally">{w.tag}</span>
+                  <span className="eyebrow shrink-0 text-mute group-hover:text-tally-text">{w.tag}</span>
                 </Link>
               </li>
             ))}

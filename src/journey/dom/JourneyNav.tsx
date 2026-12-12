@@ -79,7 +79,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
                   onClick={(e) => go(e, s.id, s.anchor)}
                   className="group flex items-baseline gap-1.5 transition-colors hover:text-bone aria-[current=step]:font-medium aria-[current=step]:text-bone"
                 >
-                  <span className="font-mono text-[0.66rem] text-mute group-aria-[current=step]:text-tally">
+                  <span className="font-mono text-[0.66rem] text-mute group-aria-[current=step]:text-tally-text">
                     0{s.index}
                   </span>
                   {s.label}

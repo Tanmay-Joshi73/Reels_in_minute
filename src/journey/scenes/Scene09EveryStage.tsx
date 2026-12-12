@@ -40,7 +40,7 @@ export function Scene09EveryStage() {
       <div className="mx-auto mb-4 w-full max-w-[1440px] px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="eyebrow text-tally">09 · Every stage · ∞ Repeat</p>
+            <p className="eyebrow text-tally-text">09 · Every stage · ∞ Repeat</p>
             <h2 data-scroll-velocity data-scroll-reveal="0.877" className="display mt-1.5 text-[clamp(1.8rem,3.4vw,3rem)]">One crew. Every kind of moment.</h2>
           </div>
           <p className="max-w-sm text-xs text-mute sm:text-sm">
@@ -79,11 +79,11 @@ export function Scene09EveryStage() {
               </div>
 
               <div className="relative z-10">
-                <p className="font-mono text-xs text-tally">{panel.clients}</p>
+                <p className="font-mono text-xs text-tally-text">{panel.clients}</p>
                 <h3 className="display mt-2 text-2xl text-balance text-bone sm:text-3xl">{panel.headline}</h3>
                 <Link
                   href={panel.href}
-                  className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-wider text-bone uppercase transition-colors hover:text-tally"
+                  className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-wider text-bone uppercase transition-colors hover:text-tally-text"
                 >
                   See this work <ArrowRight className="size-3.5" />
                 </Link>

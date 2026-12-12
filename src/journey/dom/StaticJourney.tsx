@@ -47,7 +47,7 @@ export function StaticJourney({ notice }: { notice?: string }) {
         <ol className="grid gap-5 sm:grid-cols-2">
           {process.map((s, i) => (
             <li key={s.title} className="border-t border-line pt-4">
-              <span className="font-mono text-xs text-tally">0{i + 1}</span>
+              <span className="font-mono text-xs text-tally-text">0{i + 1}</span>
               <p className="mt-2 font-medium text-bone">{s.title}</p>
               <p className="mt-1 text-sm">{s.text}</p>
             </li>
@@ -80,7 +80,7 @@ export function StaticJourney({ notice }: { notice?: string }) {
         <div className="grid grid-cols-2 gap-4">
           {numbers.items.map((n) => (
             <div key={n.label} className="rounded-xl border border-line bg-ink-2 p-4">
-              <p className="display text-2xl text-tally">{n.value}</p>
+              <p className="display text-2xl text-tally-text">{n.value}</p>
               <p className="mt-1 text-xs text-mute">{n.label}</p>
             </div>
           ))}
@@ -90,7 +90,7 @@ export function StaticJourney({ notice }: { notice?: string }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {stagePanels.map((sp) => (
             <li key={sp.id} className="rounded-xl border border-line bg-ink-2 p-4">
-              <p className="font-mono text-[0.65rem] text-tally uppercase">{sp.sector}</p>
+              <p className="font-mono text-[0.65rem] text-tally-text uppercase">{sp.sector}</p>
               <p className="mt-1 text-sm font-semibold text-bone">{sp.headline}</p>
               <p className="mt-1 font-mono text-xs text-mute">{sp.clients}</p>
             </li>
@@ -120,7 +120,7 @@ function Beat({
     <section id={id} className="mx-auto grid max-w-[1320px] gap-10 border-b border-line px-5 py-20 sm:px-8 lg:grid-cols-12 lg:px-12">
       <div className="lg:col-span-5">
         <p className="eyebrow text-mute">
-          <span className="text-tally">{index}</span> · {eyebrow}
+          <span className="text-tally-text">{index}</span> · {eyebrow}
         </p>
         <H className="display mt-5 text-[clamp(2.2rem,5vw,4.4rem)] text-balance">{title}</H>
       </div>

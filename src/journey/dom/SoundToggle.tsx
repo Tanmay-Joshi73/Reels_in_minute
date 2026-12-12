@@ -99,7 +99,7 @@ export function SoundToggle() {
       aria-label={on ? "Turn sound off" : "Turn sound on"}
       className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.68rem] tracking-wider text-bone/75 uppercase transition-colors hover:border-white/30 hover:text-bone sm:inline-flex"
     >
-      {on ? <Volume2 className="size-3.5 text-tally" /> : <VolumeX className="size-3.5 text-mute" />}
+      {on ? <Volume2 className="size-3.5 text-tally-text" /> : <VolumeX className="size-3.5 text-mute" />}
       <span>{on ? "Sound on" : "Sound off"}</span>
     </button>
   );
