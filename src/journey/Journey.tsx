@@ -154,6 +154,11 @@ export function Journey() {
     const params = new URLSearchParams(location.search);
     const fixedP = params.get("p");
     if (fixedP !== null) journey.freeze = params.get("freeze") !== "0";
+    // A resize changes the story's scroll length (per-tier heights), so the same scroll offset would
+    // land on a different moment. Keep the story where it was: remember p at the start of a resize
+    // burst and scroll back to it once the new range is measured.
+    let resizeKeep: number | null = null;
+    let resizeTimer = 0;
 
     const context = gsap.context(() => {
       gsap.to("[data-story-progress]", {
@@ -170,6 +175,12 @@ export function Journey() {
         onUpdate: (self) => setTarget(scrollToP(self.progress)),
         onRefresh: (self) => {
           journey.range = [self.start, self.end];
+          if (resizeKeep !== null && resizeKeep < 1) {
+            lenis.scrollTo(progressToScroll(resizeKeep), { immediate: true, force: true });
+            setTarget(resizeKeep);
+            setActiveChapter(chapterAt(resizeKeep).index);
+            return;
+          }
           setTarget(scrollToP(self.progress));
           setActiveChapter(chapterAt(scrollToP(self.progress)).index);
         },
@@ -267,6 +278,11 @@ export function Journey() {
     });
 
     const onResize = () => {
+      if (resizeKeep === null && !journey.freeze) resizeKeep = journey.target;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeKeep = null;
+      }, 600);
       const t = detectTier();
       if (t !== journey.tier) {
         journey.tier = t;
@@ -279,6 +295,7 @@ export function Journey() {
 
     return () => {
       window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
       cancelAnimationFrame(anchorFrame);
       disposeMotion();
       context.revert();
