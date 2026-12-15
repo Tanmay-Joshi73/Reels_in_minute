@@ -3,12 +3,10 @@
 import { useEffect, useRef } from "react";
 import { journey, subscribe } from "../store";
 import { bump, clamp, ramp } from "../math";
-import { FILM_GRAIN } from "@/src/components/motion/scrollSettings";
 
 /**
  * Film light: one full-screen WebGL pass laid over every frame with screen blending,
  * so it only ever adds light. It ties the chapters together like footage from one camera:
- * - a fine, moving film grain over the whole story;
  * - at each scene cut, a warm light leak sweeps across the frame, driven by the paced
  *   story progress, so it plays forwards and backwards with the scroll;
  * - when you scroll fast, anamorphic red streaks stretch across the frame.
@@ -41,7 +39,6 @@ precision mediump float;
 varying vec2 vUv;
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uGrain;
 uniform float uCut;
 uniform float uSweep;
 uniform vec3 uColor;
@@ -57,11 +54,6 @@ void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / uRes.y;
   vec3 light = vec3(0.0);
-
-  // Film grain, refreshed at 24 frames per second like projected film.
-  float frame = floor(uTime * 24.0);
-  float grain = hash(floor(uv * uRes) + frame * 17.0);
-  light += vec3(grain * uGrain);
 
   // Light leak at a scene cut: a soft warm bloom travelling across the frame,
   // with a hot core and a horizontal anamorphic flare through it.
@@ -143,14 +135,13 @@ export function FilmLight() {
     const u = {
       res: gl.getUniformLocation(program, "uRes"),
       time: gl.getUniformLocation(program, "uTime"),
-      grain: gl.getUniformLocation(program, "uGrain"),
       cut: gl.getUniformLocation(program, "uCut"),
       sweep: gl.getUniformLocation(program, "uSweep"),
       color: gl.getUniformLocation(program, "uColor"),
       vel: gl.getUniformLocation(program, "uVel"),
     };
 
-    // Half resolution is plenty for soft light, and keeps the grain filmic.
+    // The light effects only need a half-resolution buffer.
     const resize = () => {
       const scale = window.innerWidth < 768 ? 0.4 : 0.5;
       canvas.width = Math.max(1, Math.round(window.innerWidth * scale));
@@ -164,14 +155,12 @@ export function FilmLight() {
     let p = journey.current;
     let vel = 0;
     let raf = 0;
-    let last = 0;
     let previous = 0;
     const start = performance.now();
 
     let sleeping = false;
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
-      // Grain only needs film frame rate; the light leak follows every frame.
       const cut = cutAt(p);
       // Photosensitivity guard: no light-leak cuts while a nav jump races through the story.
       if (performance.now() < journey.travelUntil) cut.strength = 0;
@@ -180,18 +169,13 @@ export function FilmLight() {
       const target = journey.freeze ? 0 : clamp(Math.abs(journey.velocity) / 45);
       vel += (target - vel) * (1 - Math.exp(-8 * dt));
       const idle = cut.strength < 0.001 && vel < 0.01;
-      if (idle && now - last < 1000 / FILM_GRAIN.idleFps) return;
-      last = now;
-      // A resting page past the story (contact form, footer) stops redrawing; scroll wakes it.
-      if (idle && p >= FILM_GRAIN.sleepFrom && !journey.freeze) {
+      // Draw the neutral frame once, then sleep until progress or scroll input wakes it.
+      if (idle && target < 0.01) {
         cancelAnimationFrame(raf);
         raf = 0;
         sleeping = true;
       }
-      // The grain fades as the contact section takes over the page.
-      const grain = 0.05 * (1 - 0.6 * ramp(p, 0.97, 1));
       gl.uniform1f(u.time, journey.freeze ? 0 : (now - start) / 1000);
-      gl.uniform1f(u.grain, grain);
       gl.uniform1f(u.cut, cut.strength);
       gl.uniform1f(u.sweep, cut.sweep);
       gl.uniform3f(u.color, cut.color[0], cut.color[1], cut.color[2]);

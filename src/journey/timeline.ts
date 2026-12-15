@@ -273,7 +273,7 @@ export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 // bridge over the removed Craft workspace).
 // Shorten the ordinary stretches between the bespoke pacing ranges below.
 const BETWEEN_SCENES_SCROLL_WEIGHT = 0.65;
-const PROOF_SCROLL_WEIGHT = 4;
+const PROOF_SCROLL_WEIGHT = 3.3;
 const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
   [0, CHAPTERS[0].end, 0.4], // One booking beat leads into Arrival.
   [BINARY_HOLE.zoom[0], EDIT_HANDOFF_START, BINARY_HOLE_WEIGHT],

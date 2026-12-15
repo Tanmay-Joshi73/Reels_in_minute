@@ -10,8 +10,6 @@ Every config value added during the audit fixes (P0 and P1), where it lives, wha
 | `JUMP_CUT.maxTravelChapters` | `1` | Nav jumps further than this many chapters cut through a dark cover instead of fast-forwarding the story. | `0`–`2`. `0` cuts on every jump. |
 | `JUMP_CUT.fadeIn` / `hold` / `fadeOut` | `0.22` / `0.06` / `0.45` s | Timing of that cover. | Fade in `0.15`–`0.35`, out `0.3`–`0.7`. Shorter fade-ins read as a flash; keep the whole cut under ~1 s. |
 | `JUMP_CUT.colour` | `#0e0e10` | Cover colour (page ink). | Keep dark: a light cover is a flash. |
-| `FILM_GRAIN.idleFps` | `12` | Grain refresh rate while the page is at rest (the light leak still follows every frame). | `8`–`24`. |
-| `FILM_GRAIN.sleepFrom` | `0.97` | Past this progress a resting page stops redrawing the grain layer entirely; scroll wakes it. | `0.95`–`1`. |
 | `PROOF_MAX_VIDEOS` | `{ mobile: 1, tablet: 2, desktop: 2 }` | Reels the Proof wall may decode at once. With `1`, the front orbit reel takes over from the lead phone while it is in front. Two at once cost mobile about a fifth of its frames. | `1`–`2` per tier. |
 
 ## Story timeline — `src/journey/timeline.ts`
