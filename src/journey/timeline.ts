@@ -55,6 +55,38 @@ export const BINARY_HOLE = {
 } as const;
 const BINARY_HOLE_WEIGHT = 4.5;
 
+// Timing for a fast scrub from the laptop dive through the rebuilt frame.
+export const BINARY_HOLE_PACING = {
+  laptopDiveRate: 1.8,
+  openingSeconds: 8.7,
+  finaleSeconds: 8.7,
+  finaleRate: 0.85,
+  easeSeconds: 0.7,
+} as const;
+
+export function paceBinaryHole(from: number, next: number, seconds: number) {
+  const start = BINARY_HOLE.zoom[0];
+  const end = BINARY_HOLE.fadeOut[1];
+
+  // Catch fast scrolls at the entrance in either direction, including a jump
+  // whose next frame would otherwise cross the entire transition.
+  if (from < start) return Math.min(next, start);
+  if (from > end) return Math.max(next, end);
+  if ((from === start && next <= start) || (from === end && next >= end)) return next;
+
+  const { openingSeconds, finaleSeconds, finaleRate, easeSeconds } = BINARY_HOLE_PACING;
+  const openingRate = (end - start) / (
+    openingSeconds + finaleSeconds * finaleRate + easeSeconds * (1 - finaleRate) / 2
+  );
+  const slowAt = start + openingSeconds * openingRate;
+  const slowBlend = smooth(from, slowAt, slowAt + easeSeconds * openingRate * (1 + finaleRate) / 2);
+  // Hand off at the original speed by the first frame of the tunnel run.
+  const handoff = smooth(from, BINARY_HOLE.fadeIn[0], BINARY_HOLE.run[0]);
+  const diveRate = lerp(BINARY_HOLE_PACING.laptopDiveRate, 1, handoff);
+  const step = openingRate * lerp(1, finaleRate, slowBlend) * diveRate * seconds;
+  return next >= from ? Math.min(next, end, from + step) : Math.max(next, start, from - step);
+}
+
 export const EDITOR_PHOTO_LANDING = 0.236;
 export const EDITOR_VIDEO_ENTER = 0.244;
 
@@ -241,6 +273,7 @@ export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 // bridge over the removed Craft workspace).
 const PROOF_SCROLL_WEIGHT = 4;
 const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
+  [0, CHAPTERS[0].end, 0.4], // One booking beat leads into Arrival.
   [BINARY_HOLE.zoom[0], EDIT_HANDOFF_START, BINARY_HOLE_WEIGHT],
   [EDIT_HANDOFF_END, TRANSFORM_START, TRANSFORM_BRIDGE / (TRANSFORM_START - EDIT_HANDOFF_END)],
   [PROOF_FOCUS_START, PROOF_FOCUS_END, PROOF_SCROLL_WEIGHT],
@@ -253,7 +286,7 @@ const KNOTS: { p: number; d: number }[] = (() => {
   let d = 0;
   for (const [start, end, weight] of SCROLL_WEIGHTS) {
     d += start - p;
-    knots.push({ p: start, d });
+    if (start > p) knots.push({ p: start, d });
     d += (end - start) * weight;
     knots.push({ p: end, d });
     p = end;

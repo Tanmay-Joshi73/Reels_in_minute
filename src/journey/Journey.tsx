@@ -13,7 +13,6 @@ import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTER
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
-import { RimClock } from "./dom/RimClock";
 import { FilmLight } from "./dom/FilmLight";
 import { Scene01Call } from "./scenes/Scene01Call";
 import { Scene02Arrival } from "./scenes/Scene02Arrival";
@@ -337,7 +336,6 @@ export function Journey() {
       <Loader ref={loader} />
       <JourneyNav animated={mode === "3d"} />
       <SkipTarget />
-      <RimClock />
 
       <Scene01Call />
       {/* Lay out the scenes at their original size, then fit the whole stage inside the frame. */}

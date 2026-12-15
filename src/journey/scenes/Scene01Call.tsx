@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDown, CalendarDays, Check, Clapperboard, MapPin, Radio, Send } from "lucide-react";
+import { ArrowDown, CalendarDays, Check, Clapperboard, MapPin, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
 import { STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "../timeline";
@@ -15,12 +15,6 @@ const PROOF = [
   { value: "340+", label: "Reels made" },
   { value: "19M+", label: "Organic views" },
   { value: "6,000+", label: "Followers" },
-];
-
-const STEPS = [
-  { label: "Request", Icon: Send },
-  { label: "Crew booked", Icon: Check },
-  { label: "On site", Icon: Radio },
 ];
 
 function Viewfinder() {
@@ -59,8 +53,7 @@ export function Scene01Call() {
       if (p >= 0.181 && frameSettled && !resize) return;
       frameSettled = p >= 0.181;
 
-      const sent = smooth(p, 0.005, 0.026);
-      const booked = smooth(p, 0.032, 0.058);
+      const booked = smooth(p, 0.008, 0.036);
       const turn = smooth(p, 0.044, 0.084);
       const open = smooth(p, 0.084, 0.131);
       const screen = smooth(p, 0.062, 0.084);
@@ -68,10 +61,8 @@ export function Scene01Call() {
       const centerX = viewportWidth / 2;
       const centerY = viewportHeight / 2 + 8;
 
-      scene.style.setProperty("--sent", String(sent));
       scene.style.setProperty("--booked", String(booked));
       scene.style.setProperty("--scan", String(smooth(p, 0.005, 0.036)));
-      scene.style.setProperty("--tracker", String(lerp(sent * 12, 33, booked) + screen * 34));
       scene.style.setProperty("--copy-out", String(smooth(p, 0.045, 0.069)));
       scene.style.setProperty("--screen-in", String(screen));
       scene.style.opacity = String(1 - smooth(p, 0.084, 0.103));
@@ -178,15 +169,9 @@ export function Scene01Call() {
 
                 <div className="rim-call-status" aria-hidden="true">
                   <span className="rim-call-draft"><Send /> Shoot request</span>
-                  <span className="rim-call-sent"><Check /> Request sent</span>
                   <span className="rim-call-booked"><Check /> Crew confirmed<i>CREW PASS</i></span>
                 </div>
 
-                <ol className="rim-call-tracker" aria-label="Booking progress">
-                  {STEPS.map(({ label, Icon }) => (
-                    <li key={label}><Icon aria-hidden="true" />{label}</li>
-                  ))}
-                </ol>
                 <span aria-hidden="true" className="rim-call-homeIndicator" />
                 <div className="rim-call-rotatingScreen" aria-hidden="true">
                   <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 65vw, 600px" loading="eager" />

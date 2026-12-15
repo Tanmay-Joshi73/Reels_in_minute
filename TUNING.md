@@ -28,6 +28,8 @@ Every config value added during the audit fixes (P0 and P1), where it lives, wha
 
 ## Black hole — `src/journey/scenes/binaryHoleConfig.ts`
 
+`BINARY_HOLE_PACING` in `src/journey/timeline.ts` sets the scroll speed cap from the laptop dive to the rebuilt frame. The laptop dive runs at 1.8× until the preview starts handing off to the tunnel, then eases back to the base rate by the first tunnel frame. The finale still eases to 85% of the base rate over about 0.7 seconds. The playhead can still pause and reverse with the scroll. Chapter navigation uses its own travel timing.
+
 | Name | Default | What it does | Safe range |
 |---|---|---|---|
 | `POST.whiteOut` | `0.6` | Peak white-out while passing through the centre. Kept below full white. | `0.3`–`0.7`. Re-run the flash check above 0.6. |

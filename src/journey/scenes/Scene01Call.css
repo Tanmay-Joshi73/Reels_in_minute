@@ -251,13 +251,8 @@
 }
 
 .rim-call-draft {
-  opacity: calc(1 - var(--sent, 0));
-  transform: translateY(calc(var(--sent, 0) * -30%));
-}
-
-.rim-call-sent {
-  opacity: calc(var(--sent, 0) * (1 - var(--booked, 0)));
-  transform: translateY(calc((1 - var(--sent, 0) - var(--booked, 0)) * 30%));
+  opacity: calc(1 - var(--booked, 0));
+  transform: translateY(calc(var(--booked, 0) * -30%));
 }
 
 .rim-call-booked {
@@ -276,31 +271,6 @@
   border-left: 1px dashed #81112666;
   font: 700 2.75cqw/1.4 var(--font-jetbrains-mono), monospace;
 }
-
-.rim-call-tracker {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding-top: 2.5cqw;
-  color: #e1cdd5;
-  font-size: 3.2cqw;
-  text-align: center;
-}
-
-.rim-call-tracker::before,
-.rim-call-tracker::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: #fff3;
-  content: "";
-}
-
-.rim-call-tracker::after { width: calc((33 + var(--tracker, 0)) * 1%); background: #ff687c; }
-.rim-call-tracker li { display: grid; justify-items: center; gap: 0.8cqw; }
-.rim-call-tracker svg { width: 4.4cqw; height: 4.4cqw; }
-.rim-call-tracker li:first-child { color: #ff8795; }
-.rim-call-tracker li:nth-child(2) svg { color: rgb(255 135 149 / var(--booked, 0.35)); }
 
 .rim-call-homeIndicator {
   position: absolute;
