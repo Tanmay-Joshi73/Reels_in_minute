@@ -10,13 +10,6 @@ import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-stage-akurdi.jpg";
 
-const PROOF = [
-  { value: "10–15 min", label: "Moment to reel" },
-  { value: "340+", label: "Reels made" },
-  { value: "19M+", label: "Organic views" },
-  { value: "6,000+", label: "Followers" },
-];
-
 function Viewfinder() {
   return (
     <div className="rim-call-viewfinder" aria-hidden="true">
@@ -128,14 +121,6 @@ export function Scene01Call() {
             <p className="rim-call-description">
               We shoot and edit on site. Get your finished reels in 10 to 15 minutes, while the event is still running.
             </p>
-            <dl className="rim-call-proof">
-              {PROOF.map(({ value, label }) => (
-                <div key={label}>
-                  <dt className="display text-bone">{value}</dt>
-                  <dd>{label}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           <div ref={dockRef} className="rim-call-dock">

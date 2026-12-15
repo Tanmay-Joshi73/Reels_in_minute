@@ -1,6 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
-import { numbers, services, site, whatsappLink, work } from "@/src/content/siteContent";
+// import Link from "next/link";
+// import { work } from "@/src/content/siteContent";
+import { numbers, site, whatsappLink } from "@/src/content/siteContent";
 import { EnquiryForm } from "@/src/components/home/EnquiryForm";
 import { EndState } from "@/src/journey/dom/EndState";
 
@@ -80,25 +81,7 @@ export function Scene10Contact() {
           </aside>
         </div>
 
-        <div className="mt-24 grid gap-12 border-t border-line pt-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h3 className="eyebrow text-mute">What we make</h3>
-            <p className="mt-4 max-w-sm leading-relaxed text-bone/70">
-              {site.name} is the instant content arm of {site.parent.name}, in film and media production since{" "}
-              {site.parent.since}. A crew of {site.crew.replace(" members", "")} shooters, editors and drone operators
-              covers events across {site.location}.
-            </p>
-          </div>
-          <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-8">
-            {services.map((s) => (
-              <li key={s.title} className="border-t border-line pt-4">
-                <p className="font-medium">{s.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-mute">{s.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-
+        {/*
         <div id="selected-work" className="mt-20 grid scroll-mt-24 gap-8 border-t border-line pt-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h3 className="eyebrow text-mute">Selected work</h3>
@@ -121,6 +104,7 @@ export function Scene10Contact() {
             ))}
           </ul>
         </div>
+        */}
       </div>
     </section>
   );

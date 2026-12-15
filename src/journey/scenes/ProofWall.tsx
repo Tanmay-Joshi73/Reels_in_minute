@@ -54,7 +54,7 @@ export function ProofTranscript() {
       <h3>Proof reel gallery</h3>
       <ul>{proofReels.map((reel) => <li key={reel.title}>{reel.title}, {formatReelViews(reel.views)} sample views</li>)}</ul>
       <ul>{proofTestimonials.map((item) => (
-        <li key={item.quote}>“{item.quote}” Translation “{item.translation}” — {[item.author, item.event].filter(Boolean).join(", ")}</li>
+        <li key={item.quote}>“{item.quote}” — {[item.author, item.event].filter(Boolean).join(", ")}</li>
       ))}</ul>
     </div>
   );
@@ -73,7 +73,7 @@ export function StaticProofGallery() {
           <source src={reel.video} type="video/mp4" />
         </video>
         {testimonial && (
-          <blockquote><p>“{testimonial.quote}”</p><footer>“{testimonial.translation}” · {testimonial.event}</footer></blockquote>
+          <blockquote><p>“{testimonial.quote}”</p><footer>{testimonial.event}</footer></blockquote>
         )}
       </div>
       <div role="group" aria-label="Choose a sample reel">
@@ -359,7 +359,7 @@ function WallStage({ wallLead, leadVideo, dropVideo, scroll }: ProofWallProps) {
         {proofTestimonials.map((item) => (
           <blockquote className="rim-proof-quote" key={item.quote}>
             <p>“{item.quote}”</p>
-            <footer>“{item.translation}” <cite>· {[item.author, item.event].filter(Boolean).join(", ")}</cite></footer>
+            <footer><cite>{[item.author, item.event].filter(Boolean).join(", ")}</cite></footer>
           </blockquote>
         ))}
       </div>

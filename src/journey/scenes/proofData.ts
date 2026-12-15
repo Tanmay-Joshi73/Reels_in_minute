@@ -18,14 +18,12 @@ export const proofReels = [
 
 export const proofTestimonials: readonly {
   quote: string;
-  translation: string;
   author: string;
   event: string;
   reelIndex: number;
 }[] = [
   {
     quote: "yaar ghar toh jaane do, itne mein hi reel gir bhi ja rahi hai",
-    translation: "Let us get home first, the reel’s already dropping!",
     author: "",
     event: "D Y Patil fest",
     reelIndex: 0,

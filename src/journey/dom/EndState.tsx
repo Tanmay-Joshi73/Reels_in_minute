@@ -5,7 +5,7 @@ import { journey } from "../store";
 import { upgradeOn } from "../upgrades";
 import { jumpTo } from "./jumpCut";
 
-/** After the story: replay it, see the work, or book (focuses the form below). */
+/** After the story: replay it or book (focuses the form below). */
 export function EndState() {
   if (!upgradeOn("endState")) return null;
 
@@ -30,6 +30,7 @@ export function EndState() {
         <RotateCcw className="size-4" aria-hidden />
         Replay the story
       </button>
+      {/*
       <a
         data-magnetic
         href="#selected-work"
@@ -43,6 +44,7 @@ export function EndState() {
       >
         See the work
       </a>
+      */}
       <button type="button" data-magnetic onClick={book} className={`${chip} border-transparent bg-rim font-semibold text-bone hover:bg-[#bd2f2e]`}>
         Book a shoot
       </button>

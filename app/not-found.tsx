@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <RecoveryPage eyebrow="404 · Off the shot list" title="This page didn’t make the cut." action={<ButtonLink href="/" variant="ghost">Watch the story</ButtonLink>}>
-      The link may be old or mistyped. The story, our work and the booking form are all on the home page.
+      The link may be old or mistyped. The story and booking form are on the home page.
     </RecoveryPage>
   );
 }
