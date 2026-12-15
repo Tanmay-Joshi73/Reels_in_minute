@@ -271,6 +271,8 @@ export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 // Scroll weight for stretches of the story: above 1 gives a stretch more scroll
 // (the binary black hole, the eight Proof reels); below 1 compresses it (the short
 // bridge over the removed Craft workspace).
+// Shorten the ordinary stretches between the bespoke pacing ranges below.
+const BETWEEN_SCENES_SCROLL_WEIGHT = 0.65;
 const PROOF_SCROLL_WEIGHT = 4;
 const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
   [0, CHAPTERS[0].end, 0.4], // One booking beat leads into Arrival.
@@ -285,13 +287,13 @@ const KNOTS: { p: number; d: number }[] = (() => {
   let p = 0;
   let d = 0;
   for (const [start, end, weight] of SCROLL_WEIGHTS) {
-    d += start - p;
+    d += (start - p) * BETWEEN_SCENES_SCROLL_WEIGHT;
     if (start > p) knots.push({ p: start, d });
     d += (end - start) * weight;
     knots.push({ p: end, d });
     p = end;
   }
-  knots.push({ p: 1, d: d + 1 - p });
+  knots.push({ p: 1, d: d + (1 - p) * BETWEEN_SCENES_SCROLL_WEIGHT });
   return knots;
 })();
 const SCROLL_DISTANCE = KNOTS[KNOTS.length - 1].d;
