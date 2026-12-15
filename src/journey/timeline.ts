@@ -3,6 +3,7 @@
  * Every visual is a pure function of the damped scroll progress `p ∈ [0, 1]`.
  */
 import { clamp, lerp, ramp, smooth, windowed } from "./math";
+import { BINARY_HOLE, BINARY_HOLE_WEIGHT, BINARY_TRANSITION_ENABLED } from "./backups/binary-transition/timeline";
 
 export const STORY_FRAME_SCALE = 0.75;
 export const STORY_FRAME_RADIUS = 16;
@@ -41,51 +42,6 @@ export const FILM_TRANSFER_END = 0.568;
 
 // Keep the existing scene cues while shortening the former workspace stretch to a brief dissolve.
 const TRANSFORM_BRIDGE = 0.007;
-
-/**
- * Binary black hole at the end of the laptop edit, in master p:
- * the camera dives into the laptop preview, the frame breaks into binary and falls
- * into a black hole, then rebuilds as the finished cut and lifts into the filmstrip.
- */
-export const BINARY_HOLE = {
-  zoom: [0.314, 0.331],     // camera dives into the laptop's vertical preview
-  fadeIn: [0.325, 0.33],    // the shader takes over the preview
-  run: [0.329, 0.3465],     // 0 -> 1 through decode, event horizon and rebuild
-  fadeOut: [0.3455, 0.3505] // the rebuilt frame hands back to the preview, then the filmstrip
-} as const;
-const BINARY_HOLE_WEIGHT = 4.5;
-
-// Timing for a fast scrub from the laptop dive through the rebuilt frame.
-export const BINARY_HOLE_PACING = {
-  laptopDiveRate: 1.8,
-  openingSeconds: 8.7,
-  finaleSeconds: 8.7,
-  finaleRate: 0.85,
-  easeSeconds: 0.7,
-} as const;
-
-export function paceBinaryHole(from: number, next: number, seconds: number) {
-  const start = BINARY_HOLE.zoom[0];
-  const end = BINARY_HOLE.fadeOut[1];
-
-  // Catch fast scrolls at the entrance in either direction, including a jump
-  // whose next frame would otherwise cross the entire transition.
-  if (from < start) return Math.min(next, start);
-  if (from > end) return Math.max(next, end);
-  if ((from === start && next <= start) || (from === end && next >= end)) return next;
-
-  const { openingSeconds, finaleSeconds, finaleRate, easeSeconds } = BINARY_HOLE_PACING;
-  const openingRate = (end - start) / (
-    openingSeconds + finaleSeconds * finaleRate + easeSeconds * (1 - finaleRate) / 2
-  );
-  const slowAt = start + openingSeconds * openingRate;
-  const slowBlend = smooth(from, slowAt, slowAt + easeSeconds * openingRate * (1 + finaleRate) / 2);
-  // Hand off at the original speed by the first frame of the tunnel run.
-  const handoff = smooth(from, BINARY_HOLE.fadeIn[0], BINARY_HOLE.run[0]);
-  const diveRate = lerp(BINARY_HOLE_PACING.laptopDiveRate, 1, handoff);
-  const step = openingRate * lerp(1, finaleRate, slowBlend) * diveRate * seconds;
-  return next >= from ? Math.min(next, end, from + step) : Math.max(next, start, from - step);
-}
 
 export const EDITOR_PHOTO_LANDING = 0.236;
 export const EDITOR_VIDEO_ENTER = 0.244;
@@ -219,7 +175,7 @@ export function rimClockAt(p: number): {
     const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
     const ss = String(totalSec % 60).padStart(2, "0");
     let sub = "KEY MOMENT";
-    if (p >= BINARY_HOLE.zoom[0] && p < EDIT_HANDOFF_START) sub = "PROCESSING";
+    if (BINARY_TRANSITION_ENABLED && p >= BINARY_HOLE.zoom[0] && p < EDIT_HANDOFF_START) sub = "PROCESSING";
     else if (p >= 0.3 && p < 0.37) sub = "HANDOFF";
     else if (p >= 0.37 && p < 0.54) sub = "EDITING LIVE";
     else if (p >= 0.54 && p < 0.64) sub = "RENDERING";
@@ -276,7 +232,16 @@ const BETWEEN_SCENES_SCROLL_WEIGHT = 0.65;
 const PROOF_SCROLL_WEIGHT = 3.3;
 const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
   [0, CHAPTERS[0].end, 0.4], // One booking beat leads into Arrival.
-  [BINARY_HOLE.zoom[0], EDIT_HANDOFF_START, BINARY_HOLE_WEIGHT],
+  ...(BINARY_TRANSITION_ENABLED
+    ? [
+      [EDITOR_VIDEO_ENTER, BINARY_HOLE.zoom[0], 0.35],
+      [BINARY_HOLE.zoom[0], BINARY_HOLE.run[0], 2],
+      [BINARY_HOLE.run[0], EDIT_HANDOFF_START, BINARY_HOLE_WEIGHT],
+    ] satisfies [number, number, number][]
+    : [
+      [EDITOR_VIDEO_ENTER, 0.314, 0.35],
+      [0.314, EDIT_HANDOFF_START, 0.12], // Brief dissolve from the editor to the filmstrip.
+    ] satisfies [number, number, number][]),
   [EDIT_HANDOFF_END, TRANSFORM_START, TRANSFORM_BRIDGE / (TRANSFORM_START - EDIT_HANDOFF_END)],
   [PROOF_FOCUS_START, PROOF_FOCUS_END, PROOF_SCROLL_WEIGHT],
 ];

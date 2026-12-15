@@ -2,7 +2,7 @@
  * Sound bed (src/journey/dom/soundBed.ts). Off by default; nothing plays until the visitor turns it on.
  * Levels are linear gains before the master volume. See TUNING.md.
  */
-import { BINARY_HOLE } from "./timeline";
+import { BINARY_HOLE, BINARY_TRANSITION_ENABLED } from "./backups/binary-transition/timeline";
 
 export const SOUND = {
   /** Default master volume (0-1) and the loudest the slider allows, as a gain. */
@@ -33,8 +33,10 @@ export const SOUND_MIX: { at: number; crowd: number; beat: number; drone: number
   { at: 0.09, crowd: 0.6, beat: 0.35, drone: 0.15 }, // Arrive: doors open
   { at: 0.18, crowd: 0.9, beat: 0.8, drone: 0.1 }, // Moment: the peak of the night
   { at: 0.3, crowd: 0.35, beat: 0.25, drone: 0.4 }, // Craft: into the edit
-  { at: BINARY_HOLE.zoom[0], crowd: 0, beat: 0, drone: 0.7 }, // the fall
-  { at: BINARY_HOLE.fadeOut[1] + 0.02, crowd: 0, beat: 0.3, drone: 0.35 }, // the rebuilt cut
+  ...(BINARY_TRANSITION_ENABLED ? [
+    { at: BINARY_HOLE.zoom[0], crowd: 0, beat: 0, drone: 0.7 }, // the fall
+    { at: BINARY_HOLE.fadeOut[1] + 0.02, crowd: 0, beat: 0.3, drone: 0.35 }, // the rebuilt cut
+  ] : []),
   { at: 0.64, crowd: 0.3, beat: 0.75, drone: 0.15 }, // Drop
   { at: 0.76, crowd: 0.45, beat: 0.6, drone: 0.1 }, // Proof
   { at: 0.97, crowd: 0.1, beat: 0, drone: 0.2 }, // Book: settle down

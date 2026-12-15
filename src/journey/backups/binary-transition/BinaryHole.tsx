@@ -6,12 +6,12 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../math";
-import { journey, subscribe } from "../store";
-import { BINARY_HOLE } from "../timeline";
+import { bump, clamp, easeOutCubic, lerp, ramp, smooth, windowed } from "../../math";
+import { journey, subscribe } from "../../store";
+import { BINARY_HOLE } from "./timeline";
 import { BULLET_TIME, HOLE_CONFIG, HOLE_MOUNT, HOLE_PHASES, HOLE_STAGES, HORIZON, LENS, POLYGON, POST, QUALITY, SAFETY, SLOW_FRAME_MS, STRUCTURE, hazeAt, stageColor } from "./binaryHoleConfig";
-import { installHoleTouch } from "../dom/holeTouch";
-import { upgradeOn } from "../upgrades";
+import { installHoleTouch } from "./holeTouch";
+import { upgradeOn } from "../../upgrades";
 import { createGirderTunnel } from "./girderTunnel";
 import "./BinaryHole.css";
 

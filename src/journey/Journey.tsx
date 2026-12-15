@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { BINARY_TRANSITION_ENABLED } from "./backups/binary-transition/timeline";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis, useReducedMotion } from "@/src/components/motion/SmoothScroll";
@@ -32,7 +33,7 @@ import { upgradeOn } from "./upgrades";
 
 const CanvasStage = dynamic(() => import("./stage/CanvasStage"), { ssr: false });
 // three.js and the post-processing chain stay out of the first bundle (scene 01 is plain DOM).
-const BinaryHole = dynamic(() => import("./scenes/BinaryHole").then((m) => m.BinaryHole), { ssr: false });
+const BinaryHole = dynamic(() => import("./backups/binary-transition/BinaryHole").then((m) => m.BinaryHole), { ssr: false });
 
 type Mode = "pending" | "3d" | "static";
 
@@ -367,7 +368,8 @@ export function Journey() {
 
         <div ref={afterglowRef} className="rim-craft-afterglow" style={{ visibility: "hidden" }} aria-hidden />
         <Scene03Moment monitorRef={editorMonitor} videoRef={editorVideo} />
-        {mode === "3d" && (
+        {/* Binary transition kept in backups and disabled for the live story. */}
+        {BINARY_TRANSITION_ENABLED && mode === "3d" && (
           <StageBoundary>
             <BinaryHole videoRef={editorVideo} />
           </StageBoundary>
@@ -388,7 +390,7 @@ export function Journey() {
         <li>Scene 1: the ReelsInMinute app confirms a crew and drone for an event. The phone turns horizontally to reveal the rest of the shoot.</li>
         <li>Scene 2: the crew arrives at the venue as the crowd gathers.</li>
         <li>Scene 3: the crowd image lands inside the laptop editor. The 15-minute clock starts at the key moment.</li>
-        <li>The camera dives into the laptop&apos;s preview: the frame breaks into binary, falls into a black hole and rebuilds as the finished cut.</li>
+        {BINARY_TRANSITION_ENABLED && <li>The camera dives into the laptop&apos;s preview: the frame breaks into binary, falls into a black hole and rebuilds as the finished cut.</li>}
         <li>Scene 4: the on-site editor assembles the cut. A filmstrip carries the cut into the raw and finished comparison.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
         <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds and is posted during the event.</li>

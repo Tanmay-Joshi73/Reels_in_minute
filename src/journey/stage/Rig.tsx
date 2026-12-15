@@ -5,7 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { journey, emit } from "../store";
 import { sampleCamera } from "../camera";
-import { BINARY_HOLE, copyWeight, paceBinaryHole, pToScroll, scrollToP, stageP } from "../timeline";
+import { copyWeight, pToScroll, scrollToP, stageP } from "../timeline";
+import { BINARY_HOLE, BINARY_TRANSITION_ENABLED, paceBinaryHole } from "../backups/binary-transition/timeline";
 import { drift } from "../math";
 import { IDLE_LIFE, STORY_CATCH_UP, STORY_DAMPING, STORY_MAX_SPEED, STORY_TRAVEL_SPEED, TILT } from "@/src/components/motion/scrollSettings";
 import { STAGE_HIDDEN, stageOpacity } from "../timeline";
@@ -80,13 +81,13 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
       const to = pToScroll(journey.target);
       const gap = to - from;
       const travelling = performance.now() < journey.travelUntil;
-      const inBinaryHole = !travelling && journey.current >= BINARY_HOLE.zoom[0] && journey.current <= BINARY_HOLE.fadeOut[1];
+      const inBinaryHole = BINARY_TRANSITION_ENABLED && !travelling && journey.current >= BINARY_HOLE.zoom[0] && journey.current <= BINARY_HOLE.fadeOut[1];
       const sdt = (inBinaryHole ? Math.min(delta, 1) : dt) * journey.timeScale;
       const damped = THREE.MathUtils.damp(from, to, STORY_DAMPING, sdt) - from;
       const limit = (travelling ? STORY_TRAVEL_SPEED : STORY_MAX_SPEED + Math.abs(gap) * STORY_CATCH_UP) * sdt;
       const next = scrollToP(from + Math.sign(damped) * Math.min(Math.abs(damped), limit));
       const destination = Math.abs(next - journey.target) < 1e-5 ? journey.target : next;
-      journey.current = travelling
+      journey.current = travelling || !BINARY_TRANSITION_ENABLED
         ? destination
         : paceBinaryHole(journey.current, destination, sdt);
     }

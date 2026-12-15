@@ -4,10 +4,10 @@
  * Every voice is synthesised (no downloads). The graph is built once and reused across toggles;
  * all level changes are ramps, so there are no clicks. Mix and levels: soundConfig.ts.
  */
-import { BINARY_HOLE } from "../timeline";
+import { BINARY_HOLE, BINARY_TRANSITION_ENABLED } from "../backups/binary-transition/timeline";
 import { clamp, lerp, ramp, smooth } from "../math";
 import { journey } from "../store";
-import { HOLE_STAGES } from "../scenes/binaryHoleConfig";
+import { HOLE_STAGES } from "../backups/binary-transition/binaryHoleConfig";
 import { SOUND, SOUND_MIX } from "../soundConfig";
 
 const TICK_MS = 50;
@@ -182,7 +182,7 @@ export class SoundBed {
     const p = journey.current;
     const m = mixAt(p);
     const holeT = ramp(p, BINARY_HOLE.run[0], BINARY_HOLE.run[1]);
-    const inHole = p >= BINARY_HOLE.zoom[0] && p <= BINARY_HOLE.fadeOut[1];
+    const inHole = BINARY_TRANSITION_ENABLED && p >= BINARY_HOLE.zoom[0] && p <= BINARY_HOLE.fadeOut[1];
     const speed = clamp(Math.abs(journey.velocity) / 30, 0, 1);
     const travelling = performance.now() < journey.travelUntil;
 
@@ -214,7 +214,7 @@ export class SoundBed {
     }
 
     // One-shots on crossing, forward only, never during nav jumps.
-    if (!travelling && this.lastHoleT < HOLE_STAGES.through[0] && holeT >= HOLE_STAGES.through[0] && t - this.lastWhoosh > 1.5) {
+    if (BINARY_TRANSITION_ENABLED && !travelling && this.lastHoleT < HOLE_STAGES.through[0] && holeT >= HOLE_STAGES.through[0] && t - this.lastWhoosh > 1.5) {
       this.lastWhoosh = t;
       this.whoosh(t + 0.02);
     }

@@ -4,10 +4,10 @@
  *  - easter egg: type EASTER_EGG.word, or tap the hole quickly EASTER_EGG.taps times -> palette swap.
  * Clicks on links, buttons and form fields are ignored. Flags: upgrades.ts.
  */
-import { BULLET_TIME, EASTER_EGG } from "../scenes/binaryHoleConfig";
-import { journey } from "../store";
-import { upgradeOn } from "../upgrades";
-import { announce } from "./announce";
+import { BULLET_TIME, EASTER_EGG } from "./binaryHoleConfig";
+import { journey } from "../../store";
+import { upgradeOn } from "../../upgrades";
+import { announce } from "../../dom/announce";
 
 const INTERACTIVE = "a, button, input, select, textarea, label, [role='button'], [contenteditable='true'], dialog";
 

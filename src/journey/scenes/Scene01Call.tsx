@@ -50,7 +50,12 @@ export function Scene01Call() {
       const turn = smooth(p, 0.044, 0.084);
       const open = smooth(p, 0.084, 0.131);
       const screen = smooth(p, 0.062, 0.084);
-      const growth = Math.min(1.32, (viewportWidth - 20) / bounds.height, (viewportHeight - 90) / bounds.width);
+      // Land just inside the Arrival frame so the handoff always expands, including on portrait screens.
+      const growth = Math.min(
+        1.32,
+        (viewportWidth * STORY_FRAME_SCALE - 16) / bounds.height,
+        (viewportHeight * STORY_FRAME_SCALE - 16) / bounds.width,
+      );
       const centerX = viewportWidth / 2;
       const centerY = viewportHeight / 2 + 8;
 
@@ -60,9 +65,17 @@ export function Scene01Call() {
       scene.style.setProperty("--screen-in", String(screen));
       scene.style.opacity = String(1 - smooth(p, 0.084, 0.103));
 
-      const x = (centerX - bounds.left - bounds.width / 2) * turn;
-      const y = (centerY - bounds.top - bounds.height / 2) * turn;
-      device.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${90 * turn}deg) scale(${lerp(1, growth, turn)})`;
+      const dockX = bounds.left + bounds.width / 2;
+      const dockY = bounds.top + bounds.height / 2;
+      const x = (centerX - dockX) * turn;
+      const y = (centerY - dockY) * turn;
+      const angle = Math.PI / 2 * turn;
+      const rotatedWidth = bounds.width * Math.cos(angle) + bounds.height * Math.sin(angle);
+      const rotatedHeight = bounds.height * Math.cos(angle) + bounds.width * Math.sin(angle);
+      const roomX = Math.min(dockX + x, viewportWidth - dockX - x) - 10;
+      const roomY = Math.min(dockY + y, viewportHeight - dockY - y) - 10;
+      const scale = Math.min(lerp(1, growth, turn), 2 * roomX / rotatedWidth, 2 * roomY / rotatedHeight);
+      device.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}rad) scale(${scale})`;
 
       // Once the phone is level, its screen expands to frame the live journey.
       const startWidth = bounds.height * growth;
@@ -95,6 +108,7 @@ export function Scene01Call() {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(dock);
+    if (dock.parentElement) observer.observe(dock.parentElement);
     window.addEventListener("resize", measure);
     measure();
     const unsubscribe = subscribe(update);

@@ -24,9 +24,9 @@ Every config value added during the audit fixes (P0 and P1), where it lives, wha
 | `CRAFT_AFTERGLOW.strength` | `0.55` | Peak opacity of the afterglow. | `0.3`–`0.8`. Above that it starts to tint the clip. |
 | `CRAFT_AFTERGLOW.drift` | `6` | Horizontal drift across the window, % of width. | `0`–`10`. |
 
-## Black hole — `src/journey/scenes/binaryHoleConfig.ts`
+## Black hole — `src/journey/backups/binary-transition/binaryHoleConfig.ts`
 
-`BINARY_HOLE_PACING` in `src/journey/timeline.ts` sets the scroll speed cap from the laptop dive to the rebuilt frame. The laptop dive runs at 1.8× until the preview starts handing off to the tunnel, then eases back to the base rate by the first tunnel frame. The finale still eases to 85% of the base rate over about 0.7 seconds. The playhead can still pause and reverse with the scroll. Chapter navigation uses its own travel timing.
+This transition is disabled in the live journey. `BINARY_HOLE_PACING` in `src/journey/backups/binary-transition/timeline.ts` sets the scroll speed cap from the laptop dive to the rebuilt frame. The laptop dive runs at 3.5× until the preview starts handing off to the tunnel, then eases back to the base rate by the first tunnel frame. The finale still eases to 85% of the base rate over about 0.7 seconds. The playhead can still pause and reverse with the scroll. Chapter navigation uses its own travel timing.
 
 | Name | Default | What it does | Safe range |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Every upgrade has one switch in `UPGRADES`. `enabled: false` turns it off. `low:
 | `IDLE_LIFE.breathe` | `0.025` | Camera breath amplitude (world units). | `0`–`0.05`. |
 | `TILT.range` / `strength` | `22°` / `0.8` | Tilt for full parallax, and its strength. | `range` `15`–`35`; `strength` `0.3`–`1`. |
 
-### Black hole — `src/journey/scenes/binaryHoleConfig.ts`
+### Black hole — `src/journey/backups/binary-transition/binaryHoleConfig.ts`
 
 | Name | Default | What it does | Safe range |
 |---|---|---|---|

@@ -6,23 +6,22 @@ import { AudioLines, Clapperboard, Film, Scissors, Type } from "lucide-react";
 import { ramp, smooth, windowed } from "../math";
 import { subscribe } from "../store";
 import { useDeferredPreload } from "../media";
-import { BINARY_HOLE, EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
+import { EDIT_HANDOFF_START, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
 
 // The laptop model (R3F + drei) loads after hydration; its poster stands in meanwhile.
 const LaptopChassis = dynamic(() => import("./MomentLaptopChassis").then((m) => m.LaptopChassis), {
   ssr: false,
   loading: () => <div className="rim-editor-model" data-loaded="false" aria-hidden="true" />,
 });
+import { BINARY_TRANSITION_ENABLED } from "../backups/binary-transition/timeline";
+import { createLaptopDive } from "../backups/binary-transition/laptopDive";
 import "./Scene03Moment.css";
 
 const TRACKS = [
-  { name: "Captions", Icon: Type, clips: ["Opening line", "Crowd reaction"] },
+  { name: "Captions", Icon: Type, clips: ["Opening line"] },
   { name: "Video", Icon: Film, clips: ["Crowd wide", "Stage drop", "Reaction"] },
   { name: "Audio", Icon: AudioLines, clips: ["Music", "Crowd"] },
 ];
-
-/** Dolly progress over which the editor chrome (panels, timeline, laptop body) fades out. */
-const DIVE_CHROME_FADE = [0.3, 0.75] as const;
 
 export function Scene03Moment({ monitorRef, videoRef }: {
   monitorRef: RefObject<HTMLDivElement | null>;
@@ -46,43 +45,8 @@ export function Scene03Moment({ monitorRef, videoRef }: {
     let wasVisible = false;
     let pendingTime = 0;
 
-    // Camera dive into the laptop's vertical preview, ahead of the binary black hole.
-    // Measured without the zoom, then the layout scales about the preview's centre
-    // until the preview fills 90% of the screen height.
-    let base: { preview: DOMRect; layout: DOMRect } | null = null;
-    const measure = () => {
-      const applied = layout.style.transform;
-      layout.style.transform = "";
-      base = { preview: video.getBoundingClientRect(), layout: layout.getBoundingClientRect() };
-      layout.style.transform = applied;
-    };
-    const dolly = (p: number) => {
-      const dive = smooth(p, BINARY_HOLE.zoom[0], BINARY_HOLE.zoom[1]);
-      if (dive <= 0) {
-        if (layout.style.transform) layout.style.transform = "";
-        layout.style.removeProperty("--dive-chrome");
-        base = null;
-        return;
-      }
-      // Only the preview survives the dolly: the editor chrome fades before it is blown up past the
-      // frame (it used to linger, clipped at ~3x, as the black hole handed back at p 0.349).
-      layout.style.setProperty("--dive-chrome", (1 - smooth(dive, DIVE_CHROME_FADE[0], DIVE_CHROME_FADE[1])).toFixed(3));
-      if (!base) measure();
-      if (!base || !base.preview.height) return;
-      const { preview, layout: box } = base;
-      // Rects are visual and may include the story stage's scale from the previous frame (a direct
-      // jump into the dive); convert to layout px (the stage is at 1x during the dive).
-      const k = layout.offsetWidth / box.width;
-      const ox = (preview.left - box.left + preview.width / 2) * k;
-      const oy = (preview.top - box.top + preview.height / 2) * k;
-      const scale = Math.pow((window.innerHeight * 0.9) / (preview.height * k), dive);
-      const cx = layout.offsetLeft + ox;
-      const cy = layout.offsetTop + oy;
-      layout.style.transformOrigin = `${ox}px ${oy}px`;
-      layout.style.transform = `translate3d(${(window.innerWidth / 2 - cx) * dive}px, ${(window.innerHeight / 2 - cy) * dive}px, 0) scale(${scale.toFixed(4)})`;
-    };
-    const onResize = () => { base = null; };
-    window.addEventListener("resize", onResize);
+    const dive = BINARY_TRANSITION_ENABLED ? createLaptopDive(layout, video) : null;
+    if (dive) window.addEventListener("resize", dive.invalidate);
 
     // Coalesce scrubbing while the browser is still decoding the last seek.
     const syncPreview = () => {
@@ -104,9 +68,8 @@ export function Scene03Moment({ monitorRef, videoRef }: {
 
       const edit = ramp(p, EDITOR_PHOTO_LANDING, 0.343);
       const captions = smooth(p, 0.25, 0.275);
-      const color = smooth(p, 0.279, 0.316);
       const peak = windowed(p, 0.244, 0.269, 0.003, 0.013);
-      const newStatus = p >= 0.317 ? "Cut ready" : p >= 0.279 ? "Grading color" : p >= 0.25 ? "Adding captions" : p >= EDITOR_PHOTO_LANDING ? "Assembling cut" : "Importing footage";
+      const newStatus = captions >= 1 ? "Cut ready" : p >= 0.25 ? "Adding opening line" : p >= EDITOR_PHOTO_LANDING ? "Assembling cut" : "Importing footage";
       const timecode = `00:${String(Math.floor(edit * 8)).padStart(2, "0")}:${String(Math.floor((edit * 8 % 1) * 24)).padStart(2, "0")}`;
 
       scene.style.visibility = visible ? "visible" : "hidden";
@@ -115,7 +78,7 @@ export function Scene03Moment({ monitorRef, videoRef }: {
       scene.style.setProperty("--edit-progress", String(edit));
       scene.style.setProperty("--edit-video", String(smooth(p, EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER)));
       scene.style.setProperty("--edit-captions", String(captions));
-      scene.style.setProperty("--edit-color", String(color));
+      scene.style.setProperty("--edit-color", String(captions));
       scene.style.setProperty("--edit-peak", String(peak));
       const impact = windowed(p, EDITOR_PHOTO_LANDING - 0.001, EDITOR_VIDEO_ENTER + 0.006, 0.003, 0.01);
       scene.style.setProperty("--screen-impact", String(impact));
@@ -125,12 +88,12 @@ export function Scene03Moment({ monitorRef, videoRef }: {
         pendingTime = edit * 7.95;
         syncPreview();
       }
-      dolly(p);
+      dive?.update(p);
     });
 
     return () => {
       unsubscribe();
-      window.removeEventListener("resize", onResize);
+      if (dive) window.removeEventListener("resize", dive.invalidate);
       video.removeEventListener("loadedmetadata", syncPreview);
       video.removeEventListener("seeked", syncPreview);
     };
