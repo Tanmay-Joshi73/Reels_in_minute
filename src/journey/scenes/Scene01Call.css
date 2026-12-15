@@ -25,8 +25,8 @@
 }
 
 .rim-call-title {
-  margin-top: 18px;
-  font-size: clamp(3rem, 6.35vw, 7.5rem);
+  margin-top: clamp(12px, 1.15vw, 18px);
+  font-size: clamp(3rem, 5.75vw, 7rem);
   line-height: 0.93;
   letter-spacing: -0.067em;
 }
@@ -38,13 +38,16 @@
 
 .rim-call-description {
   max-width: 32rem;
-  margin-top: 24px;
+  margin-top: clamp(16px, 1.5vw, 22px);
   color: #ded2d1;
   font-size: clamp(0.95rem, 1.4vw, 1.2rem);
   line-height: 1.5;
 }
 
-.rim-call-dock { width: min(100%, 370px, (100svh - 148px) * 0.55); }
+.rim-call-dock {
+  justify-self: start;
+  width: min(100%, 370px, (100svh - 148px) * 0.55);
+}
 
 .rim-call-device {
   container-type: inline-size;
@@ -329,16 +332,19 @@
     background: radial-gradient(ellipse at 55% 67%, #42171d, #150e13 57%, #08090b 92%);
   }
 
-  .rim-call-layout { grid-template-columns: 1fr; gap: clamp(12px, 2.6svh, 24px); }
+  .rim-call-layout { grid-template-columns: 1fr; gap: clamp(16px, 2.8svh, 26px); }
   .rim-call-title { margin-top: 10px; font-size: clamp(2.55rem, 9.8vw, 4rem); }
   .rim-call-description { margin-top: 11px; max-width: 30rem; font-size: 0.9rem; }
-  .rim-call-dock { width: min(63vw, 295px, (100svh - 338px) * 0.66); }
+  .rim-call-dock {
+    justify-self: center;
+    width: min(61vw, 285px, (100svh - 338px) * 0.62);
+  }
   .rim-call-cue { bottom: 22px; }
 }
 
 @media (max-width: 767px) and (max-height: 700px) {
   .rim-call-title { font-size: clamp(1.85rem, 8.9vw, 3rem); }
-  .rim-call-dock { width: min(60vw, 250px, (100svh - 305px) * 0.61); }
+  .rim-call-dock { width: min(60vw, 250px, (100svh - 292px) * 0.53); }
 }
 
 @media (max-height: 570px) and (min-aspect-ratio: 6/5) {
