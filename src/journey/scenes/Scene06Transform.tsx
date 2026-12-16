@@ -28,8 +28,9 @@ export function Scene06Transform() {
         ? scrollSplit + (journey.splitOverride! - scrollSplit) * journey.splitWeight
         : scrollSplit;
       const sweeping = manual || sp >= SPLIT.sweep[0];
-      Array.from(chips.current.children).forEach((li, i) => {
-        const on = sp >= SPLIT.sweep[1] || (sweeping && split <= CHIP_AT[i]);
+      // One trigger: all four chips light together as the divider passes the first one.
+      const on = sp >= SPLIT.sweep[1] || (sweeping && split <= CHIP_AT[0]);
+      Array.from(chips.current.children).forEach((li) => {
         (li as HTMLElement).dataset.on = on ? "1" : "0";
       });
     }

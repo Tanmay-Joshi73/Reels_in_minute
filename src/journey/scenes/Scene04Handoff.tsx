@@ -18,14 +18,33 @@ import {
 } from "@/src/components/motion/scrollSettings";
 import "./Scene04Handoff.css";
 
-const STILLS = [
-  { position: -2, source: "stage" },
-  { position: -1, source: "crowd" },
-  { position: 1, source: "reaction" },
-  { position: 2, source: "lights" },
+// Cards either side of the hero. A card with a `reel` plays /media/reels/<reel>.mp4 (poster
+// /media/reels/<reel>.webp) instead of showing its still.
+const STILLS: { position: number; source: string; reel?: string }[] = [
+  { position: -2, source: "stage", reel: "concert" },
+  { position: -1, source: "crowd", reel: "kartx-tvs" },
+  { position: 1, source: "reaction", reel: "india-ev-show" },
+  // The last card flies on into the comparison screen (Scene06FilmTransfer plays the same reel).
+  { position: 2, source: "lights", reel: "vivo" },
 ];
 
 const PITCH = 0.91; // card spacing as a fraction of the hero width
+
+// Reel carousel: once the row has assembled it starts on the first card and, on a timer, holds each
+// card for REEL_HOLD seconds, then glides to the next one over REEL_MOVE seconds, ending on the last.
+const FIRST_CARD = -2;
+const LAST_CARD = 2;
+const REEL_HOLD = 3.5;
+const REEL_MOVE = 0.8;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** Card position at the centre of the row, `seconds` after the row assembled. */
+function focusAt(seconds: number) {
+  const step = Math.floor(seconds / (REEL_HOLD + REEL_MOVE));
+  const within = seconds - step * (REEL_HOLD + REEL_MOVE);
+  const glide = within > REEL_HOLD ? easeInOut((within - REEL_HOLD) / REEL_MOVE) : 0;
+  return Math.min(LAST_CARD, FIRST_CARD + step + glide);
+}
 
 // Overshoot-and-settle easing for the card entrance.
 const easeOutBack = (t: number) => {
@@ -43,6 +62,7 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
   const heroRef = useRef<HTMLCanvasElement>(null);
   const heroCardRef = useRef<HTMLDivElement>(null);
   const stillRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const reelRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -52,9 +72,12 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
     if (!root || !hero || !heroCard || !context) return;
 
     const cards: { position: number; el: HTMLDivElement }[] = [];
+    const reels: { position: number; video: HTMLVideoElement; playing: boolean }[] = [];
     STILLS.forEach(({ position }, index) => {
       const el = stillRefs.current[index];
       if (el) cards.push({ position, el });
+      const reel = reelRefs.current[index];
+      if (reel) reels.push({ position, video: reel, playing: false });
     });
     cards.push({ position: 0, el: heroCard });
 
@@ -68,8 +91,38 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
     let raf = 0;
     let last = 0;
 
-    // p = journey progress, target = raw scrub, scrub/vel/px/py = smoothed values
-    const state = { p: 0, target: 0, scrub: 0, vel: 0, px: 0, py: 0, tx: 0, ty: 0 };
+    // p = journey progress, target = raw scrub, scrub/vel/px/py = smoothed values,
+    // focus = card position at the centre, heldSince = when the carousel timer started (-1: not yet)
+    const state = { p: 0, target: 0, scrub: 0, vel: 0, px: 0, py: 0, tx: 0, ty: 0, focus: FIRST_CARD, heldSince: -1 };
+
+    // The carousel runs once the row has assembled and restarts from the first card if the
+    // visitor scrolls back above it. Captures (journey.freeze) always show the first card.
+    const advance = (now: number) => {
+      const assembled = smooth(state.p, 0.367, 0.396);
+      if (journey.freeze || assembled < 0.5) {
+        state.heldSince = -1;
+        state.focus = FIRST_CARD;
+        return;
+      }
+      if (assembled >= 0.98 && state.heldSince < 0) state.heldSince = now;
+      if (state.heldSince >= 0) state.focus = focusAt((now - state.heldSince) / 1000);
+    };
+
+    // Only the reel at the centre plays, from its start each time it arrives there.
+    const syncReels = () => {
+      for (const reel of reels) {
+        const want = active && !journey.freeze && Math.abs(state.focus - reel.position) < 0.5;
+        if (want === reel.playing) continue;
+        reel.playing = want;
+        if (want) {
+          reel.video.preload = "auto";
+          reel.video.currentTime = 0;
+          void reel.video.play().catch(() => {});
+        } else {
+          reel.video.pause();
+        }
+      }
+    };
 
     const capture = () => {
       if (!active || !video || video.readyState < 2 || video.seeking || capturedTime === video.currentTime) return;
@@ -118,7 +171,8 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
         renderedWidth = heroWidth;
       }
 
-      const slide = smooth(scrub, 0.3, 0.86) * assemble * (1 - sweep) * heroWidth * 1.6;
+      // Centre the focused card; while the row assembles it glides from the hero to the first card.
+      const slide = state.focus * pitch * assemble * (1 - sweep);
       const x = lerp(source.left + source.width / 2 - stage.left, half, lift) - sweep * stage.width * 0.56 - slide;
       const y = lerp(source.top + source.height / 2 - stage.top, stage.height * 0.51, lift);
       const width = lerp(source.width, heroWidth, lift);
@@ -195,11 +249,16 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
 
       if (!sync()) {
         last = 0;
+        syncReels();
         return;
       }
+      advance(now);
+      syncReels();
       render();
 
+      const carouselRunning = state.heldSince >= 0 && state.focus < LAST_CARD;
       const settled =
+        !carouselRunning &&
         Math.abs(state.target - state.scrub) < 5e-4 &&
         Math.abs(state.vel - v) < 2e-3 &&
         Math.abs(state.tx - state.px) < 1e-3 &&
@@ -219,10 +278,13 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
         // Deterministic output for captures: no smoothing, no pointer, no velocity.
         state.scrub = state.target;
         state.vel = state.px = state.py = state.tx = state.ty = 0;
+        advance(0);
         if (sync()) render();
+        syncReels();
         return;
       }
       if (sync()) wake();
+      else syncReels();
     });
 
     const onResize = () => {
@@ -252,6 +314,7 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("mouseleave", onLeave);
+      for (const reel of reels) reel.video.pause();
     };
   }, [row, videoRef]);
 
@@ -260,7 +323,7 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
       <div className="rim-film-glow" />
       <div className="rim-film-rail" />
       <div className="rim-film-cards" data-scroll-velocity>
-        {STILLS.map(({ source }, index) => (
+        {STILLS.map(({ source, reel }, index) => (
           <div
             key={source}
             ref={(element) => {
@@ -269,7 +332,19 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
             }}
             className="rim-film-card rim-film-still"
           >
-            <Image src={`/media/filmstrip/${source}.webp`} alt="" fill loading="eager" sizes="(max-width: 700px) 26vw, 270px" />
+            {reel ? (
+              <video
+                ref={(element) => { reelRefs.current[index] = element; }}
+                src={`/media/reels/${reel}.mp4`}
+                poster={`/media/reels/${reel}.webp`}
+                muted
+                loop
+                playsInline
+                preload="none"
+              />
+            ) : (
+              <Image src={`/media/filmstrip/${source}.webp`} alt="" fill loading="eager" sizes="(max-width: 700px) 26vw, 270px" />
+            )}
           </div>
         ))}
         <div ref={heroCardRef} className="rim-film-card rim-film-hero">

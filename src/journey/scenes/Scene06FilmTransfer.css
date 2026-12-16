@@ -10,7 +10,7 @@
   pointer-events: none;
   visibility: hidden;
   transform-origin: 0 0;
-  background: #18101a url("/media/filmstrip/lights.webp") center / cover;
+  background: #18101a url("/media/reels/vivo.webp") center / cover;
 }
 
 .rim-film-transfer video {

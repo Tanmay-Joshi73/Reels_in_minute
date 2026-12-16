@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { stagePanels } from "@/src/content/siteContent";
-import { ramp, windowed } from "../math";
-import { subscribe } from "../store";
+import { ramp, smooth } from "../math";
+import { journey, progressToScroll, subscribe } from "../store";
 import { DROP_END, STAGE_IN } from "../timeline";
 import { whenPageLoaded } from "../media";
 
@@ -31,6 +31,9 @@ export function Scene09EveryStage() {
     const videos = [...root.querySelectorAll("video")];
     const inView = new Set<HTMLVideoElement>();
     let sceneOn = false;
+    let holdUntil = 0;
+    let holdTimer: number | null = null;
+    let lastP = 0;
     const sync = () => {
       for (const v of videos) {
         const want = sceneOn && inView.has(v);
@@ -47,22 +50,52 @@ export function Scene09EveryStage() {
       sync();
     }, { threshold: 0.15 });
     videos.forEach((v) => observer.observe(v));
+
+    const applyTrack = (p: number) => {
+      if (!trackRef.current || window.innerWidth < 768) return;
+      const holding = !journey.freeze && performance.now() < holdUntil;
+      const hx = holding ? 0 : ramp(p, 0.885, 0.96);
+      const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
+      trackRef.current.style.transition = holding ? "transform 250ms ease-out" : "";
+      trackRef.current.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
+    };
+
     const unsubscribe = subscribe((p) => {
-      // Fades in over the posted Drop phone as it fades out.
-      const vis = windowed(p, STAGE_IN, 0.975, DROP_END - STAGE_IN, 0.012);
+      lastP = p;
+      const holding = !journey.freeze && performance.now() < holdUntil;
+      // Stay opaque through the 1.3s hold AND until the last card settles at center (p = 0.985).
+      const enter = smooth(p, STAGE_IN, DROP_END);
+      const exit = holding ? 0 : smooth(p, 0.985, 0.998);
+      const vis = enter * (1 - exit);
       root.style.opacity = String(vis);
       root.style.visibility = vis < 0.005 ? "hidden" : "visible";
-      if ((vis >= 0.005) !== sceneOn) {
-        sceneOn = vis >= 0.005;
+      const nowOn = vis >= 0.005;
+      if (nowOn !== sceneOn) {
+        sceneOn = nowOn;
         sync();
+        if (sceneOn && p < 0.91 && !journey.freeze) {
+          holdUntil = performance.now() + 1300;
+          if (holdTimer) window.clearTimeout(holdTimer);
+          holdTimer = window.setTimeout(() => {
+            holdUntil = 0;
+            applyTrack(lastP);
+          }, 1300);
+        } else if (!sceneOn) {
+          holdUntil = 0;
+          if (holdTimer) {
+            window.clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+        }
       }
-      if (trackRef.current && window.innerWidth >= 768) {
-        const hx = ramp(p, 0.875, 0.962);
-        const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
-        trackRef.current.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
+      // During the 5s hold, prevent vertical scroll from advancing into #contact prematurely.
+      if (holding && p > 0.89 && journey.lenis) {
+        journey.lenis.scrollTo(progressToScroll(0.89), { immediate: true, force: true });
       }
+      applyTrack(p);
     });
     return () => {
+      if (holdTimer) window.clearTimeout(holdTimer);
       unsubscribe();
       observer.disconnect();
     };
@@ -89,7 +122,7 @@ export function Scene09EveryStage() {
       <div className="w-full overflow-x-auto md:overflow-hidden">
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory gap-5 px-5 pb-4 will-change-transform md:w-max md:snap-none md:px-10"
+          className="flex snap-x snap-mandatory gap-5 px-5 pb-4 will-change-transform md:w-max md:snap-none md:pl-10 md:pr-[33vw]"
         >
           {stagePanels.map((panel) => (
             <article

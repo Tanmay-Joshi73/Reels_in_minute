@@ -26,6 +26,11 @@ const ENGAGEMENT = [
   { Icon: Send, total: 312 },
 ] as const;
 
+// Story progress over which the phone flicks from the VIVO reel to the house reel: right at the
+// start of the Drop, once this phone has taken over from the 3D phone (--drop-reel is in by
+// 0.652) and before it moves into the hand.
+const REEL_SWIPE = [0.651, 0.663] as const;
+
 const compact = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1)}K` : String(value);
 
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
@@ -48,16 +53,19 @@ export function Scene07Drop({ deliveryPose, video }: {
   const phone = useRef<HTMLDivElement>(null);
   const steps = useRef<(HTMLLIElement | null)[]>([]);
   const counts = useRef<(HTMLSpanElement | null)[]>([]);
+  const nextReel = useRef<HTMLVideoElement>(null);
   useDeferredPreload(video, "metadata");
 
   useEffect(() => {
     const frame = scene.current;
     const handset = phone.current;
     const reel = video.current;
-    if (!frame || !handset || !reel) return;
+    const house = nextReel.current;
+    if (!frame || !handset || !reel || !house) return;
 
     let wasVisible = false;
     let playing = false;
+    let housePlaying = false;
     let pendingTime: number | null = null;
     let raf = 0;
     let lastTransform = "";
@@ -114,6 +122,21 @@ export function Scene07Drop({ deliveryPose, video }: {
       frame.style.setProperty("--drop-ui", String(smooth(p, 0.702, 0.714)));
       frame.style.setProperty("--drop-like", String(windowed(p, 0.71, 0.738, 0.004, 0.01)));
       frame.style.setProperty("--drop-like-pop", String(easeOutBack(ramp(p, 0.71, 0.718), 2.6)));
+      // The Drop opens on the VIVO reel (continuing from the comparison) and straight away flicks
+      // up to the client's reel: the house video.
+      const swipe = smooth(p, REEL_SWIPE[0], REEL_SWIPE[1]);
+      frame.style.setProperty("--drop-swipe", String(swipe));
+      if (p > REEL_SWIPE[0] - 0.03) house.preload = "auto";
+      const houseNow = wasVisible && !journey.freeze && p < DROP_END && swipe > 0;
+      if (houseNow !== housePlaying) {
+        housePlaying = houseNow;
+        if (houseNow) {
+          house.currentTime = 0;
+          void house.play().catch(() => {});
+        } else {
+          house.pause();
+        }
+      }
       STEPS.forEach((step, index) => {
         const item = steps.current[index];
         if (!item) return;
@@ -153,12 +176,14 @@ export function Scene07Drop({ deliveryPose, video }: {
       cancelAnimationFrame(raf);
       reel.removeEventListener("loadedmetadata", syncReel);
       reel.pause();
+      house.pause();
     };
   }, [deliveryPose, video]);
 
   return (
     <section ref={scene} aria-labelledby="drop-title" className="rim-drop">
       <div className="rim-drop-room" aria-hidden="true" />
+      <div className="rim-drop-room rim-drop-room--next" aria-hidden="true" />
 
       <div className="rim-drop-copy">
         <p className="eyebrow text-tally-text">07 · The drop</p>
@@ -185,9 +210,13 @@ export function Scene07Drop({ deliveryPose, video }: {
         </div>
         <div ref={phone} className="rim-drop-handset">
           <div className="rim-drop-display">
-            <video ref={video} muted playsInline loop preload="none" poster="/media/edited.jpg" aria-label="Finished vertical reel">
-              <source src="/media/edited-720.mp4" type="video/mp4" />
-              <source src="/media/edited-720.webm" type="video/webm" />
+            {/* The VIVO reel, the same 8 s loop as the canvas atlas, so the hand-off stays in sync. */}
+            <video ref={video} muted playsInline loop preload="none" poster="/media/reels/vivo.webp" aria-label="Finished vertical reel">
+              <source src="/media/reels/vivo.mp4" type="video/mp4" />
+            </video>
+            {/* The client's reel, swiped in from below once it is ready (REEL_SWIPE). */}
+            <video ref={nextReel} className="rim-drop-nextReel" muted playsInline loop preload="none" poster="/media/reels/house.webp" aria-label="The client's finished reel">
+              <source src="/media/reels/house.mp4" type="video/mp4" />
             </video>
             <div className="rim-drop-feed" aria-hidden="true">
               <ul className="rim-drop-rail">
@@ -204,7 +233,7 @@ export function Scene07Drop({ deliveryPose, video }: {
             <span aria-hidden="true" className="rim-drop-camera" />
             <div className="rim-drop-notification">
               <Image src="/images/logo-reels-in-minutes.png" alt="" width={36} height={36} className="rim-drop-appIcon" />
-              <p><strong>Reels In Minutes <time>now</time></strong><span>Your reel is ready. Tap to post 🎬</span></p>
+              <p><strong>Reels In Minutes <time>now</time></strong><span>Your reel is ready 🎬</span></p>
             </div>
             <div className="rim-drop-posted">
               <Check aria-hidden="true" />

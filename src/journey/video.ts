@@ -16,7 +16,8 @@ export type VideoHandle = {
 export const FREEZE_TIME = 4.25;
 
 export function pickSource(tier: Tier) {
-  const base = tier === "mobile" ? "/media/journey-mobile" : "/media/journey";
+  // The VIVO reel (scripts/build-vivo-atlas.sh): the same reel as the Craft row's last card.
+  const base = tier === "mobile" ? "/media/journey-vivo-mobile" : "/media/journey-vivo";
   const probe = document.createElement("video");
   const h264 = probe.canPlayType('video/mp4; codecs="avc1.640028"');
   const vp9 = probe.canPlayType('video/webm; codecs="vp9"');

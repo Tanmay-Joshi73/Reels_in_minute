@@ -165,7 +165,7 @@ export function Journey() {
         trigger: spacer.current,
         start: "top top",
         endTrigger: "#contact",
-        end: "top 18%",
+        end: "top bottom",
         refreshPriority: 1,
         onUpdate: (self) => setTarget(scrollToP(self.progress)),
         onRefresh: (self) => {

@@ -17,9 +17,19 @@
     radial-gradient(ellipse 34% 52% at 70% 52%, #ff3d6b33, transparent 70%),
     linear-gradient(90deg, #0b0710f5 0%, #0d0716d9 42%, #0d071680 70%, #0b0710cc 100%),
     linear-gradient(0deg, #0b0710 0%, transparent 28%),
-    url("/media/raw.jpg") center 38% / cover;
+    url("/media/reels/vivo.webp") center 38% / cover;
   filter: blur(9px) saturate(1.2);
   transform: scale(calc(1.12 - 0.06 * var(--drop-room, 0)));
+}
+
+/* The same room behind the house reel, crossfading in with the swipe */
+.rim-drop-room--next {
+  opacity: calc(var(--drop-room, 0) * var(--drop-swipe, 0) * (1 - var(--drop-travel, 0)));
+  background:
+    radial-gradient(ellipse 34% 52% at 70% 52%, #ff3d6b33, transparent 70%),
+    linear-gradient(90deg, #0b0710f5 0%, #0d0716d9 42%, #0d071680 70%, #0b0710cc 100%),
+    linear-gradient(0deg, #0b0710 0%, transparent 28%),
+    url("/media/reels/house.webp") center 38% / cover;
 }
 
 /* Copy and delivery receipt */
@@ -151,6 +161,11 @@
   height: calc(82% + 18% * var(--drop-arrival, 0));
   object-fit: cover;
   opacity: var(--drop-reel, 0);
+  /* Reel swipe: the current reel slides up and away, the next one follows it in from below */
+  transform: translateY(calc(-100% * var(--drop-swipe, 0)));
+}
+.rim-drop-display video.rim-drop-nextReel {
+  transform: translateY(calc(100% * (1 - var(--drop-swipe, 0))));
 }
 .rim-drop-camera { position: absolute; z-index: 4; top: 2%; left: 50%; width: 29%; height: 4%; translate: -50%; border-radius: 99px; background: #09070b; }
 

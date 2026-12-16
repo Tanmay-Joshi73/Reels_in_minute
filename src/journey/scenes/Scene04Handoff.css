@@ -101,7 +101,15 @@
   background: #251820;
 }
 
-.rim-film-still img {
+.rim-film-still video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rim-film-still img,
+.rim-film-still video {
   object-fit: cover;
   transform: translate3d(var(--film-px, 0%), var(--film-parallax, 0%), 0) scale(1.18);
   filter: saturate(0.86) contrast(1.07);
