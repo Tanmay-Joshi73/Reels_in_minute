@@ -54,3 +54,6 @@ next-env.d.ts
 /qa/audit/*/*/[0-9]*.jpg
 /qa/audit/*/*/pacing-samples.json
 /qa/audit/*/lighthouse/*.html
+
+# RA-H1 film renders and sources (multi-GB; kept locally, not part of the website)
+/RA-film/
