@@ -130,7 +130,7 @@ export function Scene09EveryStage() {
               className="relative flex h-[60vh] w-[84vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-ink-2 p-6 sm:w-[62vw] md:h-[64vh] md:w-[44vw] lg:w-[34vw]"
             >
               <video
-                className="absolute inset-0 h-full w-full object-cover opacity-55"
+                className="absolute inset-0 h-full w-full object-cover opacity-75"
                 muted
                 loop
                 playsInline
@@ -139,7 +139,7 @@ export function Scene09EveryStage() {
               >
                 <source src={panel.video} type="video/mp4" />
               </video>
-              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/45" />
 
               <div className="relative z-10 flex items-center justify-between">
                 <span className="font-mono text-xs tracking-wider text-bone/90 uppercase">{panel.sector}</span>
