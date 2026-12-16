@@ -19,9 +19,7 @@ const CUTS: { at: number; color: [number, number, number]; dir: 1 | -1 }[] = [
   { at: 0.36, color: [1.0, 0.42, 0.12], dir: 1 },    // editor hands off to the filmstrip
   { at: 0.415, color: [0.88, 0.15, 0.17], dir: -1 }, // filmstrip carries the cut
   { at: 0.651, color: [1.0, 0.3, 0.42], dir: 1 },    // 3D phone into the hand
-  { at: 0.779, color: [0.62, 0.33, 1.0], dir: -1 },  // phone into the ripple
-  { at: 0.84, color: [1.0, 0.3, 0.45], dir: 1 },     // ripple into the stats
-  { at: 0.872, color: [1.0, 0.42, 0.12], dir: -1 },  // stats into every stage
+  { at: 0.859, color: [1.0, 0.42, 0.12], dir: -1 },  // posted phone into every stage
   { at: 0.968, color: [0.88, 0.15, 0.17], dir: 1 },  // into your turn
 ];
 const CUT_HALF_WIDTH = 0.011;

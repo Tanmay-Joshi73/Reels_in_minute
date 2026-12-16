@@ -49,18 +49,14 @@ export const EDITOR_VIDEO_ENTER = 0.244;
 export const PHONE_TO_HAND_START = 0.647;
 export const PHONE_TO_HAND_END = 0.674;
 export const DROP_DELIVERED = 0.695;
-export const DROP_TO_RIPPLE_END = 0.784;
-export const PROOF_FOCUS_START = DROP_TO_RIPPLE_END;
-export const PROOF_FOCUS_END = 0.832;
-export const RIPPLE_LOGOS_START = 0.862; // the strip rises in as the stats leave
 /**
- * The logo strip is fixed and moved by story progress (it used to scroll with the page, which on
- * shorter mobile scroll distances left it over the header and the Every stage heading).
- * `at`: its top edge at RIPPLE_LOGOS_START, as a fraction of the viewport height.
- * `travel`: viewport heights it rises per unit of scroll distance (the desktop scroll rate).
- * `safeTop`: px under the header where it has fully faded out; it fades over `fade` px below that.
+ * The Drop hands straight over to Every stage (the Ripple scene was removed). The posted phone
+ * holds through DROP_HOLD, a stretch that takes almost no scroll, then crossfades into Every
+ * stage between STAGE_IN and DROP_END.
  */
-export const RIPPLE_LOGOS = { at: 0.72, travel: 29.3, safeTop: 64, fade: 140 } as const;
+export const DROP_HOLD = [0.776, 0.853] as const;
+export const STAGE_IN = DROP_HOLD[1];
+export const DROP_END = 0.865;
 
 export type SceneId =
   | "call"
@@ -69,20 +65,19 @@ export type SceneId =
   | "handoff"
   | "transform"
   | "drop"
-  | "ripple"
   | "stage"
   | "contact";
 
 export type ChapterId = "call" | "arrive" | "moment" | "craft" | "drop" | "proof" | "contact";
 
-/** 7 chapters in the top navigation bar (Handoff merges into Craft; Ripple + Every Stage merge into Proof). */
+/** 7 chapters in the top navigation bar (Handoff merges into Craft; Every Stage is Proof). */
 export const CHAPTERS: { id: ChapterId; index: number; label: string; start: number; end: number; anchor: number }[] = [
   { id: "call", index: 1, label: "Call", start: 0.0, end: 0.09, anchor: 0.0 },
   { id: "arrive", index: 2, label: "Arrive", start: 0.09, end: 0.18, anchor: 0.141 },
   { id: "moment", index: 3, label: "Moment", start: 0.18, end: 0.3, anchor: 0.215 },
   { id: "craft", index: 4, label: "Craft", start: 0.3, end: 0.64, anchor: 0.39 },
-  { id: "drop", index: 5, label: "Drop", start: 0.64, end: 0.76, anchor: 0.68 },
-  { id: "proof", index: 6, label: "Proof", start: 0.76, end: 0.97, anchor: 0.79 },
+  { id: "drop", index: 5, label: "Drop", start: 0.64, end: STAGE_IN, anchor: 0.68 },
+  { id: "proof", index: 6, label: "Proof", start: STAGE_IN, end: 0.97, anchor: 0.88 },
   { id: "contact", index: 7, label: "Book", start: 0.97, end: 1.0, anchor: 1.0 },
 ];
 
@@ -93,9 +88,8 @@ export const STORY_SCENES: { id: SceneId; index: number; label: string; start: n
   { id: "moment", index: 3, label: "The moment", start: 0.18, end: 0.3 },
   { id: "handoff", index: 4, label: "The handoff", start: 0.3, end: TRANSFORM_START },
   { id: "transform", index: 6, label: "The transform", start: TRANSFORM_START, end: 0.64 },
-  { id: "drop", index: 7, label: "The drop", start: 0.64, end: 0.76 },
-  { id: "ripple", index: 8, label: "The ripple", start: 0.76, end: 0.87 },
-  { id: "stage", index: 9, label: "Every stage", start: 0.87, end: 0.97 },
+  { id: "drop", index: 7, label: "The drop", start: 0.64, end: STAGE_IN },
+  { id: "stage", index: 9, label: "Every stage", start: STAGE_IN, end: 0.97 },
   { id: "contact", index: 10, label: "Your turn", start: 0.97, end: 1.0 },
 ];
 
@@ -124,7 +118,6 @@ const STAGE_MAP: [number, number][] = [
   [EDIT_HANDOFF_END, 0.455], // The filmstrip reaches the comparison pose during the dissolve
   [TRANSFORM_START, 0.455], // 06 Transform begins (split screen)
   [0.64, 0.645], // 07 Drop begins (phone turns in)
-  [0.76, 0.88], // 08 Ripple begins (3D stage recedes)
   [0.87, 0.96], // 09 Every stage (dimmed backdrop)
   [0.97, 0.98], // 10 Your turn
   [1.0, 1.0],
@@ -147,11 +140,10 @@ export function stageP(p: number): number {
  * RIM Clock HUD state as a pure function of master scroll `p`.
  * - Scenes 01–02: time of day (Tue 4:12 PM -> Sat 7:40 PM)
  * - Scenes 03–07: red countdown timer from 00:00 -> 14:12
- * - Scene 08: +1:00 HOUR LATER (Delivered 14:12)
  * - Scene 09: ∞ REPEAT
  * - Scene 10: 00:00 YOUR MOMENT (blinking)
  */
-export type ClockMode = "tod" | "running" | "delivered" | "ripple" | "repeat" | "reset";
+export type ClockMode = "tod" | "running" | "delivered" | "repeat" | "reset";
 
 export function rimClockAt(p: number): {
   mode: ClockMode;
@@ -182,11 +174,8 @@ export function rimClockAt(p: number): {
     else if (p >= 0.64) sub = "DROPPING";
     return { mode: "running", time: `${mm}:${ss}`, sub, live: true };
   }
-  if (p < 0.76) {
+  if (p < STAGE_IN) {
     return { mode: "delivered", time: "14:12", sub: "DELIVERED", live: false };
-  }
-  if (p < 0.87) {
-    return { mode: "ripple", time: "+1:00", sub: "DELIVERED 14:12", live: false };
   }
   if (p < 0.97) {
     return { mode: "repeat", time: "∞", sub: "EVERY STAGE", live: false };
@@ -225,11 +214,16 @@ export function splitAt(sp: number) {
 export const CHIP_AT = [0.8, 0.66, 0.5, 0.14] as const;
 
 // Scroll weight for stretches of the story: above 1 gives a stretch more scroll
-// (the binary black hole, the eight Proof reels); below 1 compresses it (the short
-// bridge over the removed Craft workspace).
+// (the binary black hole); below 1 compresses it (the short bridges over the removed
+// Craft workspace and the removed Ripple).
 // Shorten the ordinary stretches between the bespoke pacing ranges below.
 const BETWEEN_SCENES_SCROLL_WEIGHT = 0.65;
-const PROOF_SCROLL_WEIGHT = 3.3;
+// After the phone lands and the receipt ticks (one beat), the delivery wave, the post and the
+// climbing likes play through in a short scroll.
+const DROP_AFTER_STEPS: [number, number] = [PHONE_TO_HAND_END + 0.002, DROP_HOLD[0]];
+const DROP_AFTER_STEPS_SCROLL_WEIGHT = 0.15;
+// The posted phone holds for a short beat before Every stage fades in.
+const DROP_HOLD_SCROLL_WEIGHT = 0.05;
 const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
   [0, CHAPTERS[0].end, 0.4], // One booking beat leads into Arrival.
   ...(BINARY_TRANSITION_ENABLED
@@ -243,7 +237,8 @@ const SCROLL_WEIGHTS: [start: number, end: number, weight: number][] = [
       [0.314, EDIT_HANDOFF_START, 0.12], // Brief dissolve from the editor to the filmstrip.
     ] satisfies [number, number, number][]),
   [EDIT_HANDOFF_END, TRANSFORM_START, TRANSFORM_BRIDGE / (TRANSFORM_START - EDIT_HANDOFF_END)],
-  [PROOF_FOCUS_START, PROOF_FOCUS_END, PROOF_SCROLL_WEIGHT],
+  [DROP_AFTER_STEPS[0], DROP_AFTER_STEPS[1], DROP_AFTER_STEPS_SCROLL_WEIGHT],
+  [DROP_HOLD[0], DROP_HOLD[1], DROP_HOLD_SCROLL_WEIGHT],
 ];
 
 /** Knots of the piecewise-linear map from story progress to scroll distance. */
@@ -264,10 +259,12 @@ const KNOTS: { p: number; d: number }[] = (() => {
 const SCROLL_DISTANCE = KNOTS[KNOTS.length - 1].d;
 
 /**
- * Spacer height as a multiple of the base story height. The Proof stretch is fitted
- * inside the existing height (its extra scroll is not added), everything else adds or removes.
+ * Spacer height as a multiple of the base story height. PACE keeps the scroll length per unit of
+ * distance it had before the Ripple was removed, so the other scenes scroll exactly as they did
+ * and the page is just shorter by the Ripple's stretch.
  */
-export const JOURNEY_SCROLL_SCALE = SCROLL_DISTANCE - (PROOF_FOCUS_END - PROOF_FOCUS_START) * (PROOF_SCROLL_WEIGHT - 1);
+const PACE = 0.83;
+export const JOURNEY_SCROLL_SCALE = SCROLL_DISTANCE * PACE;
 
 export function scrollToP(scroll: number) {
   const d = clamp(scroll, 0, 1) * SCROLL_DISTANCE;

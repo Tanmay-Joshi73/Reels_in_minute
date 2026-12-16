@@ -2,13 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDown, CalendarDays, Check, Clapperboard, MapPin, Send } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ChevronDown, MapPin, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
 import { STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "../timeline";
 import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-stage-akurdi.jpg";
+
+const VIBES = [
+  { label: "Concert", src: "/images/app/concert.webp" },
+  { label: "College fest", src: "/images/app/college-fest.webp" },
+  { label: "House", src: "/images/app/house.webp" },
+];
 
 function Viewfinder() {
   return (
@@ -144,31 +150,46 @@ export function Scene01Call() {
                   <span>4:12</span><span className="rim-call-camera" /><span>▴ ▰</span>
                 </div>
                 <div className="rim-call-appHeader">
-                  <span className="rim-call-appIcon"><Clapperboard aria-hidden="true" /></span>
                   <div>
-                    <p>ReelsInMinute</p>
-                    <span>Event booking</span>
+                    <p>Hi, Aditya</p>
+                    <span><MapPin aria-hidden="true" /> Koregaon Park, Pune <ChevronDown aria-hidden="true" /></span>
                   </div>
+                  <span className="rim-call-avatar" aria-hidden="true">AB</span>
                 </div>
+
+                <p className="rim-call-tagline">You’re at the right place</p>
 
                 <div className="rim-call-venueCard">
                   <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 55vw, 360px" loading="eager" />
                   <div className="rim-call-venueName">
-                    <p><MapPin aria-hidden="true" /> Pune</p>
-                    <p>Auto Cluster Expo</p>
+                    <p>10–15 min delivery</p>
+                    <p>Get your event reel before the party ends</p>
+                    <span className="rim-call-bookNow">Book now <ArrowRight aria-hidden="true" /></span>
                   </div>
                   <Viewfinder />
                   <span className="rim-call-scan" aria-hidden="true" />
                 </div>
 
-                <div className="rim-call-requestDetails">
-                  <p><CalendarDays aria-hidden="true" /> Saturday · 10 AM–7 PM</p>
-                  <p><Clapperboard aria-hidden="true" /> 6 reels · camera crew + drone</p>
+                <div className="rim-call-vibes">
+                  <div className="rim-call-vibesHead">
+                    <p>Discover your vibe</p>
+                    <span>View all</span>
+                  </div>
+                  <ul>
+                    {VIBES.map((vibe) => (
+                      <li key={vibe.label}>
+                        <span className="rim-call-vibeImage">
+                          <Image src={vibe.src} alt="" fill sizes="(max-width: 767px) 20vw, 120px" loading="eager" />
+                        </span>
+                        {vibe.label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <div className="rim-call-status" aria-hidden="true">
                   <span className="rim-call-draft"><Send /> Shoot request</span>
-                  <span className="rim-call-booked"><Check /> Crew confirmed<i>CREW PASS</i></span>
+                  <span className="rim-call-booked"><Check /> Partner Booked<i>CREW PASS</i></span>
                 </div>
 
                 <span aria-hidden="true" className="rim-call-homeIndicator" />

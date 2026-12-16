@@ -11,7 +11,7 @@ import {
   VELOCITY_SKEW_LIMIT,
 } from "@/src/components/motion/scrollSettings";
 import { journey, subscribe } from "./store";
-import { chapterAt, EDIT_HANDOFF_END, EDIT_HANDOFF_START, PROOF_FOCUS_START, PROOF_FOCUS_END } from "./timeline";
+import { chapterAt, EDIT_HANDOFF_END, EDIT_HANDOFF_START } from "./timeline";
 import { ramp } from "./math";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -38,7 +38,7 @@ export function setActiveChapter(index: number) {
   });
 }
 
-export function installStoryMotion(root: HTMLElement, row: { progress: number }, proof: { progress: number }) {
+export function installStoryMotion(root: HTMLElement, row: { progress: number }) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const reduced = window.matchMedia(REDUCED_MOTION).matches;
   const splits: SplitText[] = [];
@@ -148,12 +148,11 @@ export function installStoryMotion(root: HTMLElement, row: { progress: number },
   }, root);
 
   // Everything below follows the paced story progress, not the raw scroll, so
-  // the chapter counter, the film row, the proof wall and the copy stay in step
+  // the chapter counter, the film row and the copy stay in step
   // with the visuals even while the story is catching up with a fast scroll.
   const unsubscribeProgress = subscribe((p) => {
     setActiveChapter(chapterAt(p).index);
     row.progress = ramp(p, EDIT_HANDOFF_START, EDIT_HANDOFF_END);
-    proof.progress = ramp(p, PROOF_FOCUS_START, PROOF_FOCUS_END);
     for (const reveal of reveals) reveal(p);
   });
 

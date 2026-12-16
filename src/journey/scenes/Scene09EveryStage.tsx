@@ -6,13 +6,14 @@ import { ArrowRight } from "lucide-react";
 import { stagePanels } from "@/src/content/siteContent";
 import { ramp, windowed } from "../math";
 import { subscribe } from "../store";
+import { DROP_END, STAGE_IN } from "../timeline";
 import { whenPageLoaded } from "../media";
 
 export function Scene09EveryStage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  // Posters are set after the page has loaded (six images nobody sees until p 0.865).
+  // Posters are set after the page has loaded (six images nobody sees until the Drop ends).
   useEffect(
     () =>
       whenPageLoaded(() => {
@@ -47,7 +48,8 @@ export function Scene09EveryStage() {
     }, { threshold: 0.15 });
     videos.forEach((v) => observer.observe(v));
     const unsubscribe = subscribe((p) => {
-      const vis = windowed(p, 0.865, 0.975, 0.012, 0.012);
+      // Fades in over the posted Drop phone as it fades out.
+      const vis = windowed(p, STAGE_IN, 0.975, DROP_END - STAGE_IN, 0.012);
       root.style.opacity = String(vis);
       root.style.visibility = vis < 0.005 ? "hidden" : "visible";
       if ((vis >= 0.005) !== sceneOn) {
@@ -75,7 +77,7 @@ export function Scene09EveryStage() {
       <div className="mx-auto mb-4 w-full max-w-[1440px] px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="eyebrow text-tally-text">09 · Every stage · ∞ Repeat</p>
+            <p className="eyebrow text-tally-text">08 · Every stage · ∞ Repeat</p>
             <h2 data-scroll-velocity data-scroll-reveal="0.877" className="display mt-1.5 text-[clamp(1.8rem,3.4vw,3rem)]">One crew. Every kind of moment.</h2>
           </div>
           <p className="max-w-sm text-xs text-mute sm:text-sm">

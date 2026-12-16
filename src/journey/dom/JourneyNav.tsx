@@ -7,7 +7,6 @@ import { jumpTo } from "./jumpCut";
 import { CHAPTERS, chapterAt } from "../timeline";
 import { setActiveChapter } from "../storyMotion";
 import { Logo } from "@/src/components/site/Logo";
-import { SoundToggle } from "./SoundToggle";
 import { BookingDrawer, openBooking } from "./BookingDrawer";
 import { COLOUR_SCRIPT } from "../colourScript";
 import { upgradeOn } from "../upgrades";
@@ -16,7 +15,7 @@ import { installMagnetic } from "./magnetic";
 const BASE_CTA = COLOUR_SCRIPT.call.cta;
 const CTA_LABELS = [...new Set(Object.values(COLOUR_SCRIPT).map((c) => c.cta))].filter((l) => l !== BASE_CTA);
 
-/** Fixed minimal nav: logo, 7 chapter anchors, Skip story, Sound toggle, Book a shoot CTA, red progress bar, "01 / 07". */
+/** Fixed minimal nav: logo, 7 chapter anchors, Skip story, Book a shoot CTA, red progress bar. */
 export function JourneyNav({ animated }: { animated: boolean }) {
   const header = useRef<HTMLElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -159,10 +158,6 @@ export function JourneyNav({ animated }: { animated: boolean }) {
           >
             Skip story →
           </a>
-          <SoundToggle />
-          <span data-story-counter className="eyebrow text-mute tabular-nums" aria-live="off">
-            01 / 07
-          </span>
           <Link
             ref={cta}
             href="#contact"

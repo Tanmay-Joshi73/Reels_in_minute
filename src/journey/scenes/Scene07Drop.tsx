@@ -7,14 +7,16 @@ import { easeOutBack, lerp, ramp, smooth, windowed } from "../math";
 import { journey, subscribe } from "../store";
 import { useDeferredPreload } from "../media";
 import { projectiveTransform, type DeliveryPhonePose, type ScreenQuad } from "../screenQuad";
-import { DROP_DELIVERED, DROP_TO_RIPPLE_END, PHONE_TO_HAND_END, PHONE_TO_HAND_START } from "../timeline";
+import { DROP_DELIVERED, DROP_END, PHONE_TO_HAND_END, PHONE_TO_HAND_START, STAGE_IN } from "../timeline";
 import "./Scene07Drop.css";
 
-// Delivery receipt beside the copy. Each step completes at a story cue, in step with the RIM clock.
+// Delivery receipt beside the copy. All three steps complete together at one cue, so the Drop
+// takes a single scroll beat instead of three.
+const STEPS_AT = 0.66;
 const STEPS = [
-  { label: "Moment captured", time: "8:15 PM", at: 0.66 },
-  { label: "Cut, captioned, graded on site", time: "+9 min", at: 0.678 },
-  { label: "Live on your feed", time: "8:29 PM", at: DROP_DELIVERED },
+  { label: "Moment captured", time: "8:15 PM", at: STEPS_AT },
+  { label: "Cut, captioned, graded on site", time: "+9 min", at: STEPS_AT },
+  { label: "Live on your feed", time: "8:29 PM", at: STEPS_AT },
 ] as const;
 
 // Sample engagement shown on the posted reel; it climbs as the reel starts to spread.
@@ -38,11 +40,9 @@ function phoneCorners(bounds: DOMRect, angle = 0): ScreenQuad {
   }) as ScreenQuad;
 }
 
-export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
-  wallLead: RefObject<HTMLDivElement | null>;
+export function Scene07Drop({ deliveryPose, video }: {
   deliveryPose: RefObject<DeliveryPhonePose | null>;
   video: RefObject<HTMLVideoElement | null>;
-  wallVideo: RefObject<HTMLVideoElement | null>;
 }) {
   const scene = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
@@ -75,37 +75,30 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
       const slot = handset.parentElement?.getBoundingClientRect();
       if (!slot?.width || !slot.height) return;
       const arrival = smooth(p, PHONE_TO_HAND_START, PHONE_TO_HAND_END);
-      const departure = smooth(p, 0.749, DROP_TO_RIPPLE_END - 0.007);
       const grip = phoneCorners(slot, -5 * Math.PI / 180);
       const entering = deliveryPose.current?.quad ?? grip;
-      const wall = departure > 0 ? wallLead.current?.getBoundingClientRect() : undefined;
-      const exiting = wall && wall.width ? phoneCorners(wall) : grip;
       const arc = Math.sin(arrival * Math.PI) * Math.min(38, slot.height * 0.13);
       const quad = grip.map((corner, index) => ({
-        x: lerp(lerp(entering[index].x, corner.x, arrival), exiting[index].x, departure) - slot.left,
-        y: lerp(lerp(entering[index].y, corner.y, arrival), exiting[index].y, departure) - slot.top - arc,
+        x: lerp(entering[index].x, corner.x, arrival) - slot.left,
+        y: lerp(entering[index].y, corner.y, arrival) - slot.top - arc,
       })) as ScreenQuad;
       const matrix = projectiveTransform(quad);
       const transform = matrix ? `${matrix} scale(${1 / slot.width}, ${1 / slot.height})` : "";
       const moved = transform !== lastTransform;
       lastTransform = transform;
       if (matrix && moved) handset.style.transform = transform;
-      // The Ripple's lead phone can still be settling (for example right after a jump),
-      // so keep following it until the handset stops moving.
-      if (moved && departure > 0 && p < DROP_TO_RIPPLE_END && !raf) raf = requestAnimationFrame(positionPhone);
     };
     const unsubscribe = subscribe((p) => {
-      const vis = windowed(p, 0.643, DROP_TO_RIPPLE_END, 0.01, 0.008);
+      // The posted phone stays up until Every stage crossfades in over it.
+      const vis = windowed(p, 0.643, DROP_END, 0.01, DROP_END - STAGE_IN);
       if (vis <= 0 && !wasVisible) return;
       wasVisible = vis > 0;
 
-      const travel = smooth(p, 0.749, DROP_TO_RIPPLE_END - 0.007);
       const notification = windowed(p, 0.663, 0.7, 0.011, 0.01);
-      const playingNow = wasVisible && p >= PHONE_TO_HAND_START && p < DROP_TO_RIPPLE_END && !journey.freeze;
+      const playingNow = wasVisible && p >= PHONE_TO_HAND_START && p < DROP_END && !journey.freeze;
 
       frame.style.visibility = wasVisible ? "visible" : "hidden";
       frame.style.opacity = String(vis);
-      frame.style.setProperty("--drop-travel", String(travel));
       frame.style.setProperty("--drop-notice", String(notification));
       frame.style.setProperty("--drop-posted", String(windowed(p, 0.704, 0.753, 0.009, 0.007)));
       frame.style.setProperty("--drop-reel", String(smooth(p, 0.643, 0.652)));
@@ -138,8 +131,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
       if (playing !== playingNow) {
         playing = playingNow;
         if (playing) {
-          const wall = wallVideo.current;
-          pendingTime = wall && !wall.paused ? wall.currentTime : (deliveryPose.current?.reelTime ?? 0);
+          pendingTime = deliveryPose.current?.reelTime ?? 0;
           syncReel();
           void reel.play().catch(() => {});
         } else {
@@ -162,7 +154,7 @@ export function Scene07Drop({ wallLead, deliveryPose, video, wallVideo }: {
       reel.removeEventListener("loadedmetadata", syncReel);
       reel.pause();
     };
-  }, [deliveryPose, video, wallLead, wallVideo]);
+  }, [deliveryPose, video]);
 
   return (
     <section ref={scene} aria-labelledby="drop-title" className="rim-drop">

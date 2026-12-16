@@ -7,7 +7,11 @@ import { subscribe } from "../store";
 import { EDITOR_PHOTO_LANDING, EDITOR_VIDEO_ENTER } from "../timeline";
 import "./Scene02Arrival.css";
 
+// Shape of the box the photo docks into on the editor monitor.
 const CROWD_ASPECT = 1800 / 1013;
+
+// Midpoint of all faces (from standing row's hair ~18.5% to sitting front row's chins ~61%).
+const FACES_MIDDLE = 0.39;
 
 export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivElement | null> }) {
   const sceneRef = useRef<HTMLElement>(null);
@@ -30,7 +34,8 @@ export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivEl
       scene.style.visibility = visible ? "visible" : "hidden";
       scene.style.opacity = String(visibility);
       const dock = smooth(p, 0.185, EDITOR_PHOTO_LANDING);
-      const zoom = 1.02 + 0.19 * smooth(p, 0.105, 0.181);
+      // A very slight push-in; the faces band keeps room for it.
+      const push = 1 + 0.015 * smooth(p, 0.105, 0.181);
       const fit = smooth(dock, 0, 0.86);
       scene.style.setProperty("--arrival-shade", String(1 - dock));
       const monitor = monitorRef.current;
@@ -44,20 +49,21 @@ export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivEl
         const height = width / CROWD_ASPECT;
         const left = bounds.left + (bounds.width - width) / 2;
         const top = bounds.top + (bounds.height - height) / 2;
-        const movingAspect = lerp(stage.width, width, dock) / lerp(stage.height, height, dock);
-        const coverScale = Math.max(movingAspect / CROWD_ASPECT, CROWD_ASPECT / movingAspect);
-        scene.style.setProperty("--arrival-zoom", String(lerp(zoom * coverScale, 1, fit)));
+
         // Moved with a translate and resized from the top-left corner: animating `inset` moved the
         // box's layout position every frame, which counts as layout shift (CLS).
         // Rects are visual (they include the story stage's scale); convert to the scene's own pixels.
         const k = scene.offsetWidth / stage.width;
         const x = (left - stage.left) * dock * k;
         const y = (top - stage.top) * dock * k;
-        photo.style.width = `${scene.offsetWidth - x - (stage.right - left - width) * dock * k}px`;
-        photo.style.height = `${scene.offsetHeight - y - (stage.bottom - top - height) * dock * k}px`;
+        const boxWidth = scene.offsetWidth - x - (stage.right - left - width) * dock * k;
+        const boxHeight = scene.offsetHeight - y - (stage.bottom - top - height) * dock * k;
+        photo.style.width = `${boxWidth}px`;
+        photo.style.height = `${boxHeight}px`;
         photo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        scene.style.setProperty("--arrival-zoom", String(lerp(push, 1, fit)));
       } else {
-        scene.style.setProperty("--arrival-zoom", String(zoom));
+        scene.style.setProperty("--arrival-zoom", String(push));
         photo.style.width = "";
         photo.style.height = "";
         photo.style.transform = "";
@@ -68,10 +74,10 @@ export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivEl
 
   return (
     <section ref={sceneRef} aria-labelledby="arrival-title" className="rim-arrival">
-      <div ref={photoRef} className="rim-arrival-photo">
+      <div ref={photoRef} className="rim-arrival-photo" style={{ "--faces-middle": `${FACES_MIDDLE * 100}%` } as React.CSSProperties}>
         <Image
-          src="/assets/pdf-images/img-033.png"
-          alt="A crowd gathered in front of an outdoor event stage"
+          src="/images/arrival-crew.webp"
+          alt="The crew together under the lights at an evening event"
           fill
           sizes="100vw"
           loading="eager"
@@ -83,10 +89,10 @@ export function Scene02Arrival({ monitorRef }: { monitorRef: RefObject<HTMLDivEl
         <h2 data-scroll-velocity data-scroll-reveal="0.123" id="arrival-title" className="display">
           <span>A full crew.</span>{" "}<span>Not a guy with a phone.</span>
         </h2>
-        <p>
+        {/* <p>
           Shooters, an on-site editor and a drone operator, sized to your event. Backed by Reddy Arts Media,
           in production since 2003.
-        </p>
+        </p> */}
       </div>
     </section>
   );

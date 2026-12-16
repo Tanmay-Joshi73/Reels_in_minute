@@ -10,7 +10,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, RIPPLE_LOGOS, RIPPLE_LOGOS_START, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -23,7 +23,6 @@ import type { DeliveryPhonePose, ScreenQuad } from "./screenQuad";
 import { Scene06FilmTransfer } from "./scenes/Scene06FilmTransfer";
 import { Scene06Transform } from "./scenes/Scene06Transform";
 import { Scene07Drop } from "./scenes/Scene07Drop";
-import { RippleLogoMarquee, Scene08Ripple } from "./scenes/Scene08Ripple";
 import { Scene09EveryStage } from "./scenes/Scene09EveryStage";
 import { Loader, type LoaderHandle } from "./dom/Loader";
 import { SkipTarget } from "@/src/components/ui/SkipTarget";
@@ -72,12 +71,8 @@ export function Journey() {
   const transferCard = useRef<HTMLDivElement>(null);
   const comparisonScreen = useRef<ScreenQuad | null>(null);
   const deliveryPose = useRef<DeliveryPhonePose | null>(null);
-  const rippleLead = useRef<HTMLDivElement>(null);
   const dropReel = useRef<HTMLVideoElement>(null);
-  const rippleReel = useRef<HTMLVideoElement>(null);
-  const rippleLogos = useRef<HTMLDivElement>(null);
   const [craftRow] = useState(() => ({ progress: 0 }));
-  const [proofScroll] = useState(() => ({ progress: 0 }));
   const stageWrap = useRef<HTMLDivElement>(null);
   const storyStageRef = useRef<HTMLDivElement>(null);
   const afterglowRef = useRef<HTMLDivElement>(null);
@@ -222,7 +217,7 @@ export function Journey() {
       };
     }
 
-    const disposeMotion = installStoryMotion(main, craftRow, proofScroll);
+    const disposeMotion = installStoryMotion(main, craftRow);
 
     // Stage effects driven by progress:
     // - Hidden during the booking, arrival and laptop editor
@@ -258,18 +253,6 @@ export function Journey() {
           glow.style.transform = `translate3d(${((drift - 0.5) * CRAFT_AFTERGLOW.drift).toFixed(2)}%, 0, 0)`;
         }
       }
-      const logos = rippleLogos.current;
-      if (logos) {
-        const vh = window.innerHeight;
-        const top = vh * (RIPPLE_LOGOS.at - (pToScroll(p) - pToScroll(RIPPLE_LOGOS_START)) * RIPPLE_LOGOS.travel);
-        const fade = smooth(top, RIPPLE_LOGOS.safeTop, RIPPLE_LOGOS.safeTop + RIPPLE_LOGOS.fade);
-        const onScreen = top < vh && fade > 0.001;
-        logos.style.visibility = onScreen ? "visible" : "hidden";
-        if (onScreen) {
-          logos.style.transform = `translate3d(0, ${top.toFixed(1)}px, 0)`;
-          logos.style.opacity = fade.toFixed(3);
-        }
-      }
       const el = stageWrap.current;
       if (!el) return;
       const blur = 14 * smooth(p, 0.9, 0.995);
@@ -303,7 +286,7 @@ export function Journey() {
       delete w.__journeyGoTo;
       delete w.__journey;
     };
-  }, [mode, lenis, craftRow, proofScroll]);
+  }, [mode, lenis, craftRow]);
 
   const onVideoReady = useCallback(() => {
     parts.current.video = 1;
@@ -376,8 +359,7 @@ export function Journey() {
         )}
         <Scene02Arrival monitorRef={editorMonitor} />
         <Scene06Transform />
-        <Scene07Drop wallLead={rippleLead} deliveryPose={deliveryPose} video={dropReel} wallVideo={rippleReel} />
-        <Scene08Ripple wallLead={rippleLead} leadVideo={rippleReel} dropVideo={dropReel} scroll={proofScroll} />
+        <Scene07Drop deliveryPose={deliveryPose} video={dropReel} />
         <Scene09EveryStage />
         <div ref={gradeRef} className="rim-grade" aria-hidden />
       </div>
@@ -394,7 +376,6 @@ export function Journey() {
         <li>Scene 4: the on-site editor assembles the cut. A filmstrip carries the cut into the raw and finished comparison.</li>
         <li>Scene 6: a divider sweeps across, comparing the raw clip with the finished 1080x1920 reel.</li>
         <li>Scene 7: the reel lands on the client&apos;s phone in 14 minutes 12 seconds and is posted during the event.</li>
-        <li>Scene 8: the reel spreads across Pune, reaching 19M+ organic views across 12+ partner brands.</li>
         <li>Scene 9: the same 15-minute workflow scales across expos, corporates, colleges, festivals, weddings and civic events.</li>
       </ol>
 
@@ -412,11 +393,6 @@ export function Journey() {
         {mode === "3d" && (
           <div className="fixed inset-x-0 top-0 z-[24] h-dvh">
             <Scene04Handoff videoRef={editorVideo} row={craftRow} transferCard={transferCard} />
-          </div>
-        )}
-        {mode === "3d" && (
-          <div ref={rippleLogos} className="fixed inset-x-0 top-0 z-[26]" style={{ visibility: "hidden" }}>
-            <RippleLogoMarquee />
           </div>
         )}
         {SCENES.filter((s) => s.id !== "contact").map((s) => (

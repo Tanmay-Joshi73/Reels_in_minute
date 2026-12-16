@@ -1,10 +1,8 @@
 "use client";
 
-import { StaticProofGallery } from "../scenes/ProofWall";
 import { useState } from "react";
-import { RippleLogoMarquee } from "../scenes/Scene08Ripple";
 import { Play } from "lucide-react";
-import { numbers, process, rippleProof, stagePanels } from "@/src/content/siteContent";
+import { process, stagePanels } from "@/src/content/siteContent";
 
 /**
  * Reduced-motion / no-WebGL version of the journey: the same five beats as a
@@ -73,20 +71,8 @@ export function StaticJourney({ notice }: { notice?: string }) {
         </div>
       </Beat>
 
-      <Beat id="proof" index="08–09" eyebrow={`The ripple · ${numbers.heading}`} title="Shared while it still matters.">
-        <p>
-          {rippleProof.note}
-        </p>
-        <div className="grid grid-cols-2 gap-4">
-          {numbers.items.map((n) => (
-            <div key={n.label} className="rounded-xl border border-line bg-ink-2 p-4">
-              <p className="display text-2xl text-tally-text">{n.value}</p>
-              <p className="mt-1 text-xs text-mute">{n.label}</p>
-            </div>
-          ))}
-        </div>
-        <StaticProofGallery />
-        <RippleLogoMarquee />
+      <Beat id="proof" index="08" eyebrow="Every stage · ∞ Repeat" title="One crew. Every kind of moment.">
+        <p>Up to five events covered at the same time, across Pune, PCMC and beyond.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {stagePanels.map((sp) => (
             <li key={sp.id} className="rounded-xl border border-line bg-ink-2 p-4">
