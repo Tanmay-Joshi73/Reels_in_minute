@@ -1,7 +1,6 @@
-import Image from "next/image";
 // import Link from "next/link";
 // import { work } from "@/src/content/siteContent";
-import { numbers, site, whatsappLink } from "@/src/content/siteContent";
+import { site, whatsappLink } from "@/src/content/siteContent";
 import { EnquiryForm } from "@/src/components/home/EnquiryForm";
 import { EndState } from "@/src/journey/dom/EndState";
 
@@ -33,18 +32,6 @@ export function Scene10Contact() {
         </p>
         <EndState />
 
-        {/* Since 2003 heritage band */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-ink-2/80 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="rounded-md bg-rim px-2.5 py-1 font-mono text-xs font-bold text-bone">SINCE 2003</span>
-            <p className="text-sm text-bone/85">
-              Backed by <strong className="text-bone">{site.parent.name}</strong> — 23 years of film &amp; live event
-              production.
-            </p>
-          </div>
-          <p className="font-mono text-xs text-mute">Founders: {site.founders.join(" · ")}</p>
-        </div>
-
         <div className="mt-16 grid gap-6 lg:grid-cols-12">
           <div className="rim-focus-light rounded-xl border border-line bg-ink-2 p-6 sm:p-10 lg:col-span-8">
             <EnquiryForm />
@@ -65,19 +52,6 @@ export function Scene10Contact() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-5 rounded-xl border border-line bg-ink/60 p-5">
-              <Image
-                src={site.contact.qrImage}
-                alt={`QR code for ${site.contact.instagramHandle} on Instagram`}
-                width={400}
-                height={400}
-                className="size-24 shrink-0 rounded-sm bg-white p-1.5"
-              />
-              <p className="text-sm leading-relaxed text-mute">
-                Scan to watch the reels. {numbers.items[0].value} reels and {numbers.items[1].value} views, all on our
-                Instagram handle.
-              </p>
-            </div>
           </aside>
         </div>
 
