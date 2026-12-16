@@ -10,7 +10,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STAGE_HIDDEN, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -256,7 +256,12 @@ export function Journey() {
       const el = stageWrap.current;
       if (!el) return;
       const blur = 14 * smooth(p, 0.9, 0.995);
-      el.style.opacity = String(stageOpacity(p));
+      const op = stageOpacity(p);
+      el.style.opacity = String(op);
+      // Past the story (contact and footer) the stage is only a dim backdrop: let clicks through to
+      // the links on top of it. Same while it is invisible.
+      // (R3F puts pointer-events: auto on its own wrappers, so the whole subtree is switched off.)
+      el.toggleAttribute("data-click-through", p >= 0.99 || op < STAGE_HIDDEN);
       el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     });
 
@@ -336,7 +341,7 @@ export function Journey() {
         <div
           ref={stageWrap}
           style={{ opacity: 0 }}
-          className="pointer-events-auto fixed inset-0 z-0 touch-pan-y"
+          className="pointer-events-auto fixed inset-0 z-0 touch-pan-y data-[click-through]:pointer-events-none data-[click-through]:[&_*]:pointer-events-none!"
           aria-hidden
         >
           {mode === "3d" && fonts ? (

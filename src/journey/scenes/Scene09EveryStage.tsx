@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { stagePanels } from "@/src/content/siteContent";
 import { ramp, smooth } from "../math";
 import { journey, progressToScroll, subscribe } from "../store";
@@ -113,9 +111,6 @@ export function Scene09EveryStage() {
             <p className="eyebrow text-tally-text">08 · Every stage · ∞ Repeat</p>
             <h2 data-scroll-velocity data-scroll-reveal="0.877" className="display mt-1.5 text-[clamp(1.8rem,3.4vw,3rem)]">One crew. Every kind of moment.</h2>
           </div>
-          <p className="max-w-sm text-xs text-mute sm:text-sm">
-            Up to five events covered at the same time, across Pune, PCMC and beyond.
-          </p>
         </div>
       </div>
 
@@ -151,12 +146,6 @@ export function Scene09EveryStage() {
               <div className="relative z-10">
                 <p className="font-mono text-xs text-tally-text">{panel.clients}</p>
                 <h3 className="display mt-2 text-2xl text-balance text-bone sm:text-3xl">{panel.headline}</h3>
-                <Link
-                  href={panel.href}
-                  className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-wider text-bone uppercase transition-colors hover:text-tally-text"
-                >
-                  See this work <ArrowRight className="size-3.5" />
-                </Link>
               </div>
             </article>
           ))}

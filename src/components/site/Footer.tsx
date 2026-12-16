@@ -14,9 +14,39 @@ export function Footer() {
             <p className="mt-6 max-w-sm leading-relaxed">
               Instant reels, shot, edited and posted on site across {site.location}.
             </p>
+            <ul aria-label="Social" className="mt-6 flex items-center gap-3">
+              <li>
+                <a
+                  href={site.contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Reels in Minutes on Instagram"
+                  className="grid size-10 place-items-center rounded-full border border-line text-bone/80 transition-colors hover:border-tally hover:text-bone"
+                >
+                  <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                    <circle cx="12" cy="12" r="4.2" />
+                    <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Reels in Minutes on LinkedIn"
+                  className="grid size-10 place-items-center rounded-full border border-line text-bone/80 transition-colors hover:border-tally hover:text-bone"
+                >
+                  <svg viewBox="0 0 24 24" className="size-[17px]" fill="currentColor" aria-hidden>
+                    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.06c.53-1.01 1.84-2.08 3.79-2.08 4.05 0 4.8 2.67 4.8 6.13V21h-4v-5.07c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21h-4V9.75Z" />
+                  </svg>
+                </a>
+              </li>
+            </ul>
           </div>
 
-          <nav aria-label="Footer" className="md:col-span-3">
+          <nav aria-label="Footer" className="md:col-span-3 md:col-start-10">
             <p className="eyebrow mb-4 text-bone/50">Explore</p>
             <ul className="space-y-2.5">
               {nav.map((item) => (
@@ -34,31 +64,6 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="md:col-span-4">
-            <p className="eyebrow mb-4 text-bone/50">Get in touch</p>
-            <ul className="space-y-2.5">
-              <li>
-                <a href={site.contact.phonePrimaryHref} className="transition-colors hover:text-bone">
-                  {site.contact.phonePrimary}
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${site.contact.email}`} className="break-all transition-colors hover:text-bone">
-                  {site.contact.email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={site.contact.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-bone"
-                >
-                  Instagram {site.contact.instagramHandle}
-                </a>
-              </li>
-            </ul>
-          </div>
         </div>
 
         <div className="mt-16 flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">

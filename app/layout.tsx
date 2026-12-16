@@ -84,7 +84,7 @@ const jsonLd = {
   name: site.name,
   legalName: site.legalName,
   url: site.url,
-  telephone: "+919766525043",
+  telephone: "+918180972669",
   email: site.contact.email,
   description,
   address: {

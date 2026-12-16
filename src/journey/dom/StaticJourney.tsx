@@ -72,7 +72,6 @@ export function StaticJourney({ notice }: { notice?: string }) {
       </Beat>
 
       <Beat id="proof" index="08" eyebrow="Every stage · ∞ Repeat" title="One crew. Every kind of moment.">
-        <p>Up to five events covered at the same time, across Pune, PCMC and beyond.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {stagePanels.map((sp) => (
             <li key={sp.id} className="rounded-xl border border-line bg-ink-2 p-4">
