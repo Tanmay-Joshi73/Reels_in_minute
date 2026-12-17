@@ -136,11 +136,8 @@ export function Scene09EveryStage() {
               </video>
               <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/45" />
 
-              <div className="relative z-10 flex items-center justify-between">
-                <span className="font-mono text-xs tracking-wider text-bone/90 uppercase">{panel.sector}</span>
-                <span className="rounded-full border border-tally/60 bg-rim/85 px-3 py-1 font-mono text-[0.66rem] font-semibold text-bone">
-                  Delivered in {panel.deliveredIn}
-                </span>
+              <div className="relative z-10">
+                <span className="block truncate font-mono text-xs tracking-wider text-bone/90 uppercase">{panel.sector}</span>
               </div>
 
               <div className="relative z-10">

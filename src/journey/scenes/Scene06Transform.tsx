@@ -57,7 +57,7 @@ export function Scene06Transform() {
     <div className="pointer-events-none fixed inset-0 z-10">
       <SceneCaption id="copy-transform" className="top-[30vh]" visibility={COPY_VIS.transform}>
         <p className="eyebrow text-tally-text">06 · The transform</p>
-        <h2 data-scroll-velocity data-scroll-reveal="0.552" className="display mt-4 text-[clamp(2.1rem,4.4vw,4.1rem)] text-balance">
+        <h2 data-scroll-velocity data-scroll-reveal="0.552" className="display mt-4 text-[clamp(2.1rem,min(4.4vw,7vh),4.1rem)] text-balance">
           Same moment. Completely different story.
         </h2>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-bone/70">
@@ -99,7 +99,7 @@ export function Scene06Transform() {
         ref={exportBar}
         aria-hidden
         style={{ opacity: 0, visibility: "hidden" }}
-        className="fixed bottom-10 left-1/2 w-[min(22rem,82vw)] -translate-x-1/2 rounded-xl border border-white/15 bg-ink/85 px-4 py-3 backdrop-blur-md"
+        className="export-bar fixed bottom-10 left-1/2 w-[min(22rem,82vw)] -translate-x-1/2 rounded-xl border border-white/15 bg-ink/85 px-4 py-3 backdrop-blur-md"
       >
         <span ref={exportText} className="block font-mono text-[0.68rem] tracking-wider text-bone uppercase">
           Exporting 1080×1920 · 0%

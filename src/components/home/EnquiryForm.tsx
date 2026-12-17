@@ -21,16 +21,38 @@ type State =
   | { kind: "idle" }
   | { kind: "pending" }
   | { kind: "sent"; channel: "whatsapp" | "email"; mailHref: string }
-  | { kind: "blocked"; waHref: string; mailHref: string };
+  | { kind: "blocked"; waHref: string; mailHref: string }
+  | { kind: "failed"; mailHref: string };
+
+const PAYLOAD_KEYS = ["name", "phone", "email", "event", "date", "venue", "type", "reels", "brief", "company"] as const;
+
+/** Emails the enquiry to the team through /api/enquiry (Brevo). Resolves true when it was accepted. */
+async function sendEnquiry(data: FormData, channel: "whatsapp" | "email") {
+  const payload: Record<string, string> = { channel };
+  PAYLOAD_KEYS.forEach((k) => (payload[k] = String(data.get(k) ?? "")));
+  try {
+    const res = await fetch("/api/enquiry", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Enquiry form. Contract preserved from the original site (see DISCOVERY.md §2):
- * no backend; the brief is assembled into a pre-filled WhatsApp message
- * (primary) or an email draft (secondary). Required: name, phone, event.
+ * Enquiry form. Every valid submission is emailed to the team through
+ * /api/enquiry (Brevo). "Send on WhatsApp" also opens a pre-filled WhatsApp
+ * chat; "Send by email" sends directly, falling back to an email draft if the
+ * server can't send. Required: name, phone, event.
  */
 export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [pendingChannel, setPendingChannel] = useState<"whatsapp" | "email">("whatsapp");
   const formRef = useRef<HTMLFormElement>(null);
 
   const validate = (data: FormData) => {
@@ -47,7 +69,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
     setErrors((prev) => ({ ...prev, [k]: e.target.value.trim() ? undefined : REQUIRED[k] }));
   };
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const found = validate(data);
@@ -67,6 +89,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
       "",
       `Name: ${get("name")}`,
       `Phone: ${get("phone")}`,
+      ...(get("email") ? [`Email: ${get("email")}`] : []),
       `Event / organisation: ${get("event")}`,
       `Date: ${get("date") || "To be confirmed"}`,
       `Venue / city: ${get("venue") || "Pune"}`,
@@ -82,11 +105,13 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
 
     setState({ kind: "pending" });
     if (channel === "email") {
-      window.location.href = mailHref;
-      setState({ kind: "sent", channel, mailHref });
+      const ok = await sendEnquiry(data, "email");
+      setState(ok ? { kind: "sent", channel, mailHref } : { kind: "failed", mailHref });
       return;
     }
+    // Open WhatsApp synchronously (popup blockers), then email the team a copy in the background.
     const win = window.open(waHref, "_blank");
+    void sendEnquiry(data, "whatsapp");
     if (!win) {
       setState({ kind: "blocked", waHref, mailHref });
       return;
@@ -101,11 +126,13 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
         <span className="grid size-12 place-items-center rounded-full bg-tally text-ink">
           <Check className="size-6" />
         </span>
-        <h3 className="display mt-8 text-4xl">Your brief is ready to send.</h3>
+        <h3 className="display mt-8 text-4xl">
+          {state.channel === "whatsapp" ? "Your brief is ready to send." : "Your enquiry is with us."}
+        </h3>
         <p className="mt-4 max-w-md leading-relaxed text-mute">
           {state.channel === "whatsapp"
             ? "WhatsApp has opened with your details filled in. Press send there and we’ll reply with a plan and a quote."
-            : "Your email app has opened with the brief. Press send there and we’ll reply with a plan and a quote."}
+            : "Thanks. We’ve received your brief and will reply with a plan and a quote, usually within a few hours."}
         </p>
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           {state.channel === "whatsapp" ? (
@@ -128,9 +155,17 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
   const pending = state.kind === "pending";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby={`${idPrefix}form-note`}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative grid gap-6 sm:grid-cols-2" aria-describedby={`${idPrefix}form-note`}>
       <TextField prefix={idPrefix} name="name" label="Your name" required autoComplete="name" error={errors.name} onBlur={onBlur} />
       <TextField prefix={idPrefix} name="phone" label="Phone" type="tel" required autoComplete="tel" inputMode="tel" error={errors.phone} onBlur={onBlur} />
+      <TextField prefix={idPrefix} name="email" label="Email" type="email" autoComplete="email" placeholder="So we can reply by email" wide />
+      {/* Spam trap: hidden from people, filled in by bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Company
+          <input name="company" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <TextField
         prefix={idPrefix}
         name="event"
@@ -164,6 +199,19 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
         <textarea name="brief" rows={4} className={`${field} resize-y border-line-strong`} />
       </label>
 
+      {state.kind === "failed" ? (
+        <div role="alert" className="flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm sm:col-span-2">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally-text" />
+          <p className="leading-relaxed">
+            We couldn’t send your enquiry just now.{" "}
+            <a href={state.mailHref} className="font-medium underline underline-offset-4 hover:text-tally-text">
+              Send it from your email app
+            </a>{" "}
+            or use the WhatsApp button.
+          </p>
+        </div>
+      ) : null}
+
       {state.kind === "blocked" ? (
         <div role="alert" className="flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm sm:col-span-2">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally-text" />
@@ -186,22 +234,24 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
           type="submit"
           value="whatsapp"
           disabled={pending}
+          onClick={() => setPendingChannel("whatsapp")}
           className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-rim px-7 font-semibold text-bone transition-[transform,background-color] duration-300 hover:-translate-y-px hover:bg-[#bd2f2e] active:translate-y-0 disabled:opacity-60"
         >
-          {pending ? "Opening WhatsApp…" : "Send on WhatsApp"}
+          {pending && pendingChannel === "whatsapp" ? "Opening WhatsApp…" : "Send on WhatsApp"}
           <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </button>
         <button
           type="submit"
           value="email"
           disabled={pending}
+          onClick={() => setPendingChannel("email")}
           className="inline-flex h-12 items-center justify-center rounded-full border border-line-strong px-7 font-medium transition-colors hover:border-bone disabled:opacity-60"
         >
-          Send by email
+          {pending && pendingChannel === "email" ? "Sending…" : "Send by email"}
         </button>
       </div>
       <p id={`${idPrefix}form-note`} className="text-xs text-mute sm:col-span-2">
-        * Required. Nothing is sent until you press send in WhatsApp or your email app.
+        * Required. Your enquiry is emailed to our team either way; WhatsApp also opens a chat with us.
       </p>
     </form>
   );

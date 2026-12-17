@@ -24,7 +24,7 @@ export const site = {
   url: "https://reelsinminutes.com",
   tagline: "Your reel is live before you leave.",
   summary:
-    "Pune’s first instant content service. We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes, while the event is still running.",
+    "Pune’s first instant content service. We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes after the event ends.",
   location: "Pune, Maharashtra",
   launched: "August 2026",
   founders: ["Nakul Reddy", "Sameer Phalak"],
@@ -37,7 +37,7 @@ export const site = {
     phoneSecondary: "+91 97665 25043",
     phoneSecondaryHref: "tel:+919766525043",
     whatsappNumber: "918180972669",
-    email: "reelsinminutespune@gmail.com",
+    email: "contact@reelsinminutes.com",
     instagramHandle: "@reels_in_minutes",
     instagramUrl: "https://www.instagram.com/reels_in_minutes/",
     linkedinUrl: "https://www.linkedin.com/company/reels-in-minutes/",

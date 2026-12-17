@@ -19,7 +19,7 @@ export function StaticJourney({ notice }: { notice?: string }) {
 
       <Beat id="call" index="01" eyebrow="The call" title="Your reel is live before you leave." as="h1">
         <p>
-          We shoot and edit on site. Get your finished reels in 10 to 15 minutes, while the event is still running.
+          We shoot and edit on site. Get your finished reels in 10 to 15 minutes after the event ends.
         </p>
       </Beat>
 

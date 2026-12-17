@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Check, ChevronDown, MapPin, Send } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
 import { STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "../timeline";
 import "./Scene01Call.css";
 
-const VENUE_IMAGE = "/images/team-stage-akurdi.jpg";
+const VENUE_IMAGE = "/images/team-pune-metro.jpg";
 
 const VIBES = [
   { label: "Concert", src: "/images/app/concert.webp" },
@@ -139,7 +139,7 @@ export function Scene01Call() {
               <span>before you leave.</span>
             </h1>
             <p className="rim-call-description">
-              We shoot and edit on site. Get your finished reels in 10 to 15 minutes, while the event is still running.
+              We shoot and edit on site. Get your finished reels in 10 to 15 minutes after the event ends.
             </p>
           </div>
 
@@ -150,10 +150,6 @@ export function Scene01Call() {
                   <span>4:12</span><span className="rim-call-camera" /><span>▴ ▰</span>
                 </div>
                 <div className="rim-call-appHeader">
-                  <div>
-                    <p>Hi, Aditya</p>
-                    <span><MapPin aria-hidden="true" /> Koregaon Park, Pune <ChevronDown aria-hidden="true" /></span>
-                  </div>
                   <span className="rim-call-avatar" aria-hidden="true">AB</span>
                 </div>
 
@@ -162,7 +158,6 @@ export function Scene01Call() {
                 <div className="rim-call-venueCard">
                   <Image src={VENUE_IMAGE} alt="" fill sizes="(max-width: 767px) 55vw, 360px" loading="eager" />
                   <div className="rim-call-venueName">
-                    <p>10–15 min delivery</p>
                     <p>Get your event reel before the party ends</p>
                     <span className="rim-call-bookNow">Book now <ArrowRight aria-hidden="true" /></span>
                   </div>

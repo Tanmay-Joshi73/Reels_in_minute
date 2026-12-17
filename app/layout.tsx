@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 };
 
 const description =
-  "Pune’s first instant content service. We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes, while your event is still running.";
+  "Pune’s first instant content service. We shoot, edit and post on site, and hand over finished reels within 10 to 15 minutes after your event ends.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -56,9 +56,19 @@ export const metadata: Metadata = {
     "Reels in Minutes",
     "Reddy Arts Media LLP",
   ],
-  authors: [{ name: site.name }],
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
   creator: site.name,
+  publisher: site.legalName,
+  category: "Video production",
   alternates: { canonical: "/" },
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1, "max-snippet": -1 },
+  },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
   openGraph: {
     title: "Reels in Minutes · Your reel is live before you leave",
     description,
@@ -72,9 +82,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Reels in Minutes · Your reel is live before you leave",
     description,
-    images: ["/images/og-image.jpg"],
+    images: [{ url: "/images/og-image.jpg", alt: "Reels in Minutes" }],
   },
-  icons: { icon: "/favicon.ico" },
+  // favicon.ico, icon.png and apple-icon.png in app/ are picked up by file convention.
 };
 
 const jsonLd = {
@@ -87,6 +97,9 @@ const jsonLd = {
   telephone: "+918180972669",
   email: site.contact.email,
   description,
+  logo: `${site.url}/icon-512.png`,
+  image: `${site.url}/images/og-image.jpg`,
+  areaServed: "Pune",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Pune",
@@ -95,7 +108,7 @@ const jsonLd = {
   },
   founder: site.founders.map((name) => ({ "@type": "Person", name })),
   parentOrganization: { "@type": "Organization", name: site.parent.name, foundingDate: site.parent.since },
-  sameAs: [site.contact.instagramUrl],
+  sameAs: [site.contact.instagramUrl, site.contact.linkedinUrl],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

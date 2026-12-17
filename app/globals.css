@@ -344,6 +344,14 @@ html.lenis body {
     bottom: 5.5rem;
     transform-origin: bottom left;
   }
+  /* The copy owns the bottom of the screen here: the export bar drops below it, kept clear of
+     the floating WhatsApp button on the right. */
+  .export-bar {
+    bottom: 1.25rem;
+    left: 1.25rem;
+    width: min(22rem, calc(100vw - 7.5rem));
+    translate: none;
+  }
 }
 
 /* ───────────── Scene 05 reveals (CSS scroll-driven; static where unsupported) ───────────── */
