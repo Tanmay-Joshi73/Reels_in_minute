@@ -113,7 +113,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${interTight.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="en" className={`${montserrat.variable} ${interTight.variable} ${jetbrainsMono.variable} overflow-x-clip antialiased`}>
       <body className="min-h-screen overflow-x-clip bg-ink text-bone">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a

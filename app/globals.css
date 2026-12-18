@@ -402,3 +402,12 @@ html.lenis body {
   padding-bottom: 0.06em;
   margin-bottom: -0.06em;
 }
+
+/* Lock the page to the screen width. Clipping only <body> still lets Android Chrome pan the whole
+   page sideways when anything (even briefly, mid-animation) reaches past the right edge. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
