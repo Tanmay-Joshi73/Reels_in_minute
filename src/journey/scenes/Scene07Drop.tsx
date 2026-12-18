@@ -210,9 +210,9 @@ export function Scene07Drop({ deliveryPose, video }: {
         </div>
         <div ref={phone} className="rim-drop-handset">
           <div className="rim-drop-display">
-            {/* The VIVO reel, the same 8 s loop as the canvas atlas, so the hand-off stays in sync. */}
-            <video ref={video} muted playsInline loop preload="none" poster="/media/reels/vivo.webp" aria-label="Finished vertical reel">
-              <source src="/media/reels/vivo.mp4" type="video/mp4" />
+            {/* The Caffeine Addict reel, the same 8 s loop as the canvas atlas, so the hand-off stays in sync. */}
+            <video ref={video} muted playsInline loop preload="none" poster="/media/reels/caffeine-addict.webp" aria-label="Finished vertical reel">
+              <source src="/media/reels/caffeine-addict.mp4" type="video/mp4" />
             </video>
             {/* The client's reel, swiped in from below once it is ready (REEL_SWIPE). */}
             <video ref={nextReel} className="rim-drop-nextReel" muted playsInline loop preload="none" poster="/media/reels/house.webp" aria-label="The client's finished reel">

@@ -39,7 +39,7 @@ const esc = (s: string) =>
 export async function POST(request: Request) {
   const smtpUser = process.env.BREVO_SMTP_USER;
   const smtpPass = process.env.BREVO_SMTP_PASS;
-  const to = process.env.ENQUIRY_TO_EMAIL ?? "contact@reelsinminutes.com";
+  const to = process.env.ENQUIRY_TO_EMAIL ?? "reelsinminutespune@gmail.com";
   const senderEmail = process.env.BREVO_SENDER_EMAIL ?? to;
   const senderName = process.env.BREVO_SENDER_NAME ?? "Reels in Minutes website";
   if (!smtpUser || !smtpPass) return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       greetingTimeout: 10_000,
       socketTimeout: 15_000,
     });
-    await transport.sendMail({
+    const info = await transport.sendMail({
       from: { name: senderName, address: senderEmail },
       to: { name: "Reels in Minutes", address: to },
       ...(data.email ? { replyTo: { name: data.name, address: data.email } } : {}),
@@ -108,6 +108,7 @@ export async function POST(request: Request) {
       text,
       html,
     });
+    console.info("Brevo accepted enquiry", { to, messageId: info.messageId, response: info.response });
   } catch (err) {
     console.error("Brevo SMTP send error", err);
     return Response.json({ ok: false, error: "send_failed" }, { status: 502 });

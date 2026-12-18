@@ -25,7 +25,7 @@ const STILLS: { position: number; source: string; reel?: string }[] = [
   { position: -1, source: "crowd", reel: "kartx-tvs" },
   { position: 1, source: "reaction", reel: "india-ev-show" },
   // The last card flies on into the comparison screen (Scene06FilmTransfer plays the same reel).
-  { position: 2, source: "lights", reel: "vivo" },
+  { position: 2, source: "lights", reel: "caffeine-addict" },
 ];
 
 const PITCH = 0.91; // card spacing as a fraction of the hero width

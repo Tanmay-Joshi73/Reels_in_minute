@@ -95,8 +95,8 @@ export function Scene06FilmTransfer({ card, screen }: {
   return (
     <div ref={frame} className="rim-film-transfer" aria-hidden="true">
       {/* Same reel as the Craft row's last card, so the card keeps its picture as it flies. */}
-      <video ref={video} poster="/media/reels/vivo.webp" muted loop playsInline preload="none">
-        <source src="/media/reels/vivo.mp4" type="video/mp4" />
+      <video ref={video} poster="/media/reels/caffeine-addict.webp" muted loop playsInline preload="none">
+        <source src="/media/reels/caffeine-addict.mp4" type="video/mp4" />
       </video>
     </div>
   );

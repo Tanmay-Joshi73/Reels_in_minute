@@ -3,6 +3,7 @@
 # the delivery phone after the Craft row show the same reel as the row's last card.
 #
 #   scripts/build-vivo-atlas.sh "/path/to/Copy of VIVO FINALCUT.mp4"
+#   Current source: "Caffienen Addict.mp4" (the Caffeine Addict reel, also public/media/reels/caffeine-addict.mp4).
 #
 # Outputs (public/media): journey-vivo{,-mobile}.{mp4,webm,jpg,webp}
 #   edited  = the delivered VIVO reel, 0-8 s
