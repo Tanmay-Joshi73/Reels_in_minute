@@ -367,25 +367,31 @@
   color: #fff0e38c;
 }
 
+/* Phones: compact, centred hero; the whole mockup fits on one screen. The device is about
+   1.95x as tall as it is wide, and 300px covers header, copy, gap and the scroll cue. svh is the
+   height with the browser's address bar showing, so nothing hides behind it. */
 @media (max-width: 767px) {
   .rim-call-scene {
-    padding: 68px 20px 53px;
+    padding: 60px 18px 50px;
     background: radial-gradient(ellipse at 55% 67%, #42171d, #150e13 57%, #08090b 92%);
   }
 
-  .rim-call-layout { grid-template-columns: 1fr; gap: clamp(16px, 2.8svh, 26px); }
-  .rim-call-title { margin-top: 10px; font-size: clamp(2.55rem, 9.8vw, 4rem); }
-  .rim-call-description { margin-top: 11px; max-width: 30rem; font-size: 0.9rem; }
+  .rim-call-layout { grid-template-columns: 1fr; gap: clamp(12px, 2svh, 20px); }
+  .rim-call-copy { text-align: center; }
+  .rim-call-copy .eyebrow { justify-content: center; }
+  .rim-call-title { margin-top: 8px; font-size: clamp(2.1rem, 9.2vw, 3.4rem); }
+  .rim-call-description { margin: 9px auto 0; max-width: 21rem; font-size: 0.86rem; line-height: 1.45; }
   .rim-call-dock {
     justify-self: center;
-    width: min(61vw, 285px, (100svh - 338px) * 0.62);
+    width: min(60vw, 270px, (100svh - 300px) / 1.95);
   }
-  .rim-call-cue { bottom: 22px; }
+  .rim-call-cue { bottom: 16px; }
 }
 
 @media (max-width: 767px) and (max-height: 700px) {
-  .rim-call-title { font-size: clamp(1.85rem, 8.9vw, 3rem); }
-  .rim-call-dock { width: min(60vw, 250px, (100svh - 292px) * 0.53); }
+  .rim-call-title { font-size: clamp(1.85rem, 8.4vw, 2.6rem); }
+  .rim-call-description { font-size: 0.8rem; }
+  .rim-call-dock { width: min(58vw, 240px, (100svh - 270px) / 1.95); }
 }
 
 @media (max-height: 570px) and (min-aspect-ratio: 6/5) {

@@ -124,8 +124,8 @@ export function JourneyNav({ animated }: { animated: boolean }) {
       data-solid={animated ? "0" : "1"}
       className="fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-500 data-[solid=1]:bg-ink/90 data-[solid=1]:backdrop-blur-md"
     >
-      <div className="mx-auto flex h-16 max-w-[1540px] items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:px-8">
-        <Logo priority />
+      <div className="mx-auto flex h-14 max-w-[1540px] items-center justify-between gap-3 px-4 sm:h-[4.5rem] sm:gap-4 sm:px-8">
+        <Logo priority imageClassName="h-6 w-auto sm:h-9" />
 
         <nav aria-label="Story chapters" className="hidden xl:block">
           <ol aria-keyshortcuts="Alt+ArrowDown Alt+ArrowUp" className="flex items-center gap-5 text-[0.82rem] text-bone/65">
@@ -163,7 +163,7 @@ export function JourneyNav({ animated }: { animated: boolean }) {
             href="#contact"
             onClick={onCta}
             data-magnetic
-            className="rim-cta inline-grid h-9 overflow-hidden items-center rounded-full bg-rim px-4 text-xs font-semibold text-bone transition-[translate,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-[#bd2f2e] active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
+            className="rim-cta inline-grid h-8 shrink-0 overflow-hidden items-center rounded-full bg-rim px-3.5 text-[0.7rem] font-semibold whitespace-nowrap text-bone transition-[translate,background-color,box-shadow] duration-300 hover:-translate-y-px hover:bg-[#bd2f2e] active:translate-y-0 sm:h-10 sm:px-5 sm:text-sm"
           >
             <span data-cta={BASE_CTA} data-active="1" className="col-start-1 row-start-1 text-center">
               {BASE_CTA}
