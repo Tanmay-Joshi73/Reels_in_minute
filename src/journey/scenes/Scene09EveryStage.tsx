@@ -10,6 +10,7 @@ import { whenPageLoaded } from "../media";
 export function Scene09EveryStage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   // Posters are set after the page has loaded (six images nobody sees until the Drop ends).
   useEffect(
@@ -49,15 +50,26 @@ export function Scene09EveryStage() {
     }, { threshold: 0.15 });
     videos.forEach((v) => observer.observe(v));
 
+    const phone = window.matchMedia("(max-width: 767px)");
+    const onLayout = () => applyTrack(lastP);
+    phone.addEventListener("change", onLayout);
     const applyTrack = (p: number) => {
       // Vertical scroll drives the row on every screen size: the story layer ignores touches, so
       // a sideways swipe on phones never reached the row and it stayed on the first card.
-      if (!trackRef.current) return;
+      // Phones stack the cards in a column instead, and each one rises in from below.
+      const track = trackRef.current;
+      const viewport = viewportRef.current;
+      if (!track || !viewport) return;
       const holding = !journey.freeze && performance.now() < holdUntil;
       const hx = holding ? 0 : ramp(p, 0.885, 0.96);
-      const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
-      trackRef.current.style.transition = holding ? "transform 250ms ease-out" : "";
-      trackRef.current.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
+      track.style.transition = holding ? "transform 250ms ease-out" : "";
+      if (phone.matches) {
+        const maxShift = Math.max(0, track.scrollHeight - viewport.clientHeight);
+        track.style.transform = `translate3d(0, ${-hx * maxShift}px, 0)`;
+      } else {
+        const maxShift = Math.max(0, track.scrollWidth - window.innerWidth);
+        track.style.transform = `translate3d(${-hx * maxShift}px, 0, 0)`;
+      }
     };
 
     const unsubscribe = subscribe((p) => {
@@ -98,6 +110,7 @@ export function Scene09EveryStage() {
       if (holdTimer) window.clearTimeout(holdTimer);
       unsubscribe();
       observer.disconnect();
+      phone.removeEventListener("change", onLayout);
     };
   }, []);
 
@@ -105,7 +118,7 @@ export function Scene09EveryStage() {
     <div
       ref={rootRef}
       style={{ opacity: 0, visibility: "hidden" }}
-      className="fixed inset-0 z-25 flex flex-col justify-center overflow-hidden bg-ink pt-16"
+      className="fixed inset-0 z-25 flex flex-col justify-center overflow-hidden bg-ink pt-16 max-md:justify-start max-md:pt-20 max-md:pb-5"
     >
       <div className="mx-auto mb-4 w-full max-w-[1440px] px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -116,15 +129,15 @@ export function Scene09EveryStage() {
         </div>
       </div>
 
-      <div className="w-full overflow-hidden">
+      <div ref={viewportRef} className="w-full overflow-hidden max-md:min-h-0 max-md:flex-1">
         <div
           ref={trackRef}
-          className="flex w-max gap-5 px-5 pb-4 will-change-transform md:pl-10 md:pr-[33vw]"
+          className="flex w-max gap-5 px-5 pb-4 will-change-transform max-md:w-full max-md:flex-col max-md:gap-4 max-md:pb-0 md:pl-10 md:pr-[33vw]"
         >
           {stagePanels.map((panel) => (
             <article
               key={panel.id}
-              className="relative flex h-[60vh] w-[84vw] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-ink-2 p-6 sm:w-[62vw] md:h-[64vh] md:w-[44vw] lg:w-[34vw]"
+              className="relative flex h-[calc(100svh-14rem)] min-h-[16rem] w-full shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-ink-2 p-6 md:h-[64vh] md:w-[44vw] lg:w-[34vw]"
             >
               <video
                 className="absolute inset-0 h-full w-full object-cover opacity-75"

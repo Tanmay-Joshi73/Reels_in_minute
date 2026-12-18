@@ -299,6 +299,19 @@ html.lenis body {
 .wa-float {
   transition: opacity 400ms ease, transform 400ms ease;
 }
+/* Phones: hidden through the story, shown only at the contact form (WhatsAppButton.tsx). */
+@media (max-width: 767px) {
+  .wa-float {
+    transition: opacity 400ms ease, transform 400ms ease, visibility 0s;
+  }
+  .wa-float[data-away] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px) scale(0.9);
+    transition: opacity 300ms ease, transform 300ms ease, visibility 0s 300ms;
+  }
+}
 
 /* Scene copy positions that depend on viewport shape. */
 .copy-side {
