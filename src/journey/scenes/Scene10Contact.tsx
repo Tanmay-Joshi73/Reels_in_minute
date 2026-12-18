@@ -14,10 +14,10 @@ export function Scene10Contact() {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative z-20 bg-gradient-to-b from-transparent via-ink/90 to-ink pt-[14vh] pb-24">
+    <section id="contact" aria-labelledby="contact-title" className="relative z-20 bg-gradient-to-b from-transparent via-ink/90 to-ink pt-[14vh] pb-24 max-md:pt-[10vh] max-md:pb-16">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
-        <p className="eyebrow text-tally-text">10 · Your turn · 00:00</p>
-        <h2 data-scroll-velocity data-scroll-reveal="" id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)]">
+        <p className="eyebrow text-tally-text max-md:justify-center max-md:text-center">10 · Your turn · 00:00</p>
+        <h2 data-scroll-velocity data-scroll-reveal="" id="contact-title" className="display mt-5 max-w-4xl text-[clamp(2.6rem,6.4vw,6rem)] max-md:mt-3 max-md:text-center max-md:text-[clamp(2.2rem,10vw,3.2rem)]">
           <span className="line-mask">
             <span className="line-1">Your moment</span>
           </span>{" "}
@@ -27,27 +27,27 @@ export function Scene10Contact() {
             </span>
           </span>
         </h2>
-        <p className="reveal-field mt-6 max-w-2xl text-lg leading-relaxed text-bone/70">
+        <p className="reveal-field mt-6 max-w-2xl text-lg leading-relaxed text-bone/70 max-md:mx-auto max-md:mt-3 max-md:max-w-[22rem] max-md:text-center max-md:text-base max-md:text-balance">
           Tell us the date. We&apos;ll have it on the feed that night.
         </p>
         <EndState />
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-12">
-          <div className="rim-focus-light rounded-xl border border-line bg-ink-2 p-6 sm:p-10 lg:col-span-8">
+        <div className="mt-16 grid gap-6 max-md:mt-8 max-md:gap-4 lg:grid-cols-12">
+          <div className="rim-focus-light rounded-xl border border-line bg-ink-2 p-6 max-md:p-4 sm:p-10 lg:col-span-8">
             <EnquiryForm />
           </div>
 
           <aside className="flex flex-col gap-6 lg:col-span-4" aria-label="Direct contact">
-            <ul className="divide-y divide-line rounded-xl border border-line bg-ink/60">
+            <ul className="divide-y divide-line rounded-xl border border-line bg-ink/60 max-md:text-center">
               {channels.map((c) => (
                 <li key={c.label} className="reveal-field">
                   <a
                     href={c.href}
                     {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex flex-col gap-1 px-6 py-5 transition-colors hover:bg-white/[0.03]"
+                    className="group flex flex-col gap-1 px-6 py-5 transition-colors hover:bg-white/[0.03] max-md:items-center max-md:px-4 max-md:py-3.5"
                   >
                     <span className="eyebrow text-mute">{c.label}</span>
-                    <span className="text-lg font-medium break-all transition-colors group-hover:text-tally-text">{c.value}</span>
+                    <span className="text-lg font-medium break-all transition-colors group-hover:text-tally-text max-md:text-base">{c.value}</span>
                   </a>
                 </li>
               ))}

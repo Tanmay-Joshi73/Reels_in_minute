@@ -25,7 +25,7 @@ export function EndState() {
     "inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm text-bone/85 transition-colors hover:border-bone/60 hover:text-bone";
 
   return (
-    <nav aria-label="What next" className="mt-8 flex flex-wrap gap-3">
+    <nav aria-label="What next" className="mt-8 flex flex-wrap gap-3 max-md:mt-6 max-md:justify-center">
       <button type="button" data-magnetic onClick={replay} className={chip}>
         <RotateCcw className="size-4" aria-hidden />
         Replay the story

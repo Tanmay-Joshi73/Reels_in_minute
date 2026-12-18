@@ -14,7 +14,7 @@ const REQUIRED = {
 type Field = keyof typeof REQUIRED;
 
 const field =
-  "mt-2 block w-full rounded-md border bg-ink px-4 py-3 text-[0.95rem] text-bone placeholder:text-mute/60 transition-colors focus:border-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-tally focus-visible:ring-offset-2 focus-visible:ring-offset-ink aria-[invalid=true]:border-tally";
+  "mt-2 block w-full min-w-0 rounded-md border bg-ink px-4 py-3 text-[0.95rem] max-md:mt-1.5 max-md:px-3 max-md:py-2.5 max-md:text-base text-bone placeholder:text-mute/60 transition-colors focus:border-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-tally focus-visible:ring-offset-2 focus-visible:ring-offset-ink aria-[invalid=true]:border-tally";
 const labelCls = "eyebrow text-mute";
 
 type State =
@@ -54,6 +54,9 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [pendingChannel, setPendingChannel] = useState<"whatsapp" | "email">("whatsapp");
   const formRef = useRef<HTMLFormElement>(null);
+  // Phones: the optional details fold away behind one toggle so the form fits about one screen.
+  const [more, setMore] = useState(false);
+  const extra = more ? "" : "max-md:hidden";
 
   const validate = (data: FormData) => {
     const next: Partial<Record<Field, string>> = {};
@@ -155,10 +158,10 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
   const pending = state.kind === "pending";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative grid gap-6 sm:grid-cols-2" aria-describedby={`${idPrefix}form-note`}>
-      <TextField prefix={idPrefix} name="name" label="Your name" required autoComplete="name" error={errors.name} onBlur={onBlur} />
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative grid grid-cols-2 gap-6 max-md:gap-x-3 max-md:gap-y-4" aria-describedby={`${idPrefix}form-note`}>
+      <TextField prefix={idPrefix} name="name" label="Your name" required autoComplete="name" error={errors.name} onBlur={onBlur} wide />
       <TextField prefix={idPrefix} name="phone" label="Phone" type="tel" required autoComplete="tel" inputMode="tel" error={errors.phone} onBlur={onBlur} />
-      <TextField prefix={idPrefix} name="email" label="Email" type="email" autoComplete="email" placeholder="So we can reply by email" wide />
+      <TextField prefix={idPrefix} name="email" label="Email" type="email" autoComplete="email" placeholder="Optional" span="md:col-span-2" />
       {/* Spam trap: hidden from people, filled in by bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -175,10 +178,19 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
         error={errors.event}
         onBlur={onBlur}
         wide
+        span="col-span-2"
       />
       <TextField prefix={idPrefix} name="date" label="Date" type="date" className="[color-scheme:dark]" />
       <TextField prefix={idPrefix} name="venue" label="Venue or city" placeholder="Pune" />
-      <label className="reveal-field block">
+      <button
+        type="button"
+        aria-expanded={more}
+        onClick={() => setMore(true)}
+        className={`col-span-2 -my-1 justify-self-center text-sm font-medium text-tally-text underline decoration-tally/40 underline-offset-4 md:hidden ${more ? "hidden" : ""}`}
+      >
+        + Add reel type, quantity and notes
+      </button>
+      <label className={`reveal-field block ${extra}`}>
         <span className={labelCls}>Type of reel</span>
         <select name="type" defaultValue={enquiryTypes[0]} className={`${field} border-line-strong`}>
           {enquiryTypes.map((t) => (
@@ -186,7 +198,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
           ))}
         </select>
       </label>
-      <label className="reveal-field block">
+      <label className={`reveal-field block ${extra}`}>
         <span className={labelCls}>Reels needed</span>
         <select name="reels" defaultValue={reelOptions[0]} className={`${field} border-line-strong`}>
           {reelOptions.map((t) => (
@@ -194,13 +206,13 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
           ))}
         </select>
       </label>
-      <label className="reveal-field block sm:col-span-2">
+      <label className={`reveal-field col-span-2 block ${extra}`}>
         <span className={labelCls}>Anything else we should know</span>
-        <textarea name="brief" rows={4} className={`${field} resize-y border-line-strong`} />
+        <textarea name="brief" rows={4} className={`${field} resize-y border-line-strong max-md:h-20`} />
       </label>
 
       {state.kind === "failed" ? (
-        <div role="alert" className="flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm sm:col-span-2">
+        <div role="alert" className="col-span-2 flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally-text" />
           <p className="leading-relaxed">
             We couldn’t send your enquiry just now.{" "}
@@ -213,7 +225,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
       ) : null}
 
       {state.kind === "blocked" ? (
-        <div role="alert" className="flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm sm:col-span-2">
+        <div role="alert" className="col-span-2 flex gap-3 rounded-md border border-tally/40 bg-tally/[0.06] p-4 text-sm">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-tally-text" />
           <p className="leading-relaxed">
             Your browser blocked WhatsApp from opening.{" "}
@@ -229,7 +241,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
         </div>
       ) : null}
 
-      <div className="reveal-field flex flex-col gap-3 pt-1 sm:col-span-2 sm:flex-row sm:items-center">
+      <div className="reveal-field col-span-2 flex flex-col gap-3 pt-1 sm:flex-row sm:items-center max-md:gap-2.5">
         <button
           type="submit"
           value="whatsapp"
@@ -250,7 +262,7 @@ export function EnquiryForm({ idPrefix = "" }: { idPrefix?: string } = {}) {
           {pending && pendingChannel === "email" ? "Sending…" : "Send by email"}
         </button>
       </div>
-      <p id={`${idPrefix}form-note`} className="text-xs text-mute sm:col-span-2">
+      <p id={`${idPrefix}form-note`} className="col-span-2 text-xs text-mute max-md:-mt-1 max-md:text-center">
         * Required. Your enquiry is emailed to our team either way; WhatsApp also opens a chat with us.
       </p>
     </form>
@@ -264,6 +276,7 @@ function TextField({
   required,
   error,
   wide,
+  span,
   className = "",
   onBlur,
   ...rest
@@ -273,13 +286,15 @@ function TextField({
   prefix?: string;
   required?: boolean;
   error?: string;
+  /** Full width at every size (wide is full width on phones only). */
   wide?: boolean;
+  span?: string;
   className?: string;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onBlur">) {
   const id = `${prefix}f-${name}`;
   return (
-    <div className={`reveal-field ${wide ? "sm:col-span-2" : ""}`}>
+    <div className={`reveal-field min-w-0 ${span ?? (wide ? "max-md:col-span-2" : "")}`}>
       <label htmlFor={id} className={labelCls}>
         {label}
         {required ? " *" : ""}
