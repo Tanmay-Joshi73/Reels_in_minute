@@ -10,7 +10,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STAGE_HIDDEN, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STAGE_HIDDEN, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion, storyFrameScale } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -232,7 +232,8 @@ export function Journey() {
     const unsubFx = subscribe((p) => {
       if (storyStageRef.current) {
         const expansion = storyFrameExpansion(p);
-        const scale = STORY_FRAME_SCALE + (1 - STORY_FRAME_SCALE) * expansion;
+        const base = storyFrameScale(innerWidth, innerHeight);
+        const scale = base + (1 - base) * expansion;
         const radius = STORY_FRAME_RADIUS * (1 - expansion) / scale;
         storyStageRef.current.style.transform = `scale(${scale.toFixed(4)})`;
         storyStageRef.current.style.borderRadius = `${radius.toFixed(1)}px`;

@@ -160,7 +160,10 @@
 
 @media (max-width: 780px) and (orientation: portrait) {
   .rim-editor-layout { grid-template-columns: 1fr; gap: 24px; }
-  .rim-editor-copy h2 { max-width: 13ch; font-size: clamp(1.8rem, 8.5vw, 3rem); }
+  .rim-editor-copy { text-align: center; }
+  .rim-editor-copy .eyebrow { justify-content: center; }
+  .rim-editor-copy h2 { max-width: 13ch; margin-inline: auto; font-size: clamp(1.8rem, 8.5vw, 3rem); text-wrap: balance; }
+  .rim-editor-copy p:last-child { max-width: 30ch; margin-inline: auto; }
   .rim-editor-screen { font-size: 1.9cqw; }
   .rim-editor-workspace { grid-template-columns: 24% minmax(0, 1fr); }
   .rim-editor-notes { display: none; }

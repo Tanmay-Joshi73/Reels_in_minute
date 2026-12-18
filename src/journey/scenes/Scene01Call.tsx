@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowDown, ArrowRight, Check, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
-import { STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion } from "../timeline";
+import { STORY_FRAME_RADIUS, storyFrameExpansion, storyFrameScale } from "../timeline";
 import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-pune-metro.jpg";
@@ -56,11 +56,12 @@ export function Scene01Call() {
       const turn = smooth(p, 0.044, 0.084);
       const open = smooth(p, 0.084, 0.131);
       const screen = smooth(p, 0.062, 0.084);
+      const frameScale = storyFrameScale(viewportWidth, viewportHeight);
       // Land just inside the Arrival frame so the handoff always expands, including on portrait screens.
       const growth = Math.min(
         1.32,
-        (viewportWidth * STORY_FRAME_SCALE - 16) / bounds.height,
-        (viewportHeight * STORY_FRAME_SCALE - 16) / bounds.width,
+        (viewportWidth * frameScale - 16) / bounds.height,
+        (viewportHeight * frameScale - 16) / bounds.width,
       );
       const centerX = viewportWidth / 2;
       const centerY = viewportHeight / 2 + 8;
@@ -86,7 +87,7 @@ export function Scene01Call() {
       // Once the phone is level, its screen expands to frame the live journey.
       const startWidth = bounds.height * growth;
       const startHeight = bounds.width * growth;
-      const margin = (1 - STORY_FRAME_SCALE) * (1 - expansion) / 2;
+      const margin = (1 - frameScale) * (1 - expansion) / 2;
       const insetX = viewportWidth * margin;
       const insetY = viewportHeight * margin;
       // Translate + size from the top-left (not `inset`), so the frame never registers as layout shift.

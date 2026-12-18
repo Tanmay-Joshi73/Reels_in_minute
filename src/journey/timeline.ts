@@ -6,6 +6,10 @@ import { clamp, lerp, ramp, smooth, windowed } from "./math";
 import { BINARY_HOLE, BINARY_HOLE_WEIGHT, BINARY_TRANSITION_ENABLED } from "./backups/binary-transition/timeline";
 
 export const STORY_FRAME_SCALE = 0.75;
+/** Portrait phones get a wider frame so the Arrive photo fills more of the narrow screen. */
+export const STORY_FRAME_SCALE_PHONE = 0.92;
+export const storyFrameScale = (width: number, height: number) =>
+  width < 768 && height > width ? STORY_FRAME_SCALE_PHONE : STORY_FRAME_SCALE;
 export const STORY_FRAME_RADIUS = 16;
 
 export const storyFrameExpansion = (p: number) => smooth(p, 0.151, 0.181);
