@@ -291,14 +291,30 @@
   filter: brightness(0.85) saturate(1.05);
 }
 
-@media (max-width: 767px) and (orientation: portrait) {
-  .rim-drop-deviceSlot { top: 66%; left: 52%; width: min(46vw, 24svh, 220px); }
-  .rim-drop-copy { top: max(15svh, 112px); left: 20px; width: calc(100% - 40px); translate: 0; }
-  .rim-drop-copy h2 { max-width: 15ch; font-size: clamp(1.7rem, 7vw, 2.8rem); }
-  .rim-drop-copy > p:not(.eyebrow) { font-size: 0.82rem; }
+/* Phones and other portrait screens: copy centred at the top, the phone centred in the space
+   below it, as large as that space allows. --drop-reserve is the height the header and copy take;
+   the phone is 2.05x as tall as it is wide, and 120px keeps clear space above and below it. */
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
+  .rim-drop { --drop-reserve: clamp(220px, 26svh + 6vw, 320px); }
+  .rim-drop-copy {
+    top: clamp(72px, 9svh, 104px);
+    left: 50%;
+    width: min(calc(100% - 40px), 34rem);
+    translate: -50% 0;
+    text-align: center;
+  }
+  .rim-drop-copy .eyebrow { justify-content: center; }
+  .rim-drop-copy h2 { max-width: 15ch; margin-inline: auto; font-size: clamp(1.7rem, 7.2vw, 2.8rem); }
+  .rim-drop-copy > p:not(.eyebrow) {
+    max-width: 34ch;
+    margin-inline: auto;
+    font-size: clamp(0.84rem, 2.2vw, 1rem);
+    text-wrap: balance;
+  }
   .rim-drop-steps { display: none; }
-}
-
-@media (max-height: 650px) and (orientation: portrait) {
-  .rim-drop-deviceSlot { top: 70%; width: min(42vw, 22svh); }
+  .rim-drop-deviceSlot {
+    top: calc(var(--drop-reserve) + (100svh - var(--drop-reserve)) / 2);
+    left: 47%;
+    width: min(56vw, 280px, (100svh - var(--drop-reserve) - 120px) / 2.05);
+  }
 }
