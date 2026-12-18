@@ -393,3 +393,12 @@ html.lenis body {
     }
   }
 }
+
+/* Heading reveal masks (SplitText mask: "lines") clip to each line's box; italic display type
+   leans past the right edge and descenders drop below it. Give the mask room without moving text. */
+[data-scroll-reveal] > div {
+  padding-inline-end: 0.14em;
+  margin-inline-end: -0.14em;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}

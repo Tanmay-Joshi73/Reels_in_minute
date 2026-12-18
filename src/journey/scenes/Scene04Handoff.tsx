@@ -36,6 +36,10 @@ const FIRST_CARD = -2;
 const LAST_CARD = 2;
 const REEL_HOLD = 3.5;
 const REEL_MOVE = 0.8;
+// Portrait phones show the cards as one column, top to bottom: the laptop's frame first, then the
+// reels in row order, so every next card rises from below. Returns the card's slot in that column.
+const stackSlot = (position: number) => (position === 0 ? 0 : position < 0 ? position + 3 : position + 2);
+
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Card position at the centre of the row, `seconds` after the row assembled. */
@@ -88,6 +92,8 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
     let active = false;
     let capturedTime = -1;
     let renderedWidth = 0;
+    let renderedVertical: boolean | null = null;
+    let vertical = false;
     let raf = 0;
     let last = 0;
 
@@ -111,7 +117,9 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
     // Only the reel at the centre plays, from its start each time it arrives there.
     const syncReels = () => {
       for (const reel of reels) {
-        const want = active && !journey.freeze && Math.abs(state.focus - reel.position) < 0.5;
+        // The carousel's focus runs FIRST_CARD..LAST_CARD; on phones that is a slot in the column.
+        const at = vertical ? stackSlot(reel.position) + FIRST_CARD : reel.position;
+        const want = active && !journey.freeze && Math.abs(state.focus - at) < 0.5;
         if (want === reel.playing) continue;
         reel.playing = want;
         if (want) {
@@ -155,26 +163,35 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
       const sweep = smooth(p, 0.399, EDIT_HANDOFF_END);
       const lift = smooth(p, EDIT_HANDOFF_START, 0.377);
       const assemble = smooth(p, 0.367, 0.396);
-      const heroWidth = Math.min(stage.width * 0.31, stage.height * 0.34, 310);
+      // Portrait phones stack the reels vertically: every card full size, the next one rising from
+      // below, and the finished row sweeping up into the comparison scene. Wider screens keep the row.
+      vertical = stage.width < 768 && stage.height > stage.width;
+      const heroWidth = vertical
+        ? Math.min(stage.width * 0.86, stage.height * 0.72 * 9 / 16)
+        : Math.min(stage.width * 0.31, stage.height * 0.34, 310);
       const strength = stage.width < 768 ? MOBILE_MOTION_STRENGTH : 1;
       const fx = reduced ? 0 : strength;
-      const pitch = heroWidth * PITCH;
+      const pitch = vertical ? heroWidth * 16 / 9 * 1.06 : heroWidth * PITCH;
       const half = stage.width / 2;
+      const midY = stage.height * (vertical ? 0.53 : 0.51);
 
-      if (heroWidth !== renderedWidth) {
+      if (heroWidth !== renderedWidth || vertical !== renderedVertical) {
+        root.toggleAttribute("data-vertical", vertical);
         root.style.setProperty("--rail-height", `${(heroWidth * 16 / 9) * 0.82}px`);
+        root.style.setProperty("--rail-width", `${heroWidth * 1.14}px`);
         root.style.setProperty("--card-w", `${heroWidth}px`);
         for (const { position, el } of cards) {
-          const ratio = position === 0 ? 1 : Math.abs(position) > 1 ? 0.71 : 0.85;
+          const ratio = vertical || position === 0 ? 1 : Math.abs(position) > 1 ? 0.71 : 0.85;
           el.style.width = `${heroWidth * ratio}px`;
         }
         renderedWidth = heroWidth;
+        renderedVertical = vertical;
       }
 
       // Centre the focused card; while the row assembles it glides from the hero to the first card.
-      const slide = state.focus * pitch * assemble * (1 - sweep);
-      const x = lerp(source.left + source.width / 2 - stage.left, half, lift) - sweep * stage.width * 0.56 - slide;
-      const y = lerp(source.top + source.height / 2 - stage.top, stage.height * 0.51, lift);
+      const slide = (vertical ? state.focus - FIRST_CARD : state.focus) * pitch * assemble * (1 - sweep);
+      const x = lerp(source.left + source.width / 2 - stage.left, half, lift) - (vertical ? 0 : sweep * stage.width * 0.56 + slide);
+      const y = lerp(source.top + source.height / 2 - stage.top, midY, lift) - (vertical ? sweep * stage.height * 0.62 + slide : 0);
       const width = lerp(source.width, heroWidth, lift);
 
       const speed = Math.abs(vel);
@@ -186,51 +203,62 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
         const outer = Math.abs(position) > 1;
         const appearRaw = isHero ? assemble : smooth(p, outer ? 0.372 : 0.363, outer ? 0.395 : 0.383);
         const appear = isHero ? 1 : easeOutBack(appearRaw);
-        const cardWidth = heroWidth * (isHero ? 1 : outer ? 0.71 : 0.85);
+        const cardWidth = vertical ? heroWidth : heroWidth * (isHero ? 1 : outer ? 0.71 : 0.85);
 
-        const drift = (1 - appear) * Math.sign(position) * heroWidth * 0.52;
+        // Along the row's axis: x on wide screens, y on portrait phones.
+        const axisBase = vertical ? y : x;
+        const axisMid = vertical ? midY : half;
+        const drift = (1 - appear) * Math.sign(position) * heroWidth * (vertical ? 0.9 : 0.52);
         const lag = vel * Math.abs(position) * heroWidth * 0.035 * fx;
-        const center = x + position * pitch * appear * spread + drift + lag;
+        // Phones: each card waits in its slot below and rises a little as it appears.
+        const center = vertical
+          ? axisBase + stackSlot(position) * pitch * spread + (1 - appear) * pitch * 0.35 + lag
+          : axisBase + position * pitch * appear * spread + drift + lag;
 
-        const signed = (center - half) / pitch;
-        const dist = clamp(Math.abs(center - half) / pitch, 0, 2) * (isHero ? assemble : 1);
+        const signed = (center - axisMid) / pitch;
+        const dist = clamp(Math.abs(center - axisMid) / pitch, 0, 2) * (isHero ? assemble : 1);
         const focus = 1 - clamp(dist, 0, 1);
 
         const tilt = clamp(-signed, -2, 2) * CARD_TILT_DEGREES * fx - sweep * 16 * fx;
-        const fan = clamp(signed, -2, 2) * CARD_FAN_DEGREES * fx;
-        const entryZ = isHero ? Math.sin(lift * Math.PI) * -5 : (1 - appear) * position * 6;
-        const entryY = isHero ? 0 : (1 - appear) * (outer ? 48 : -35);
+        const fan = vertical ? 0 : clamp(signed, -2, 2) * CARD_FAN_DEGREES * fx;
+        const entryZ = isHero ? Math.sin(lift * Math.PI) * -5 : (1 - appear) * position * (vertical ? 3 : 6);
+        const entryY = isHero || vertical ? 0 : (1 - appear) * (outer ? 48 : -35);
         const shiftX = px * heroWidth * POINTER_PARALLAX_SHIFT * (1 - dist * 0.35) * fx;
-        const rotX = -py * POINTER_PARALLAX_DEGREES * fx;
-        const rotY = tilt + px * POINTER_PARALLAX_DEGREES * fx;
+        // Portrait: cards tip back as they pass above or below the centre instead of turning sideways.
+        const rotX = vertical ? -tilt * 0.8 : -py * POINTER_PARALLAX_DEGREES * fx;
+        const rotY = vertical ? 0 : tilt + px * POINTER_PARALLAX_DEGREES * fx;
         const z = -dist * CARD_DEPTH_PX * fx;
         const scale =
           (isHero ? width / heroWidth : 1) *
-          (1 - dist * 0.15) *
+          (1 - dist * (vertical ? 0.1 : 0.15)) *
           (1 + (isHero ? speed * 0.02 * fx : 0)) *
           (1 - sweep * 0.08);
 
+        const cardX = vertical ? x : center;
+        const cardY = vertical ? center : y + entryY;
         const leave = position === 2 ? smooth(p, FILM_TRANSFER_START, FILM_TRANSFER_START + 0.006) : 0;
         el.style.opacity = String((isHero ? 1 : appearRaw) * (1 - dist * 0.14) * (1 - leave));
         el.style.zIndex = String(10 - Math.round(dist * 4));
         el.style.transform =
-          `translate3d(${center - cardWidth / 2 + shiftX}px, ${y + entryY - (cardWidth * 8) / 9}px, ${z}px) ` +
+          `translate3d(${cardX - cardWidth / 2 + (vertical ? 0 : shiftX)}px, ${cardY - (cardWidth * 8) / 9}px, ${z}px) ` +
           `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${fan + entryZ}deg) scale(${scale})`;
 
         el.style.setProperty("--dim", (dist * 0.3).toFixed(3));
         el.style.setProperty("--focus", focus.toFixed(3));
-        el.style.setProperty("--sheen", `${(lerp(-60, 160, clamp(center / stage.width, 0, 1)) + vel * 50).toFixed(1)}%`);
+        const sheenAt = vertical ? center / stage.height : center / stage.width;
+        el.style.setProperty("--sheen", `${(lerp(-60, 160, clamp(sheenAt, 0, 1)) + vel * 50).toFixed(1)}%`);
         if (!isHero) {
-          el.style.setProperty("--film-parallax", `${parallaxY.toFixed(2)}%`);
-          el.style.setProperty("--film-px", `${(-signed * 5 * fx).toFixed(2)}%`);
+          el.style.setProperty("--film-parallax", `${(parallaxY + (vertical ? -signed * 5 * fx : 0)).toFixed(2)}%`);
+          el.style.setProperty("--film-px", `${(vertical ? 0 : -signed * 5 * fx).toFixed(2)}%`);
         }
       }
 
       root.style.setProperty("--film-assembly", assemble.toFixed(3));
       root.style.setProperty("--film-sweep", `${lerp(112, -12, sweep)}%`);
+      // The vertical rail stays centred and scrolls its perforations with the cards instead.
       root.style.setProperty("--rail-x", `${x}px`);
-      root.style.setProperty("--rail-y", `${y}px`);
-      root.style.setProperty("--rail-shift", `${-scrub * heroWidth * 0.5}px`);
+      root.style.setProperty("--rail-y", `${vertical ? y + slide : y}px`);
+      root.style.setProperty("--rail-shift", `${-scrub * heroWidth * 0.5 - (vertical ? slide : 0)}px`);
       root.style.setProperty("--glow", (assemble * (0.6 + speed * 0.4)).toFixed(3));
     };
 

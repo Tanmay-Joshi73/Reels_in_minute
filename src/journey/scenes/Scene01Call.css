@@ -24,11 +24,15 @@
   width: min(100%, 1320px);
 }
 
+/* Clean upright hero type: Inter Tight bold instead of the shared slanted display face. */
 .rim-call-title {
   margin-top: clamp(12px, 1.15vw, 18px);
-  font-size: clamp(3rem, 5.75vw, 7rem);
-  line-height: 0.93;
-  letter-spacing: -0.067em;
+  font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(3rem, 5.6vw, 5.6rem);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
 }
 
 .rim-call-title span {

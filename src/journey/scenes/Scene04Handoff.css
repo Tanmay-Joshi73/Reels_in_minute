@@ -170,3 +170,33 @@
     animation: none;
   }
 }
+/* Portrait phones: the row becomes a vertical stack (set by Scene04Handoff as data-vertical). */
+.rim-edit-handoff[data-vertical] {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--film-sweep, 112%) - 10%), transparent var(--film-sweep, 112%));
+  mask-image: linear-gradient(180deg, #000 calc(var(--film-sweep, 112%) - 10%), transparent var(--film-sweep, 112%));
+}
+
+.rim-edit-handoff[data-vertical] .rim-film-cards {
+  perspective-origin: 50% 53%;
+}
+
+.rim-edit-handoff[data-vertical] .rim-film-rail {
+  width: var(--rail-width);
+  height: 190vh;
+  border-block: 0;
+  border-inline: 1px solid #b9847952;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 14px, #e4b0a659 14px 23px, transparent 23px 31px) left 0 top var(--rail-shift, 0px) / 3px auto repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 14px, #e4b0a659 14px 23px, transparent 23px 31px) right 0 top var(--rail-shift, 0px) / 3px auto repeat-y,
+    linear-gradient(180deg, #181019, #33232d 50%, #181019);
+}
+
+.rim-edit-handoff[data-vertical] .rim-film-card {
+  border-radius: 12px;
+}
+
+/* Show (almost) the whole reel: just enough overscan for the vertical drift. */
+.rim-edit-handoff[data-vertical] .rim-film-still img,
+.rim-edit-handoff[data-vertical] .rim-film-still video {
+  transform: translate3d(0, var(--film-parallax, 0%), 0) scale(1.08);
+}
