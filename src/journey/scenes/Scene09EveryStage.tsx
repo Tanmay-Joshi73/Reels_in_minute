@@ -50,7 +50,9 @@ export function Scene09EveryStage() {
     videos.forEach((v) => observer.observe(v));
 
     const applyTrack = (p: number) => {
-      if (!trackRef.current || window.innerWidth < 768) return;
+      // Vertical scroll drives the row on every screen size: the story layer ignores touches, so
+      // a sideways swipe on phones never reached the row and it stayed on the first card.
+      if (!trackRef.current) return;
       const holding = !journey.freeze && performance.now() < holdUntil;
       const hx = holding ? 0 : ramp(p, 0.885, 0.96);
       const maxShift = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
@@ -114,15 +116,15 @@ export function Scene09EveryStage() {
         </div>
       </div>
 
-      <div className="w-full overflow-x-auto md:overflow-hidden">
+      <div className="w-full overflow-hidden">
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory gap-5 px-5 pb-4 will-change-transform md:w-max md:snap-none md:pl-10 md:pr-[33vw]"
+          className="flex w-max gap-5 px-5 pb-4 will-change-transform md:pl-10 md:pr-[33vw]"
         >
           {stagePanels.map((panel) => (
             <article
               key={panel.id}
-              className="relative flex h-[60vh] w-[84vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-ink-2 p-6 sm:w-[62vw] md:h-[64vh] md:w-[44vw] lg:w-[34vw]"
+              className="relative flex h-[60vh] w-[84vw] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-ink-2 p-6 sm:w-[62vw] md:h-[64vh] md:w-[44vw] lg:w-[34vw]"
             >
               <video
                 className="absolute inset-0 h-full w-full object-cover opacity-75"
