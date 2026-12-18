@@ -26,6 +26,11 @@ export function stageOpacity(p: number) {
 }
 export const STAGE_HIDDEN = 0.002;
 
+/** Every stage's opaque panel (Scene09EveryStage) fully covers the 3D stage between these points:
+ *  nothing under it is drawn, so the canvas skips rendering there. */
+export const STAGE_COVERED = [0.867, 0.984] as const; // DROP_END + 0.002 .. just before the panel fades
+export const stageCovered = (p: number) => p >= STAGE_COVERED[0] && p <= STAGE_COVERED[1];
+
 /**
  * Craft afterglow: the black hole's finale pink and blue linger as a soft backdrop behind the
  * filmstrip while the 3D stage fades in (it used to be a lone clip on near-black for p 0.43-0.6).

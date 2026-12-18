@@ -33,12 +33,20 @@ export function Scene09EveryStage() {
     let holdUntil = 0;
     let holdTimer: number | null = null;
     let lastP = 0;
+    // Start a clip downloading before its card arrives, so it is playing (not a poster) on arrival.
+    const fetchClip = (v: HTMLVideoElement | undefined) => {
+      if (!v || v.preload === "auto") return;
+      v.preload = "auto";
+      if (v.readyState === 0 && v.networkState !== HTMLMediaElement.NETWORK_LOADING) v.load();
+    };
+    let warmed = false;
     const sync = () => {
-      for (const v of videos) {
+      videos.forEach((v, i) => {
         const want = sceneOn && inView.has(v);
         if (want && v.paused) v.play().catch(() => {});
         else if (!want && !v.paused) v.pause();
-      }
+        if (want) fetchClip(videos[i + 1]);
+      });
     };
     const observer = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -74,6 +82,12 @@ export function Scene09EveryStage() {
 
     const unsubscribe = subscribe((p) => {
       lastP = p;
+      // The first two clips start downloading while the Drop is still on screen.
+      if (!warmed && p >= 0.78) {
+        warmed = true;
+        fetchClip(videos[0]);
+        fetchClip(videos[1]);
+      }
       const holding = !journey.freeze && performance.now() < holdUntil;
       // Stay opaque through the 1.3s hold AND until the last card settles at center (p = 0.985).
       const enter = smooth(p, STAGE_IN, DROP_END);

@@ -10,7 +10,7 @@ import { STORY_DESKTOP_VH, STORY_MOBILE_VH } from "@/src/components/motion/scrol
 import { installStoryMotion, setActiveChapter } from "./storyMotion";
 import { goTo, journey, progressToScroll, setTarget, startIntro, subscribe, type Tier } from "./store";
 import { smooth } from "./math";
-import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STAGE_HIDDEN, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion, storyFrameScale } from "./timeline";
+import { chapterAt, JOURNEY_SCROLL_SCALE, pToScroll, craftAfterglow, CRAFT_AFTERGLOW, SCENES, scrollToP, stageOpacity, STAGE_HIDDEN, STAGE_COVERED, STORY_FRAME_RADIUS, STORY_FRAME_SCALE, storyFrameExpansion, storyFrameScale } from "./timeline";
 import type { Fonts } from "./ui/panels";
 import { JourneyNav } from "./dom/JourneyNav";
 import { StageBoundary } from "./dom/StageBoundary";
@@ -260,7 +260,9 @@ export function Journey() {
       }
       const el = stageWrap.current;
       if (!el) return;
-      const blur = 14 * smooth(p, 0.9, 0.995);
+      // The stage blurs into a backdrop for the contact section. Under the opaque Every-stage panel
+      // the blur would be invisible work; phones (low quality) skip it and keep only the dimming.
+      const blur = journey.quality === "high" && p > STAGE_COVERED[1] ? 14 * smooth(p, 0.9, 0.995) : 0;
       const op = stageOpacity(p);
       el.style.opacity = String(op);
       // Past the story (contact and footer) the stage is only a dim backdrop: let clicks through to

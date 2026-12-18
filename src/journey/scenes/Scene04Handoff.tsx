@@ -141,8 +141,18 @@ export function Scene04Handoff({ videoRef, row, transferCard }: {
     video?.addEventListener("seeked", capture);
 
     // Visibility and fade of the whole scene. Returns whether the scene is on screen.
+    // The row's reels (small clips) start downloading as the editor scene ends, so each one is ready
+    // to play the moment its card reaches the centre instead of showing its poster first.
+    let reelsFetched = false;
     const sync = () => {
       const p = state.p;
+      if (!reelsFetched && p >= 0.3) {
+        reelsFetched = true;
+        for (const reel of reels) {
+          reel.video.preload = "auto";
+          if (reel.video.readyState === 0 && reel.video.networkState !== HTMLMediaElement.NETWORK_LOADING) reel.video.load();
+        }
+      }
       const reveal = smooth(p, EDIT_HANDOFF_START, 0.37);
       const sweep = smooth(p, 0.399, EDIT_HANDOFF_END);
       const opacity = reveal * (1 - sweep);

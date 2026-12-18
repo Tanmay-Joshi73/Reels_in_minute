@@ -99,7 +99,7 @@ export function Scene06Transform() {
         ref={exportBar}
         aria-hidden
         style={{ opacity: 0, visibility: "hidden" }}
-        className="export-bar fixed bottom-10 left-1/2 w-[min(22rem,82vw)] -translate-x-1/2 rounded-xl border border-white/15 bg-ink/85 px-4 py-3 backdrop-blur-md"
+        className="export-bar fixed bottom-10 left-1/2 w-[min(22rem,82vw)] -translate-x-1/2 rounded-xl border border-white/15 bg-ink/85 px-4 py-3 backdrop-blur-md max-md:bg-ink/95 max-md:backdrop-blur-none"
       >
         <span ref={exportText} className="block font-mono text-[0.68rem] tracking-wider text-bone uppercase">
           Exporting 1080×1920 · 0%

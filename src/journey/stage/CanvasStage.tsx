@@ -6,7 +6,7 @@ import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import * as THREE from "three";
 import { journey, type Tier } from "../store";
 import type { DeliveryPhonePose, ScreenQuad } from "../screenQuad";
-import { sceneAt, STAGE_HIDDEN, stageOpacity } from "../timeline";
+import { sceneAt, STAGE_HIDDEN, stageCovered, stageOpacity } from "../timeline";
 import { createVideo, type VideoHandle } from "../video";
 import type { Fonts } from "../ui/panels";
 import { Rig } from "./Rig";
@@ -96,6 +96,7 @@ export default function CanvasStage({ comparisonScreen, deliveryPose, tier, font
       <Grade />
       <RenderGate />
       <FirstFrame onReady={onReady} />
+      <Warmup />
       {debug ? <DebugProbe video={video} /> : null}
     </Canvas>
   );
@@ -126,7 +127,7 @@ function Grade() {
 function VideoGate({ video }: { video: VideoHandle | null }) {
   useFrame(() => {
     if (!video) return;
-    video.setActive(journey.current < 0.97 && !document.hidden && stageOpacity(journey.current) > STAGE_HIDDEN);
+    video.setActive(journey.current < 0.97 && !document.hidden && !stageCovered(journey.current) && stageOpacity(journey.current) > STAGE_HIDDEN);
   });
   return null;
 }
@@ -138,8 +139,58 @@ function VideoGate({ video }: { video: VideoHandle | null }) {
  */
 function RenderGate() {
   useFrame(({ gl, scene, camera }) => {
-    if (stageOpacity(journey.current) > STAGE_HIDDEN || !journey.canvasReady) gl.render(scene, camera);
+    const p = journey.current;
+    if ((stageOpacity(p) > STAGE_HIDDEN && !stageCovered(p)) || !journey.canvasReady) gl.render(scene, camera);
   }, 1);
+  return null;
+}
+
+const TEXTURE_SLOTS = ["map", "alphaMap", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "envMap"] as const;
+
+/**
+ * Compiles every shader and uploads every texture once the browser is idle after the first frame.
+ * Most of the stage starts hidden, and three.js only compiles what is visible, so each part used to
+ * compile (and upload its canvas textures) on the frame it first appeared: a visible hitch in the
+ * middle of a transition, the first time through the story.
+ */
+function Warmup() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const scheduled = useRef(false);
+  useFrame(() => {
+    if (scheduled.current || !journey.canvasReady) return;
+    scheduled.current = true;
+    const run = () => {
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((object) => {
+        if (!object.visible) {
+          hidden.push(object);
+          object.visible = true;
+        }
+      });
+      try {
+        gl.compile(scene, camera);
+        const seen = new Set<THREE.Texture>();
+        scene.traverse((object) => {
+          const material = (object as THREE.Mesh).material;
+          if (!material) return;
+          for (const m of Array.isArray(material) ? material : [material]) {
+            for (const slot of TEXTURE_SLOTS) {
+              const texture = (m as unknown as Record<string, unknown>)[slot];
+              if (!(texture instanceof THREE.Texture) || texture instanceof THREE.VideoTexture || seen.has(texture)) continue;
+              seen.add(texture);
+              if (texture.image) gl.initTexture(texture);
+            }
+          }
+        });
+      } finally {
+        for (const object of hidden) object.visible = false;
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 600);
+  });
   return null;
 }
 

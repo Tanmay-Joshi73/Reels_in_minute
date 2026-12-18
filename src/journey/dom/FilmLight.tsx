@@ -157,6 +157,14 @@ export function FilmLight() {
     const start = performance.now();
 
     let sleeping = false;
+    // A screen-blended layer over the whole page costs the compositor on every frame even when it is
+    // black, so the canvas is taken out of the page (visibility: hidden) whenever it adds no light.
+    let shown = true;
+    const show = (next: boolean) => {
+      if (next === shown) return;
+      shown = next;
+      canvas.style.visibility = next ? "visible" : "hidden";
+    };
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const cut = cutAt(p);
@@ -164,7 +172,9 @@ export function FilmLight() {
       if (performance.now() < journey.travelUntil) cut.strength = 0;
       const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0;
       previous = now;
-      const target = journey.freeze ? 0 : clamp(Math.abs(journey.velocity) / 45);
+      // Phones (low quality) keep the scene-cut light leaks but skip the scroll-speed streaks, which
+      // would otherwise keep this layer drawing through every swipe.
+      const target = journey.freeze || journey.quality === "low" ? 0 : clamp(Math.abs(journey.velocity) / 45);
       vel += (target - vel) * (1 - Math.exp(-8 * dt));
       const idle = cut.strength < 0.001 && vel < 0.01;
       // Draw the neutral frame once, then sleep until progress or scroll input wakes it.
@@ -172,7 +182,10 @@ export function FilmLight() {
         cancelAnimationFrame(raf);
         raf = 0;
         sleeping = true;
+        show(false);
+        return;
       }
+      show(true);
       gl.uniform1f(u.time, journey.freeze ? 0 : (now - start) / 1000);
       gl.uniform1f(u.cut, cut.strength);
       gl.uniform1f(u.sweep, cut.sweep);

@@ -64,7 +64,9 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
   }, [invalidate]);
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 1 / 20);
+    // Frame step cap: keeps the story in real time down to 12 fps (a busy phone), so it does not
+    // fall behind the scroll and then rush to catch up; longer stalls still cannot cause a jump.
+    const dt = Math.min(delta, 1 / 12);
     let busy = false; // something in the Rig still moving this frame
 
     // 1. Damp progress.

@@ -4,6 +4,7 @@ import { Component, Suspense, useCallback, useEffect, useMemo, useState, type Re
 import { Canvas } from "@react-three/fiber";
 import { Environment, Lightformer, PerspectiveCamera, useGLTF } from "@react-three/drei";
 import { subscribe } from "../store";
+import { whenPageLoaded } from "../media";
 
 const CAMERA_TILT = 22 * Math.PI / 180;
 
@@ -49,23 +50,46 @@ class ChassisFallback extends Component<{ children: ReactNode }, { failed: boole
   }
 }
 
-/** Progress band (master p) in which the laptop model's canvas exists: the editor, through the dive. */
-const CHASSIS_MOUNT = [0.105, 0.39] as const;
+/** The model's canvas exists until the editor has handed off (master p); past it the WebGL context is released. */
+const CHASSIS_UNMOUNT = 0.39;
+/** Phones, tablets and touch screens show the pre-rendered poster: the model is static, and a second
+ *  WebGL context plus a 2 MB model cost them a stall (and memory) for no visible difference. */
+const POSTER_ONLY = "(max-width: 1023px), (pointer: coarse)";
 
 export function LaptopChassis() {
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const showModel = useCallback(() => setReady(true), []);
-  // Mounted only around the editor scenes; unmounting releases its WebGL context (the model stays cached).
-  useEffect(
-    () =>
-      subscribe((p) => {
-        const next = p >= CHASSIS_MOUNT[0] && p < CHASSIS_MOUNT[1];
-        setMounted((was) => (was === next ? was : next));
-        if (!next) setReady(false);
-      }),
-    [],
-  );
+  // Desktop: built while the browser is idle after the page has loaded (it used to be built at p 0.105,
+  // in the middle of the Arrive transition), and released once the story is past the editor.
+  useEffect(() => {
+    if (window.matchMedia(POSTER_ONLY).matches) return;
+    let loaded = false;
+    let p = 0;
+    const update = () => {
+      const next = loaded && p < CHASSIS_UNMOUNT;
+      setMounted((was) => (was === next ? was : next));
+      if (!next) setReady(false);
+    };
+    const unsubscribe = subscribe((value) => {
+      p = value;
+      update();
+    });
+    let idle = 0;
+    const cancelLoad = whenPageLoaded(() => {
+      const go = () => {
+        loaded = true;
+        update();
+      };
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(go, { timeout: 3000 });
+      else go();
+    });
+    return () => {
+      unsubscribe();
+      cancelLoad();
+      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+    };
+  }, []);
 
   return (
     <div className="rim-editor-model" data-loaded={ready} aria-hidden="true">
