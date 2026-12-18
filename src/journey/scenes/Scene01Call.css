@@ -26,7 +26,7 @@
 
 /* Clean upright hero type: Inter Tight bold instead of the shared slanted display face. */
 .rim-call-title {
-  margin-top: clamp(12px, 1.15vw, 18px);
+  margin-top: 0;
   font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(3rem, 5.6vw, 5.6rem);
   font-style: normal;
@@ -378,8 +378,7 @@
 
   .rim-call-layout { grid-template-columns: 1fr; gap: clamp(12px, 2svh, 20px); }
   .rim-call-copy { text-align: center; }
-  .rim-call-copy .eyebrow { justify-content: center; }
-  .rim-call-title { margin-top: 8px; font-size: clamp(2.1rem, 9.2vw, 3.4rem); }
+  .rim-call-title { font-size: clamp(2.1rem, 9.2vw, 3.4rem); }
   .rim-call-description { margin: 9px auto 0; max-width: 21rem; font-size: 0.86rem; line-height: 1.45; }
   .rim-call-dock {
     justify-self: center;

@@ -314,7 +314,7 @@
   .rim-drop-steps { display: none; }
   .rim-drop-deviceSlot {
     top: calc(var(--drop-reserve) + (100svh - var(--drop-reserve)) / 2);
-    left: 47%;
+    left: 50%;
     width: min(56vw, 280px, (100svh - var(--drop-reserve) - 120px) / 2.05);
   }
 }

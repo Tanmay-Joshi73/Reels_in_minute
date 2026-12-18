@@ -131,10 +131,6 @@ export function Scene01Call() {
       <section ref={sceneRef} aria-label="Scene 01: The Call" className="rim-call-scene">
         <div className="rim-call-layout">
           <div className="rim-call-copy">
-            <p className="eyebrow flex items-center gap-3 text-bone/80">
-              <span aria-hidden className="size-2 rounded-full bg-tally" />
-              Pune’s instant event reels
-            </p>
             <h1 data-scroll-velocity data-scroll-reveal="0" className="display text-bone rim-call-title">
               Your reel is live{" "}
               <span>before you leave.</span>
