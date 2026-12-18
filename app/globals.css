@@ -359,11 +359,10 @@ html.lenis body {
   }
   /* The copy owns the bottom of the screen here: the export bar drops below it, kept clear of
      the floating WhatsApp button on the right. */
+  /* Centred under the copy; on phones the WhatsApp button is hidden here, so nothing sits beside it. */
   .export-bar {
     bottom: 1.25rem;
-    left: 1.25rem;
-    width: min(22rem, calc(100vw - 7.5rem));
-    translate: none;
+    width: min(22rem, calc(100vw - 2.5rem));
   }
 }
 
@@ -429,25 +428,8 @@ body {
 .effect-chips .chip-short { display: none; }
 
 @media (max-aspect-ratio: 9/10) {
-  /* "Raw clip | Finished reel" as one centred row under the header, clear of the phone. */
-  .split-label {
-    top: 4.3rem !important;
-    font-size: 0.62rem;
-  }
-  .split-label-raw { right: calc(50% + 0.9rem) !important; }
-  .split-label-done { left: calc(50% + 0.9rem) !important; }
-  .split-label-raw::after,
-  .split-label-done::before {
-    position: absolute;
-    top: 50%;
-    width: 0.9rem;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-    content: "";
-  }
-  .split-label-raw::after { right: -0.9rem; }
-  .split-label-done::before { left: -0.9rem; }
+  /* The "Raw clip | Finished reel" labels don't fit beside the phone here. */
+  .split-label { display: none; }
 
   /* Centred, tighter copy on a soft scrim that blends the studio floor's horizon away. */
   .transform-copy {
