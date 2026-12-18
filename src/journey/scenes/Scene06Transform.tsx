@@ -7,6 +7,8 @@ import { CHIP_AT, COPY_VIS, SPLIT, splitAt, stageP } from "../timeline";
 import { SceneCaption } from "./SceneCaption";
 
 const EFFECT_LABELS = ["Cuts on the beat", "Punch-in 122%", "Hinglish captions", "Colour grade"];
+// Phones show the chips in one short row between the phone and the copy.
+const EFFECT_SHORT = ["Beat cuts", "Punch-in", "Captions", "Colour"];
 
 export function Scene06Transform() {
   const chips = useRef<HTMLUListElement>(null);
@@ -14,6 +16,18 @@ export function Scene06Transform() {
   const exportBar = useRef<HTMLDivElement>(null);
   const exportFill = useRef<HTMLDivElement>(null);
   const exportText = useRef<HTMLSpanElement>(null);
+
+  // Phones: keep the chip row sitting just above the copy, whatever height the copy wraps to.
+  useEffect(() => {
+    const copy = document.getElementById("copy-transform");
+    const list = chips.current;
+    if (!copy || !list) return;
+    const place = () => list.style.setProperty("--copy-height", `${copy.offsetHeight}px`);
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(copy);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => subscribe((p) => {
     const sp = stageP(p);
@@ -55,7 +69,7 @@ export function Scene06Transform() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10">
-      <SceneCaption id="copy-transform" className="top-[30vh]" visibility={COPY_VIS.transform}>
+      <SceneCaption id="copy-transform" className="transform-copy top-[30vh]" visibility={COPY_VIS.transform}>
         <p className="eyebrow text-tally-text">06 · The transform</p>
         <h2 data-scroll-velocity data-scroll-reveal="0.552" className="display mt-4 text-[clamp(2.1rem,min(4.4vw,7vh),4.1rem)] text-balance">
           Same moment. Completely different story.
@@ -67,10 +81,10 @@ export function Scene06Transform() {
 
       {/* Split labels */}
       <div ref={splitLabels} aria-hidden style={{ opacity: 0, visibility: "hidden" }}>
-        <span className="eyebrow absolute top-[11vh] right-[calc(50%+min(28vh,26vw))] text-right text-mute">
+        <span className="split-label split-label-raw eyebrow absolute top-[11vh] right-[calc(50%+min(28vh,26vw))] text-right whitespace-nowrap text-mute">
           Raw clip
         </span>
-        <span className="eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] text-tally-text">
+        <span className="split-label split-label-done eyebrow absolute top-[11vh] left-[calc(50%+min(28vh,26vw))] whitespace-nowrap text-tally-text">
           Finished reel
         </span>
       </div>
@@ -82,14 +96,15 @@ export function Scene06Transform() {
         className="effect-chips absolute top-[34vh] left-[calc(50%+min(27vh,30vw))] flex flex-col gap-2.5"
         style={{ opacity: 0, visibility: "hidden" }}
       >
-        {EFFECT_LABELS.map((c) => (
+        {EFFECT_LABELS.map((c, i) => (
           <li
             key={c}
             data-on="0"
             className="flex w-max items-center gap-2.5 rounded-full border border-white/10 bg-ink/70 px-4 py-2 text-sm font-medium text-bone/40 transition-[color,border-color,transform,opacity] duration-300 data-[on=1]:translate-x-0 data-[on=1]:border-tally/70 data-[on=1]:bg-tally/15 data-[on=1]:text-bone data-[on=1]:animate-[chip-pop_700ms_var(--ease-out-quart)] data-[on=0]:-translate-x-2 data-[on=0]:opacity-45"
           >
-            <span className="size-1.5 rounded-full bg-tally" />
-            {c}
+            <span className="size-1.5 shrink-0 rounded-full bg-tally" />
+            <span className="chip-long">{c}</span>
+            <span className="chip-short">{EFFECT_SHORT[i]}</span>
           </li>
         ))}
       </ul>

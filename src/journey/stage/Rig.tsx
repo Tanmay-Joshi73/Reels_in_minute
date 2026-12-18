@@ -133,8 +133,10 @@ export function Rig({ reducedDrift = false }: { reducedDrift?: boolean }) {
     let dy = 0;
     let zoom = 1;
     if (aspect < 0.9) {
-      dy = 0.15 * frame.current; // content moves up
-      zoom = 1 - 0.14 * frame.current;
+      // Short phones: the bottom copy takes a bigger share of the height, so pull back and lift more.
+      const short = THREE.MathUtils.clamp((780 - H) / 160, 0, 1);
+      dy = (0.15 + 0.012 * short) * frame.current; // content moves up
+      zoom = 1 - (0.14 + 0.2 * short) * frame.current;
     } else if (aspect <= 1.5) {
       dx = -0.16 * frame.current; // content moves right
     }
