@@ -425,8 +425,6 @@ body {
 }
 
 /* ───────────── Scene 06 (The transform) on portrait phones ───────────── */
-.effect-chips .chip-short { display: none; }
-
 @media (max-aspect-ratio: 9/10) {
   /* The "Raw clip | Finished reel" labels don't fit beside the phone here. */
   .split-label { display: none; }
@@ -457,28 +455,4 @@ body {
     line-height: 1.5;
     text-wrap: balance;
   }
-
-  /* Effect chips: one compact row of short labels between the phone and the copy. */
-  .effect-chips {
-    display: flex;
-    top: auto !important;
-    bottom: calc(5.5rem + var(--copy-height, 9rem) + 0.75rem);
-    left: 50% !important;
-    flex-direction: row;
-    gap: 0.35rem;
-    translate: -50% 0;
-  }
-  .effect-chips li {
-    gap: 0.35rem;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.68rem;
-  }
-  .effect-chips li[data-on="0"] { translate: none; }
-  .effect-chips .chip-long { display: none; }
-  .effect-chips .chip-short { display: inline; }
-}
-
-/* Too short for the chip row without crowding the phone. */
-@media (max-aspect-ratio: 9/10) and (max-height: 759px) {
-  .effect-chips { display: none; }
 }
