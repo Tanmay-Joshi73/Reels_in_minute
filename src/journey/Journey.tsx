@@ -43,8 +43,9 @@ function detectTier(): Tier {
 
 function hasWebGL() {
   try {
+    // three.js only renders with WebGL 2; a WebGL 1-only browser would crash the stage later.
     const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    const gl = c.getContext("webgl2");
     // Release the probe's context straight away (browsers cap live contexts).
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return !!gl;
@@ -59,6 +60,9 @@ const GLOW = [0, 0, 0];
 const GRADE = [0, 0, 0];
 export function Journey() {
   const [mode, setMode] = useState<Mode>("pending");
+  // Bumped to rebuild the 3D stage (a fresh canvas and WebGL context) after a loss or crash.
+  const [stageKey, setStageKey] = useState(0);
+  const failures = useRef<number[]>([]);
   const [notice, setNotice] = useState<string | undefined>();
   const [tier, setTier] = useState<Tier>("desktop");
   const [fonts, setFonts] = useState<Fonts | null>(null);
@@ -101,7 +105,7 @@ export function Journey() {
       setMode("static");
       return;
     }
-    if (!hasWebGL()) {
+    if (!hasWebGL() && !hasWebGL()) {
       setNotice("Your browser can’t display the 3D version, so here is the same story as a simple page.");
       setMode("static");
       return;
@@ -301,14 +305,41 @@ export function Journey() {
     parts.current.canvas = 1;
     report();
   }, [report]);
-  const onLost = useCallback(() => {
-    setNotice("The 3D view stopped (the graphics context was lost), so here is the same story as a simple page.");
-    setMode("static");
+  // Browsers drop WebGL contexts routinely: a tab left in the background, a GPU reset, too many
+  // 3D tabs open. Rebuild the stage instead of giving up; only fall back to the simple page when
+  // the 3D view keeps failing (more than 3 times in 2 minutes).
+  const recover = useCallback((reason: "lost" | "crash") => {
+    const now = performance.now();
+    failures.current = failures.current.filter((t) => now - t < 120_000);
+    failures.current.push(now);
+    if (failures.current.length > 3) {
+      setNotice(
+        reason === "lost"
+          ? "The 3D view keeps losing its graphics context on this device, so here is the same story as a simple page."
+          : "The 3D view keeps hitting an error on this device, so here is the same story as a simple page.",
+      );
+      setMode("static");
+      return;
+    }
+    const rebuild = () => {
+      journey.canvasReady = false;
+      setStageKey((k) => k + 1);
+      journey.invalidate();
+    };
+    if (!document.hidden) {
+      setTimeout(rebuild, 400);
+      return;
+    }
+    // A hidden tab can't get a new context reliably; rebuild when the visitor comes back.
+    const onVisible = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", onVisible);
+      setTimeout(rebuild, 200);
+    };
+    document.addEventListener("visibilitychange", onVisible);
   }, []);
-  const onCrash = useCallback(() => {
-    setNotice("The 3D view hit an error, so here is the same story as a simple page.");
-    setMode("static");
-  }, []);
+  const onLost = useCallback(() => recover("lost"), [recover]);
+  const onCrash = useCallback(() => recover("crash"), [recover]);
 
   if (mode === "static") {
     return (
@@ -345,7 +376,7 @@ export function Journey() {
           aria-hidden
         >
           {mode === "3d" && fonts ? (
-            <StageBoundary onError={onCrash}>
+            <StageBoundary key={stageKey} onError={onCrash}>
               <CanvasStage comparisonScreen={comparisonScreen} deliveryPose={deliveryPose} tier={tier} fonts={fonts} debug={debug} onReady={onReady} onVideoReady={onVideoReady} onLost={onLost} />
             </StageBoundary>
           ) : (
