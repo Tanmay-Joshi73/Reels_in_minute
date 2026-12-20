@@ -8,7 +8,6 @@ import { EndState } from "@/src/journey/dom/EndState";
 export function Scene10Contact() {
   const channels = [
     { label: "Phone & WhatsApp", value: site.contact.phonePrimary, href: whatsappLink("Hi Reels in Minutes, I'd like to discuss an event."), external: true },
-    { label: "Alternate phone", value: site.contact.phoneSecondary, href: site.contact.phoneSecondaryHref },
     { label: "Email", value: site.contact.email, href: `mailto:${site.contact.email}` },
     { label: "Instagram", value: site.contact.instagramHandle, href: site.contact.instagramUrl, external: true },
   ];
