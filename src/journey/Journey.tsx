@@ -273,6 +273,12 @@ export function Journey() {
     });
 
     const onResize = () => {
+      // Mobile browsers fire resize when the virtual keyboard opens/closes on form inputs;
+      // refreshing ScrollTrigger mid-typing locks or jumps the contact form scroll.
+      const active = document.activeElement;
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) {
+        return;
+      }
       if (resizeKeep === null && !journey.freeze) resizeKeep = journey.target;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {

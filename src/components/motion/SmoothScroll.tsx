@@ -56,6 +56,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       const [start, end] = journey.range;
       if (!STORY_SCROLL_LEAD || end <= start + 1 || journey.freeze || performance.now() < journey.travelUntil) return Infinity;
       const story = progressToScroll(journey.current);
+      // Never clamp scrolling once the visitor is in the Contact / Footer flow past the story.
+      if (lenis.actualScroll >= end - 1) return Infinity;
       if (story >= end - 1 && direction > 0) return Infinity;
       return story + direction * STORY_SCROLL_LEAD * window.innerHeight;
     };
