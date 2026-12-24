@@ -69,7 +69,12 @@ export const numbers = {
   source: "Source: @reels_in_minutes Instagram, August to December 2026.",
 };
 
-export const clients = [
+export type Client =
+  /** Logos are white artwork on transparency, drawn for the dark site. */
+  | { name: string; logo: string; w: number; h: number; wordmark?: never }
+  | { name: string; wordmark: [string, string]; logo?: never };
+
+export const clients: Client[] = [
   { name: "Honda BigWing", logo: "/images/partner-honda-bigwing.png", w: 1001, h: 319 },
   { name: "Pune Metro", logo: "/images/partner-pune-metro.png", w: 400, h: 571 },
   { name: "Maharashtra Police", logo: "/images/partner-maharashtra-police.png", w: 531, h: 400 },
@@ -82,6 +87,13 @@ export const clients = [
   { name: "Dream Story Events", logo: "/images/partner-dream-story.png", w: 829, h: 639 },
   { name: "Sivru Fab Corner", logo: "/images/partner-sivru-fab.png", w: 437, h: 331 },
   { name: "Stanvee", logo: "/images/partner-stanvee.png", w: 1600, h: 1420 },
+  { name: "India International Travel Mart", logo: "/images/partner-iitm-white.png", w: 800, h: 212 },
+  { name: "The ADAS Show", logo: "/images/partner-adas-show-white.png", w: 197, h: 73 },
+  { name: "Engi Expo", logo: "/images/partner-engi-expo-white.png", w: 800, h: 314 },
+  { name: "Godwa Dairy Expo", logo: "/images/partner-godwa-white.png", w: 333, h: 379 },
+  // No artwork for these two: rendered as a typeset wordmark, as in the B2B rate card.
+  { name: "Bajaj Pune Marathon", wordmark: ["Bajaj Pune", "Marathon"] },
+  { name: "India Running", wordmark: ["India", "Running"] },
 ];
 
 export const work: WorkItem[] = [
