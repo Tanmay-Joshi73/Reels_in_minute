@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, Check, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
 import { subscribe } from "../store";
 import { STORY_FRAME_RADIUS, storyFrameExpansion, storyFrameScale } from "../timeline";
+import { clients, type Client } from "@/src/content/siteContent";
 import "./Scene01Call.css";
 
 const VENUE_IMAGE = "/images/team-pune-metro.jpg";
@@ -20,6 +21,44 @@ function Viewfinder() {
   return (
     <div className="rim-call-viewfinder" aria-hidden="true">
       <span /><span /><span /><span />
+    </div>
+  );
+}
+
+function ClientLogo({ client }: { client: Client }) {
+  if (client.wordmark) {
+    return (
+      <li className="rim-call-clientWordmark">
+        <b>{client.wordmark[0]}</b>
+        <small>{client.wordmark[1]}</small>
+      </li>
+    );
+  }
+  return (
+    <li className="rim-call-clientLogo">
+      <Image src={client.logo} alt={client.name} fill sizes="120px" />
+    </li>
+  );
+}
+
+/** Client film strip along the foot of the hero: one logo per frame, rolling endlessly (listed twice, so the loop has no seam). */
+function ClientBand() {
+  return (
+    <div className="rim-call-clients">
+      <p className="rim-call-clientsLabel">
+        <span>Trusted by</span>
+        <strong>12+ brands &amp; events</strong>
+      </p>
+      <div className="rim-call-marquee">
+        <div className="rim-call-marqueeTrack">
+          <ul aria-label="Clients we have worked with">
+            {clients.map((client) => <ClientLogo key={client.name} client={client} />)}
+          </ul>
+          <ul aria-hidden="true">
+            {clients.map((client) => <ClientLogo key={client.name} client={client} />)}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }
@@ -192,6 +231,8 @@ export function Scene01Call() {
             </div>
           </div>
         </div>
+
+        <ClientBand />
 
         <div className="rim-call-cue">
           <ArrowDown aria-hidden="true" size={15} />
