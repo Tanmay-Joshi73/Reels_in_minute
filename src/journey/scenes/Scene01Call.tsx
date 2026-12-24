@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, Check, Send } from "lucide-react";
 import { lerp, smooth } from "../math";
@@ -25,35 +25,29 @@ function Viewfinder() {
   );
 }
 
-/** Optical sizing: wide marks get wider and shorter, tall marks narrower, so every logo carries similar weight. */
-function logoBox(w: number, h: number) {
-  const ratio = w / h;
-  return { "--logo-w": Math.min(2.6, Math.sqrt(ratio)), "--logo-h": Math.min(1.15, 1 / Math.sqrt(ratio)) } as CSSProperties;
-}
-
 function ClientLogo({ client }: { client: Client }) {
   if (client.wordmark) {
     return (
-      <li className="rim-call-clientWordmark" style={logoBox(2.6, 1)}>
+      <li className="rim-call-clientWordmark">
         <b>{client.wordmark[0]}</b>
         <small>{client.wordmark[1]}</small>
       </li>
     );
   }
   return (
-    <li className="rim-call-clientLogo" style={logoBox(client.w, client.h)}>
-      <Image src={client.logo} alt={client.name} fill sizes="160px" />
+    <li className="rim-call-clientLogo">
+      <Image src={client.logo} alt={client.name} fill sizes="120px" />
     </li>
   );
 }
 
-/** Client band along the foot of the hero: white logos on an endless marquee (listed twice, so the loop has no seam). */
+/** Client film strip along the foot of the hero: one logo per frame, rolling endlessly (listed twice, so the loop has no seam). */
 function ClientBand() {
   return (
     <div className="rim-call-clients">
       <p className="rim-call-clientsLabel">
         <span>Trusted by</span>
-        <strong>{clients.length} brands &amp; events</strong>
+        <strong>12+ brands &amp; events</strong>
       </p>
       <div className="rim-call-marquee">
         <div className="rim-call-marqueeTrack">
