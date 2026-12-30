@@ -84,6 +84,10 @@ export const metadata: Metadata = {
     description,
     images: [{ url: "/images/og-image.jpg", alt: "Reels in Minutes" }],
   },
+  verification: {
+    // Business profile ownership check for reelsinminutes.com (tag expires Dec 31, 2026).
+    other: { "business-profile-verification": "kvNamp8uXchEl_AtkUOtW4JDFt8EyjH0aKOhrUxked4" },
+  },
   // favicon.ico, icon.png and apple-icon.png in app/ are picked up by file convention.
 };
 
